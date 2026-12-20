@@ -9,8 +9,7 @@
  * Each project carries a representative, syntax-highlighted `snippet` (the primary
  * Developer-Chic visual) plus optional `image` — only images that still exist in
  * /public/assets/images are referenced, so the static export never 404s. `liveUrl`
- * is optional and only set for demos that were confirmed to work: most projects run on
- * Cloudflare Workers or Docker Compose and are not deployed publicly.
+ * is optional: some projects run only locally or are not deployed publicly.
  */
 
 export interface Project {
@@ -35,6 +34,34 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    id: 'news-fit-to-scrape',
+    title: 'News That Is Fit to Scrape',
+    description: 'A bilingual AI newsroom: Temporal workflows turn feeds into a daily edition and a podcast.',
+    details:
+      'Originally a 2019 Express and Cheerio scraping assignment, rebuilt in 2026 to learn Temporal hands-on. Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups articles into stories, and has an LLM write English and Chinese summaries that are checked against their sources. The edition then waits for approval in a Next.js console, publishing on its own if nobody decides in time. A scripted kill test stops the worker mid-edition and asserts that no finished work is redone and the edition is published exactly once. Published editions are served from Cloudflare R2, and a separate pipeline turns them into two-host podcast episodes.',
+    technologies: ['TypeScript', 'Temporal', 'Next.js', 'Vercel AI SDK', 'SQLite', 'Cloudflare Workers'],
+    tags: ['AI & Agents'],
+    githubUrl: 'https://github.com/LuckyP86H/News-That-Is-Fit-to-Scrape',
+    language: 'typescript',
+    image: '/assets/images/news_fit_to_scrape.jpg',
+    snippet: `if ((input.approval ?? 'auto') === 'required') {
+  state.stage = 'awaiting-approval';
+  const decided = await condition(
+    () => decision !== undefined,
+    parseApprovalTimeoutMs(input.approvalTimeout ?? DEFAULT_APPROVAL_TIMEOUT),
+  );
+  if (!decided && decision === undefined) {
+    // Timeout rule: nobody decided, so auto-publish.
+    decision = 'approved';
+  }
+  // ...a rejected edition stops here
+}
+
+state.stage = 'publishing';
+await io.publishEdition({ editionDate }); // does nothing if this date is already published`,
+    verified: '2026-12-20',
+  },
   {
     id: 'celery-call-pipeline',
     title: 'Celery Call Pipeline',
@@ -64,22 +91,24 @@ export const projects: Project[] = [
   {
     id: 'smart-bookstore',
     title: 'Smart Bookstore',
-    description: 'A bookstore with an AI shopping assistant: Go/ConnectRPC API, Python semantic search, pgvector.',
+    description: 'A book marketplace that works out which listings are the same work, in English or Chinese.',
     details:
-      'A Go backend serves type-safe ConnectRPC APIs to a React/TypeScript frontend, with one Protocol Buffer schema generating both the Go and TypeScript sides. A Python/FastAPI service answers natural-language questions by combining pgvector similarity search over sentence-transformer embeddings with an LLM. LiteLLM makes the provider (local Ollama, OpenAI, Anthropic, Gemini and others) swappable by configuration alone. The stack runs on Docker Compose with GitHub Actions CI.',
-    technologies: ['Go', 'ConnectRPC', 'Python', 'pgvector', 'React', 'TypeScript', 'Docker'],
+      'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included: a printed ISBN is treated as a claim, so the title and author must agree with the reference record before anything is linked automatically. It runs as one Cloudflare Worker serving a React frontend and a ConnectRPC API, with Workers AI embeddings and data in Supabase Postgres and pgvector. An earlier version used a Go backend and a Python AI service, kept on a legacy branch as the reference to compare against.',
+    technologies: ['TypeScript', 'ConnectRPC', 'pgvector', 'React', 'Cloudflare Workers', 'Supabase', 'Workers AI'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/smart-bookstore',
-    language: 'go',
+    language: 'typescript',
     image: '/assets/images/smart_bookstore.jpg',
-    snippet: `// publicProcedures skip authentication entirely. ISBN lookup is public so it
-// can prefill the add-book form before a merchant has signed in; its handler
-// validates input and never echoes upstream errors, since anyone can call it.
-var publicProcedures = map[string]bool{
-	"/grpc.health.v1.Health/Check":                              true,
-	bookstorev1connect.MerchantServiceLookupBookByISBNProcedure: true,
+    snippet: `// Full-width digits fold to ASCII and traditional Chinese to simplified,
+// so the same title always normalises to the same key.
+export function normalizeForAgreement(text: string): string {
+  return toSimplified(text.normalize("NFKC"))
+    .toLowerCase()
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
 }`,
-    verified: '2026-11-05',
+    verified: '2026-12-20',
   },
   {
     id: 'bamazon',
@@ -107,7 +136,7 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
   }
   return { lines, unavailable, totalCents: lines.reduce((s, l) => s + l.lineCents, 0) };
 }`,
-    verified: '2026-11-05',
+    verified: '2026-12-20',
   },
   {
     id: 'clickster',
@@ -167,6 +196,7 @@ def weft_scrub(text: str) -> dict[str, Any]:
     technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Vision LLM', 'SSE'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/Gif-Tastic-Dynamic',
+    liveUrl: 'https://gif-tastic-dynamic.paulxu155.workers.dev/',
     language: 'typescript',
     image: '/assets/images/giftastic.jpg',
     snippet: `export const LIMITS = { steps: 6, searches: 3, images: 12, perLook: 6, picks: 3 } as const;
@@ -180,19 +210,20 @@ export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]
     // ...validate, run the tool, feed the result back
   }
 }`,
-    verified: '2026-11-05',
+    verified: '2026-12-20',
   },
   {
     id: 'crystal-collector',
     title: 'Crystal Collector',
     description: 'A number-matching puzzle with a daily board, a shortest-route solver and a verified leaderboard.',
     details:
-      'Hit the target exactly with four crystals whose values stay hidden until clicked. Originally a 2019 jQuery assignment, rebuilt in 2026 with React 19 and TypeScript. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run so the D1 leaderboard cannot be faked. Boards come from a date-seeded PRNG and are checked with a coin-change solver, which also shows the shortest route on the result screen. Not deployed publicly yet.',
+      'Hit the target exactly with four crystals whose values stay hidden until clicked. Originally a 2019 jQuery assignment, rebuilt in 2026 with React 19 and TypeScript. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run so the D1 leaderboard cannot be faked. Boards come from a date-seeded PRNG and are checked with a coin-change solver, which also shows the shortest route on the result screen.',
     technologies: ['React', 'TypeScript', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Crystal-Collector',
+    liveUrl: 'https://crystal-collector.paulxu155.workers.dev/',
     language: 'typescript',
-    image: '/assets/images/crystal_collector.jpg',
+    image: '/assets/images/crystal_collector_cover.jpg',
     snippet: `/** mulberry32: small, fast, and bit-for-bit identical on every JavaScript engine. */
 export function createRng(seed: number): Rng {
   let state = seed >>> 0;
@@ -201,7 +232,7 @@ export function createRng(seed: number): Rng {
     // ...mix and scale to [0, 1)
   };
 }`,
-    verified: '2026-11-05',
+    verified: '2026-12-20',
   },
   {
     id: 'letter-guess',
@@ -212,6 +243,7 @@ export function createRng(seed: number): Rng {
     technologies: ['React', 'TypeScript', 'Cloudflare Workers', 'Durable Objects', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Letter-Guess-Game',
+    liveUrl: 'https://letter-guess-game.paulxu155.workers.dev/',
     language: 'typescript',
     image: '/assets/images/letter_guess.jpg',
     snippet: `// The same letter for everyone on a given UTC day. FNV-1a over the date
@@ -224,7 +256,7 @@ export function dailyLetter(day: string): string {
   }
   return ALPHABET.charAt(hash % ALPHABET.length);
 }`,
-    verified: '2026-11-05',
+    verified: '2026-12-20',
   },
   {
     id: 'walkwaitapp',
@@ -249,49 +281,47 @@ router.route("/nextstops/:route/:direction/:id")
   .get(appController.findStops)
 
 module.exports = router;`,
+    verified: '2026-12-20',
   },
   {
     id: 'trivia-game',
-    title: 'Trivia Game',
-    description: 'A timed multiple-choice trivia quiz.',
+    title: 'Stack Quiz',
+    description: 'A timed quiz on backend and data tools, with a daily challenge and spaced repetition.',
     details:
-      'Presents timed multiple-choice questions and shows a correct/incorrect summary at the end. Uses a countdown timer per question.',
-    technologies: ['JavaScript', 'jQuery', 'Responsive Design'],
+      'Originally "Trivia Game", a 2019 jQuery assignment, rebuilt in 2026. Twenty seconds a question on tools like Python, Kafka, Redis, SQL and LLMs. The daily challenge gives everyone the same five questions, drawn from a shuffle seeded by the UTC date, and Leitner spaced repetition brings back the ones you miss. The engine is pure TypeScript with no Vue or DOM, so it is tested without a browser. An optional leaderboard runs on a small Hono API with D1.',
+    technologies: ['Vue 3', 'TypeScript', 'Pinia', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Trivia-Game',
-    liveUrl: 'https://luckyp86h.github.io/Trivia-Game',
-    language: 'javascript',
+    liveUrl: 'https://trivia-game.paulxu155.workers.dev/',
+    language: 'typescript',
     image: '/assets/images/trivia_game.jpg',
-    snippet: `function startTimer() {
-  timer = setInterval(function () {
-    if (--seconds <= 0) {
-      clearInterval(timer);
-      timeUp();
-    }
-    $("#clock").text(seconds);
-  }, 1000);
+    snippet: `/** Leitner boxes 1-5. A correct answer moves a card up; a miss sends it back to box 1. */
+export function review(deck: Deck, questionId: string, correct: boolean, today: string): Deck {
+  const box = correct ? Math.min((deck[questionId]?.box ?? 0) + 1, MAX_BOX) : 1;
+  const wait = INTERVAL_DAYS[correct ? box : 0] ?? 0;
+  return { ...deck, [questionId]: { box, due: shiftDay(today, wait) } };
 }`,
+    verified: '2026-12-20',
   },
   {
     id: 'ill-hue-minate',
-    title: 'ill-HUE-minate',
-    description: 'Color palette generator and visualization tool.',
+    title: 'illHUEminate',
+    description: 'Pick a color from any photo and set a Philips Hue bulb to match.',
     details:
-      'Generates complementary palettes and previews them across design contexts to help pick harmonious color schemes.',
-    technologies: ['JavaScript', 'Canvas API', 'Color Theory'],
+      'A 2019 team project with Phuoc Phan, Sarah Sakhi and Holland Gronau. Choose an image from the carousel or paste a link, and a color-tagging API returns its palette as swatches. Clicking a swatch converts the color from RGB to the CIE xy coordinates Hue bulbs use, then sends it to the bulb through the Hue Bridge on the local network, with a slider for brightness. Submitted image links are saved in Firebase.',
+    technologies: ['JavaScript', 'Philips Hue API', 'Firebase', 'jQuery', 'Bootstrap'],
     tags: ['Web Apps'],
     githubUrl: 'https://github.com/LuckyP86H/illHUEminate',
     liveUrl: 'https://luckyp86h.github.io/illHUEminate/',
     language: 'javascript',
-    image: '/assets/images/ill_HUE_minate.jpg',
-    snippet: `function complementary(hue) {
-  const ctx = canvas.getContext("2d");
-  const palette = [hue, (hue + 180) % 360];
-  palette.forEach((h, i) => {
-    ctx.fillStyle = "hsl(" + h + ", 70%, 55%)";
-    ctx.fillRect(i * swatch, 0, swatch, swatch);
-  });
-}`,
+    image: '/assets/images/illhueminate.jpg',
+    snippet: `$('.card').on('click', function () {
+  var color = $(this).data('color');
+  var colorRGB = hexToRgb(color);
+  philiphueXY = RGBtoXY(colorRGB[0], colorRGB[1], colorRGB[2]);
+  philipHue(philiphueXY.x, philiphueXY.y);
+});`,
+    verified: '2026-12-20',
   },
 ];
 

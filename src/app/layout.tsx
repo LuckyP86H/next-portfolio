@@ -13,7 +13,7 @@ const firaCode = Fira_Code({
 });
 
 const title = `${site.name} — ${site.role}`;
-const description = `${site.name} is a software engineer at ${site.company} who builds backend systems with Java, Spring, Docker and Kubernetes.`;
+const description = `${site.name} is a software engineer on ${site.company}’s AI Platform team, powering data ingestion and next-generation conversation intelligence.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://luckyp86h.github.io/next-portfolio'),
