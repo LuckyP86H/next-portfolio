@@ -1,8 +1,8 @@
 'use client';
 
 import { ArrowRight, Mail } from 'lucide-react';
-import { FaGithub, FaLinkedin } from 'react-icons/fa6';
 import Button from '@components/ui/Button';
+import SocialLinks from '@components/ui/SocialLinks';
 import { useTypewriter } from '@lib/useTypewriter';
 import { site } from '@content/site';
 
@@ -63,24 +63,7 @@ export default function IdentityCard() {
           Get in touch
         </Button>
         <span className="mx-1 hidden h-5 w-px bg-chic-border sm:block" aria-hidden />
-        <a
-          href={site.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub"
-          className="p-2 text-chic-muted transition-colors hover:text-chic-cyan"
-        >
-          <FaGithub className="h-5 w-5" aria-hidden />
-        </a>
-        <a
-          href={site.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="LinkedIn"
-          className="p-2 text-chic-muted transition-colors hover:text-chic-cyan"
-        >
-          <FaLinkedin className="h-5 w-5" aria-hidden />
-        </a>
+        <SocialLinks show={['github', 'linkedin']} iconClassName="h-5 w-5" />
       </div>
     </div>
   );

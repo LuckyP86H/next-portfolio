@@ -32,6 +32,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`dark ${firaCode.variable}`}>
       <body className="flex min-h-screen flex-col bg-chic-black font-mono text-chic-fg antialiased">
+        {/* Panels fade in with JavaScript; without it, show them right away. */}
+        <noscript>
+          <style>{'main section { opacity: 1 !important; transform: none !important; }'}</style>
+        </noscript>
         <MotionProvider>
           <Header />
           <main className="flex-1">{children}</main>

@@ -33,13 +33,14 @@ export interface Project {
   verified?: string;
 }
 
+/** Ordered strongest first: the grid leads with the first six. */
 export const projects: Project[] = [
   {
     id: 'news-fit-to-scrape',
     title: 'News That Is Fit to Scrape',
     description: 'A bilingual AI newsroom: Temporal workflows turn feeds into a daily edition and a podcast.',
     details:
-      'Originally a 2019 Express and Cheerio scraping assignment, rebuilt in 2026 to learn Temporal hands-on. Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups articles into stories, and has an LLM write English and Chinese summaries that are checked against their sources. Scheduled editions publish on their own; one started from the Next.js console waits for approval first, and still publishes if nobody decides in time. A scripted kill test stops the worker mid-edition and asserts that no finished work is redone and the edition is published exactly once. Published editions are served from Cloudflare R2, and a separate pipeline turns them into two-host podcast episodes.',
+      'Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups articles into stories, and has an LLM write English and Chinese summaries that are checked against their sources. Scheduled editions publish on their own; one started from the Next.js console waits for approval first, and still publishes if nobody decides in time. A scripted kill test stops the worker mid-edition and asserts that no finished work is redone and the edition is published exactly once. Published editions are served from Cloudflare R2, and a separate pipeline turns them into two-host podcast episodes.',
     technologies: ['TypeScript', 'Temporal', 'Next.js', 'Vercel AI SDK', 'SQLite', 'Cloudflare Workers'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/News-That-Is-Fit-to-Scrape',
@@ -65,9 +66,9 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
   {
     id: 'celery-call-pipeline',
     title: 'Celery Call Pipeline',
-    description: 'A call-intelligence pipeline built to learn Celery by killing workers mid-task.',
+    description: 'A call-intelligence pipeline, tested by killing its Celery workers mid-task.',
     details:
-      'A realistic pipeline (API → ingest → chord of parallel chunk analyses → merge) that runs locally on Docker Compose, built to study what survives when workers die. RabbitMQ delivers tasks, Redis holds results and chord state, and PostgreSQL is the source of truth. Chunk tasks claim their work with a heartbeat lease so redelivery is idempotent, and two named reliability profiles ("hardened" and Celery\'s defaults) let you watch the same chaos tests pass and fail. A read-only workflow visualizer, celery_viz, is in progress.',
+      'A realistic pipeline (API → ingest → chord of parallel chunk analyses → merge) that runs locally on Docker Compose, built to study what survives when workers die. RabbitMQ delivers tasks, Redis holds results and chord state, and PostgreSQL is the source of truth. Chunk tasks claim their work with a heartbeat lease so redelivery is idempotent, and two named reliability profiles ("hardened" and Celery\'s defaults) let you watch the same chaos tests pass and fail.',
     technologies: ['Python', 'Celery', 'RabbitMQ', 'Redis', 'PostgreSQL', 'FastAPI', 'Docker Compose'],
     tags: ['Backend & Systems'],
     githubUrl: 'https://github.com/LuckyP86H/learn-what-rhyme-with-salary',
@@ -93,7 +94,7 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     title: 'Smart Bookstore',
     description: 'A book marketplace that works out which listings are the same work, in English or Chinese.',
     details:
-      'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included: a printed ISBN is treated as a claim, so the title and author must agree with the reference record before anything is linked automatically. It runs as one Cloudflare Worker serving a React frontend and a ConnectRPC API, with Workers AI embeddings and data in Supabase Postgres and pgvector. An earlier version used a Go backend and a Python AI service, kept on a legacy branch as the reference to compare against.',
+      'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included: a printed ISBN is treated as a claim, so the title and author must agree with the reference record before anything is linked automatically. It runs as one Cloudflare Worker serving a React frontend and a ConnectRPC API, with Workers AI embeddings and data in Supabase Postgres and pgvector.',
     technologies: ['TypeScript', 'ConnectRPC', 'pgvector', 'React', 'Cloudflare Workers', 'Supabase', 'Workers AI'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/smart-bookstore',
@@ -139,29 +140,29 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
     verified: '2026-12-20',
   },
   {
-    id: 'clickster',
-    title: 'Clickster',
-    description: 'A click-once memory game with an AI deck curator, an AI host and a Redis leaderboard.',
+    id: 'giftastic',
+    title: 'GifTastic',
+    description: 'Find the right reaction GIF: search, mood suggestions, or a vision agent that picks for you.',
     details:
-      'Click every card exactly once: each click reshuffles the board and a repeat click ends the run. It has Classic, Timed and Daily modes (a date-seeded deck shared by everyone). A curator agent builds a deck from any theme with a streamed tool loop (search Openverse, validate, assemble), where a judgment model gates each card. An AI host reacts to streaks and busts, and scores live in Redis sorted sets. Without API keys everything falls back to a labelled demo mode. Built on SvelteKit and Cloudflare Workers.',
-    technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Redis', 'AI agents'],
-    tags: ['Games'],
-    githubUrl: 'https://github.com/LuckyP86H/clicky-game',
+      'A multimodal agent searches, looks at one frame of each candidate, and picks one to three clips with reasons and alt text, streamed over Server-Sent Events under strict step and image budgets. A small lexicon suggests searches from the mood of a message with no AI at all. The GIPHY API key stays on the server, results are cached at the edge by normalised query, and clips play as MP4 (about ten times lighter than GIF).',
+    technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Vision LLM', 'SSE'],
+    tags: ['AI & Agents'],
+    githubUrl: 'https://github.com/LuckyP86H/Gif-Tastic-Dynamic',
+    liveUrl: 'https://gif-tastic-dynamic.paulxu155.workers.dev/',
     language: 'typescript',
-    image: '/assets/images/clickster.jpg',
-    snippet: `export function applyClick(state: RunState, cardId: string, now: number): RunState {
-	if (state.status !== 'playing') return state;
+    image: '/assets/images/giftastic.jpg',
+    snippet: `export const LIMITS = { steps: 6, searches: 3, images: 12, perLook: 6, picks: 3 } as const;
 
-	const total = state.order.length;
-	const clicks = state.clicks + 1;
-
-	// The core guard: a repeat click busts the run.
-	if (state.clicked.includes(cardId)) {
-		return { ...state, clicks, status: 'bust' };
-	}
-	// ...otherwise score it and reshuffle the board.
+// The loop: ask the model what to do, run the tool it picked, show it the
+// result, repeat. Every tool call is checked, so a confused model gets an
+// explanation instead of breaking anything.
+export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]> {
+  for (let step = 0; step < LIMITS.steps; step++) {
+    const reply = await deps.model.next(SYSTEM, turns, TOOLS);
+    // ...validate, run the tool, feed the result back
+  }
 }`,
-    verified: '2026-11-05',
+    verified: '2026-12-20',
   },
   {
     id: 'weft',
@@ -188,36 +189,36 @@ def weft_scrub(text: str) -> dict[str, Any]:
     verified: '2026-11-05',
   },
   {
-    id: 'giftastic',
-    title: 'GifTastic',
-    description: 'Find the right reaction GIF: search, mood suggestions, or a vision agent that picks for you.',
+    id: 'clickster',
+    title: 'Clickster',
+    description: 'A click-once memory game with an AI deck curator, an AI host and a Redis leaderboard.',
     details:
-      'Originally a 2019 jQuery and GIPHY bootcamp assignment, rebuilt in 2026. The API key now stays on the server, results are cached at the edge by normalised query, and clips play as MP4 (about ten times lighter than GIF). A multimodal agent searches, looks at one frame of each candidate, and picks one to three clips with reasons and alt text, streamed over Server-Sent Events under strict step and image budgets. A small lexicon suggests searches from the mood of a message with no AI at all.',
-    technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Vision LLM', 'SSE'],
-    tags: ['AI & Agents'],
-    githubUrl: 'https://github.com/LuckyP86H/Gif-Tastic-Dynamic',
-    liveUrl: 'https://gif-tastic-dynamic.paulxu155.workers.dev/',
+      'Click every card exactly once: each click reshuffles the board and a repeat click ends the run. It has Classic, Timed and Daily modes (a date-seeded deck shared by everyone). A curator agent builds a deck from any theme with a streamed tool loop (search Openverse, validate, assemble), where a judgment model gates each card. An AI host reacts to streaks and busts, and scores live in Redis sorted sets. Without API keys everything falls back to a labelled demo mode. Built on SvelteKit and Cloudflare Workers.',
+    technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Redis', 'AI agents'],
+    tags: ['Games'],
+    githubUrl: 'https://github.com/LuckyP86H/clicky-game',
     language: 'typescript',
-    image: '/assets/images/giftastic.jpg',
-    snippet: `export const LIMITS = { steps: 6, searches: 3, images: 12, perLook: 6, picks: 3 } as const;
+    image: '/assets/images/clickster.jpg',
+    snippet: `export function applyClick(state: RunState, cardId: string, now: number): RunState {
+	if (state.status !== 'playing') return state;
 
-// The loop: ask the model what to do, run the tool it picked, show it the
-// result, repeat. Every tool call is checked, so a confused model gets an
-// explanation instead of breaking anything.
-export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]> {
-  for (let step = 0; step < LIMITS.steps; step++) {
-    const reply = await deps.model.next(SYSTEM, turns, TOOLS);
-    // ...validate, run the tool, feed the result back
-  }
+	const total = state.order.length;
+	const clicks = state.clicks + 1;
+
+	// The core guard: a repeat click busts the run.
+	if (state.clicked.includes(cardId)) {
+		return { ...state, clicks, status: 'bust' };
+	}
+	// ...otherwise score it and reshuffle the board.
 }`,
-    verified: '2026-12-20',
+    verified: '2026-11-05',
   },
   {
     id: 'crystal-collector',
     title: 'Crystal Collector',
     description: 'A number-matching puzzle with a daily board, a shortest-route solver and a verified leaderboard.',
     details:
-      'Hit the target exactly with four crystals whose values stay hidden until clicked. Originally a 2019 jQuery assignment, rebuilt in 2026 with React 19 and TypeScript. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run so the D1 leaderboard cannot be faked. Boards come from a date-seeded PRNG and are checked with a coin-change solver, which also shows the shortest route on the result screen.',
+      'Hit the target exactly with four crystals whose values stay hidden until clicked. Built with React 19 and TypeScript. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run so the D1 leaderboard cannot be faked. Boards come from a date-seeded PRNG and are checked with a coin-change solver, which also shows the shortest route on the result screen.',
     technologies: ['React', 'TypeScript', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Crystal-Collector',
@@ -288,7 +289,7 @@ module.exports = router;`,
     title: 'Stack Quiz',
     description: 'A timed quiz on backend and data tools, with a daily challenge and spaced repetition.',
     details:
-      'Originally "Trivia Game", a 2019 jQuery assignment, rebuilt in 2026. Twenty seconds a question on tools like Python, Kafka, Redis, SQL and LLMs. The daily challenge gives everyone the same five questions, drawn from a shuffle seeded by the UTC date, and Leitner spaced repetition brings back the ones you miss. The engine is pure TypeScript with no Vue or DOM, so it is tested without a browser. An optional leaderboard runs on a small Hono API with D1.',
+      'Players get twenty seconds a question on tools like Python, Kafka, Redis, SQL and LLMs. The daily challenge gives everyone the same five questions, drawn from a shuffle seeded by the UTC date, and Leitner spaced repetition brings back the ones you miss. The engine is pure TypeScript with no Vue or DOM, so it is tested without a browser. An optional leaderboard runs on a small Hono API with D1.',
     technologies: ['Vue 3', 'TypeScript', 'Pinia', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Trivia-Game',
@@ -308,7 +309,7 @@ export function review(deck: Deck, questionId: string, correct: boolean, today: 
     title: 'illHUEminate',
     description: 'Pick a color from any photo and set a Philips Hue bulb to match.',
     details:
-      'A 2019 team project with Phuoc Phan, Sarah Sakhi and Holland Gronau. Choose an image from the carousel or paste a link, and a color-tagging API returns its palette as swatches. Clicking a swatch converts the color from RGB to the CIE xy coordinates Hue bulbs use, then sends it to the bulb through the Hue Bridge on the local network, with a slider for brightness. Submitted image links are saved in Firebase.',
+      'A team project with Phuoc Phan, Sarah Sakhi and Holland Gronau. Choose an image from the carousel or paste a link, and a color-tagging API returns its palette as swatches. Clicking a swatch converts the color from RGB to the CIE xy coordinates Hue bulbs use, then sends it to the bulb through the Hue Bridge on the local network, with a slider for brightness. Submitted image links are saved in Firebase.',
     technologies: ['JavaScript', 'Philips Hue API', 'Firebase', 'jQuery', 'Bootstrap'],
     tags: ['Web Apps'],
     githubUrl: 'https://github.com/LuckyP86H/illHUEminate',
@@ -324,6 +325,9 @@ export function review(deck: Deck, questionId: string, correct: boolean, today: 
     verified: '2026-12-20',
   },
 ];
+
+/** URL hash that opens a project's dialog. */
+export const projectHash = (id: string) => `#project-${id}`;
 
 /**
  * Category filter buttons. "All" first, then categories describing what a project

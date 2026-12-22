@@ -32,14 +32,35 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await expect(page.locator('#projects')).toBeVisible();
   });
 
-  test('skills category filter toggles items', async ({ page }) => {
+  test('active tab follows the section being read', async ({ page }) => {
+    const tab = (id: string) => page.locator(`nav a[href="#${id}"]`);
+    // Nothing is highlighted over the hero.
+    await expect(page.locator('nav a[aria-current]')).toHaveCount(0);
+    // Skills and experience sit side by side; the clicked one must win.
+    for (const id of ['experience', 'skills', 'projects', 'contact']) {
+      await tab(id).click();
+      await expect(tab(id)).toHaveAttribute('aria-current', 'true');
+    }
+  });
+
+  test('skills link to the projects that show them', async ({ page }) => {
     const skills = page.getByTestId('bento-skills');
-    await skills.scrollIntoViewIfNeeded();
-    const languages = skills.getByRole('button', { name: 'Languages' });
-    await languages.click();
-    await expect(languages).toHaveAttribute('aria-pressed', 'true');
-    await languages.click();
-    await expect(languages).toHaveAttribute('aria-pressed', 'false');
+    await skills.getByRole('link', { name: 'Smart Bookstore' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Smart Bookstore' });
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/#project-smart-bookstore$/);
+    await page.goBack();
+    await expect(dialog).toBeHidden();
+  });
+
+  test('a project can be opened by URL, even one outside the first six', async ({ page }) => {
+    // Leave the page first: a hash-only change would not test a fresh load.
+    await page.goto('about:blank');
+    await page.goto('/#project-ill-hue-minate');
+    await expect(page.getByRole('dialog', { name: 'illHUEminate' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page).toHaveURL(/#projects$/);
   });
 
   test('project detail modal opens and closes', async ({ page }) => {
@@ -55,14 +76,35 @@ test.describe('Developer Chic portfolio dashboard', () => {
 
     await firstCard.click();
     await expect(dialog).toBeVisible();
+    // Tab never reaches the page behind the open dialog.
+    for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => {
+      const el = document.activeElement;
+      return el === document.body || !!el?.closest('dialog');
+    })).toBe(true);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+  });
+
+  test('closing a project returns to the card without moving the page', async ({ page }) => {
+    const card = page.getByRole('button', { name: 'Open details for Weft' });
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll to wait for
+    await card.focus();
+    const before = await page.evaluate(() => window.scrollY);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(card).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
   });
 
   test('projects grid lists every project with a cover that loads', async ({ page }) => {
     const projects = page.getByTestId('bento-projects');
     await projects.scrollIntoViewIfNeeded();
     const cards = projects.getByRole('button', { name: /Open details for/ });
+    await expect(cards).toHaveCount(6);
+    await projects.getByRole('button', { name: 'Show all 12 projects' }).click();
     await expect(cards).toHaveCount(12);
     // The newest entry leads the grid; renamed projects use their current names.
     await expect(cards.first()).toHaveAccessibleName(
@@ -102,6 +144,7 @@ test.describe('Developer Chic portfolio dashboard', () => {
   test('project dialog links to the repository and live demo', async ({ page }) => {
     const projects = page.getByTestId('bento-projects');
     await projects.scrollIntoViewIfNeeded();
+    await projects.getByRole('button', { name: 'Games', exact: true }).click();
     await projects.getByRole('button', { name: 'Open details for Stack Quiz' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('link', { name: /Live Demo/ })).toHaveAttribute(

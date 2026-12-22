@@ -103,6 +103,11 @@ a {
   display: none;
 }
 
+/* The page behind an open project dialog does not scroll */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Thin cyan focus ring for keyboard users */
 :focus-visible {
   outline: 2px solid var(--chic-cyan);

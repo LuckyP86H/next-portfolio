@@ -4,7 +4,7 @@ End-to-end tests for the portfolio using Playwright.
 
 ```
 tests/
-├── e2e/home.spec.ts       # Dashboard: panels, tab bar, filters, modal, contact form, phone layout
+├── e2e/home.spec.ts       # Dashboard: panels, tab bar, skills links, project filters and dialog, contact form, phone layout
 ├── playwright.config.ts   # Chromium, Firefox and WebKit against the dev server on :3000
 └── README.md
 ```
