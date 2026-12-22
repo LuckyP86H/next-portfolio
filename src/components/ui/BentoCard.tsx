@@ -42,9 +42,7 @@ export default function BentoCard({
       {title && (
         <header className="flex items-center gap-2 border-b border-chic-border px-4 py-2.5">
           {icon && <span className="text-chic-cyan" aria-hidden>{icon}</span>}
-          <span className="truncate text-[11px] uppercase tracking-[0.2em] text-chic-muted">
-            {title}
-          </span>
+          <h2 className="truncate text-xs font-medium tracking-wide text-chic-muted">{title}</h2>
           <span className="ml-auto flex gap-1.5" aria-hidden>
             <span className="h-2 w-2 rounded-full bg-chic-border transition-colors group-hover:bg-chic-magenta/70" />
             <span className="h-2 w-2 rounded-full bg-chic-border transition-colors group-hover:bg-chic-amber/70" />
