@@ -1,7 +1,7 @@
 /**
  * Dependency-free syntax highlighter. A single-pass tokenizer classifies comments,
  * strings, numbers, keywords and function calls, then renders them as colored spans.
- * Language-agnostic enough to cover the JS/TS/Java/Python snippets in the Projects grid,
+ * Language-agnostic enough to cover the JS/TS/Python snippets in the Projects grid,
  * while keeping the static bundle lean (no Prism/Shiki).
  */
 
