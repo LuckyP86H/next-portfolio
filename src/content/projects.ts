@@ -39,7 +39,7 @@ export const projects: Project[] = [
     title: 'News That Is Fit to Scrape',
     description: 'A bilingual AI newsroom: Temporal workflows turn feeds into a daily edition and a podcast.',
     details:
-      'Originally a 2019 Express and Cheerio scraping assignment, rebuilt in 2026 to learn Temporal hands-on. Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups articles into stories, and has an LLM write English and Chinese summaries that are checked against their sources. The edition then waits for approval in a Next.js console, publishing on its own if nobody decides in time. A scripted kill test stops the worker mid-edition and asserts that no finished work is redone and the edition is published exactly once. Published editions are served from Cloudflare R2, and a separate pipeline turns them into two-host podcast episodes.',
+      'Originally a 2019 Express and Cheerio scraping assignment, rebuilt in 2026 to learn Temporal hands-on. Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups articles into stories, and has an LLM write English and Chinese summaries that are checked against their sources. Scheduled editions publish on their own; one started from the Next.js console waits for approval first, and still publishes if nobody decides in time. A scripted kill test stops the worker mid-edition and asserts that no finished work is redone and the edition is published exactly once. Published editions are served from Cloudflare R2, and a separate pipeline turns them into two-host podcast episodes.',
     technologies: ['TypeScript', 'Temporal', 'Next.js', 'Vercel AI SDK', 'SQLite', 'Cloudflare Workers'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/News-That-Is-Fit-to-Scrape',
@@ -60,7 +60,7 @@ export const projects: Project[] = [
 
 state.stage = 'publishing';
 await io.publishEdition({ editionDate }); // does nothing if this date is already published`,
-    verified: '2026-12-20',
+    verified: '2026-12-22',
   },
   {
     id: 'celery-call-pipeline',
@@ -108,7 +108,7 @@ export function normalizeForAgreement(text: string): string {
     .replace(/\\s+/g, " ")
     .trim();
 }`,
-    verified: '2026-12-20',
+    verified: '2026-12-22',
   },
   {
     id: 'bamazon',
