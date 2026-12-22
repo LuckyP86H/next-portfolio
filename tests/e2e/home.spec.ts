@@ -59,6 +59,61 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await expect(dialog).toBeHidden();
   });
 
+  test('projects grid lists every project with a cover that loads', async ({ page }) => {
+    const projects = page.getByTestId('bento-projects');
+    await projects.scrollIntoViewIfNeeded();
+    const cards = projects.getByRole('button', { name: /Open details for/ });
+    await expect(cards).toHaveCount(12);
+    // The newest entry leads the grid; renamed projects use their current names.
+    await expect(cards.first()).toHaveAccessibleName(
+      'Open details for News That Is Fit to Scrape'
+    );
+    await expect(
+      projects.getByRole('button', { name: 'Open details for Stack Quiz' })
+    ).toBeVisible();
+    await expect(
+      projects.getByRole('button', { name: 'Open details for illHUEminate' })
+    ).toBeVisible();
+
+    // A typo'd image path in projects.ts would 404 in the static export; every
+    // cover referenced by a card must actually be served.
+    const covers = await projects
+      .locator('img')
+      .evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).src));
+    expect(covers).toHaveLength(12);
+    for (const cover of covers) {
+      const response = await page.request.get(cover);
+      expect(response.ok(), cover).toBeTruthy();
+    }
+
+    // Category filters partition the grid: 4 + 4 + 2 + 2 = 12.
+    for (const [category, count] of [
+      ['AI & Agents', 4],
+      ['Games', 4],
+      ['Backend & Systems', 2],
+      ['Web Apps', 2],
+      ['All', 12],
+    ] as const) {
+      await projects.getByRole('button', { name: category, exact: true }).click();
+      await expect(cards).toHaveCount(count);
+    }
+  });
+
+  test('project dialog links to the repository and live demo', async ({ page }) => {
+    const projects = page.getByTestId('bento-projects');
+    await projects.scrollIntoViewIfNeeded();
+    await projects.getByRole('button', { name: 'Open details for Stack Quiz' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('link', { name: /Live Demo/ })).toHaveAttribute(
+      'href',
+      'https://trivia-game.paulxu155.workers.dev/'
+    );
+    await expect(dialog.getByRole('link', { name: /Repository/ })).toHaveAttribute(
+      'href',
+      'https://github.com/LuckyP86H/Trivia-Game'
+    );
+  });
+
   test('contact form validates required fields', async ({ page }) => {
     const contact = page.getByTestId('bento-contact');
     await contact.scrollIntoViewIfNeeded();
