@@ -29,7 +29,7 @@ export default function KillTestFigure() {
                 defaultChecked={profile.value === 'hardened'}
                 className="peer sr-only"
               />
-              <span className="flex min-h-[44px] items-center border border-ink px-md font-display text-sm font-medium peer-checked:bg-ink peer-checked:text-sheet peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
+              <span className="flex min-h-[44px] items-center border border-ink px-md font-display text-sm font-medium peer-checked:bg-ink peer-checked:text-sheet">
                 {profile.label}
               </span>
             </label>
@@ -37,7 +37,7 @@ export default function KillTestFigure() {
         </fieldset>
       </div>
 
-      <ol aria-label="Chunks of one call" className="mt-lg grid grid-cols-4 gap-2xs sm:grid-cols-8">
+      <ol aria-label="Chunks of one call" className="mt-lg grid grid-cols-4 gap-2xs sm:grid-cols-8 lg:grid-cols-4 xl:grid-cols-8">
         {Array.from({ length: chunks }, (_, i) => (
           <li key={i} className="min-w-0 text-center text-sm">
             <span className="block font-mono tabular-nums text-muted">{i + 1}</span>

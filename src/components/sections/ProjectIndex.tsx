@@ -39,9 +39,9 @@ export default function ProjectIndex() {
           {matching.map((project) => (
             <li
               key={project.id}
-              className="relative grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-md gap-y-xs border-b border-rule py-md focus-within:bg-sheet hover:bg-sheet md:grid-cols-[7rem_minmax(0,4fr)_minmax(0,6fr)_9rem] md:gap-x-lg"
+              className="relative grid items-center gap-x-md gap-y-xs border-b border-rule py-md focus-within:bg-sheet hover:bg-sheet sm:grid-cols-[5rem_minmax(0,1fr)] lg:grid-cols-[7rem_minmax(18rem,4fr)_minmax(0,6fr)_7rem] lg:gap-x-lg"
             >
-              <div className="relative h-12 w-20 bg-ink md:h-16 md:w-28">
+              <div className="relative hidden h-12 w-20 bg-ink sm:block lg:h-16 lg:w-28">
                 {project.image && (
                   <Image
                     src={`${basePath}${project.image}`}
@@ -65,9 +65,9 @@ export default function ProjectIndex() {
                   {project.title}
                 </button>
               </h3>
-              <p className="col-span-2 md:col-span-1">{project.description}</p>
+              <p className="sm:col-span-2 lg:col-span-1">{project.description}</p>
               {/* Above the row's stretched button, so these stay their own links. */}
-              <div className="relative z-10 col-span-2 flex gap-lg justify-self-start text-sm md:col-span-1 md:flex-col md:gap-0 md:justify-self-end">
+              <div className="relative z-10 flex gap-lg justify-self-start text-sm sm:col-span-2 lg:col-span-1 lg:flex-col lg:gap-0 lg:justify-self-end">
                 <a
                   href={project.githubUrl}
                   target="_blank"

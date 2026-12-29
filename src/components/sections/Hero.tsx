@@ -12,8 +12,8 @@ export default function Hero() {
       data-testid="section-hero"
       className="wrap flex flex-col justify-center py-xl lg:min-h-[calc(100dvh-var(--header-height))]"
     >
-      <div className="grid items-center gap-xl lg:grid-cols-12 xl:gap-2xl">
-        <div className="min-w-0 lg:col-span-5">
+      <div className="grid items-center gap-xl lg:grid-cols-2 xl:gap-2xl">
+        <div className="min-w-0">
           {/* The name keeps its own line, so the break does not move when the web font arrives. */}
           <h1>
             <span className="block">{site.name},</span> {site.role.toLowerCase()}
@@ -28,7 +28,7 @@ export default function Hero() {
             </Button>
           </div>
         </div>
-        <div className="min-w-0 lg:col-span-7">
+        <div className="min-w-0">
           <KillTestFigure />
         </div>
       </div>

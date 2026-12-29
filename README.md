@@ -1,8 +1,8 @@
 # next-portfolio
 
-Paul Xu's portfolio: a single-page, dark-only "Developer Chic" Bento dashboard built with
-Next.js 15 (App Router, static export), React 19, TypeScript, Tailwind CSS and Framer Motion.
-It deploys to GitHub Pages and Cloudflare Workers.
+Paul Xu's portfolio: a single page that reads as an engineering record (case studies, a project
+index, then experience and skills), built with Next.js 15 (App Router, static export), React 19,
+TypeScript and Tailwind CSS. It deploys to GitHub Pages and Cloudflare Workers.
 
 ## Quick start
 
@@ -27,16 +27,25 @@ npm run dev        # http://localhost:3000
 
 Everything a visitor reads lives in `src/content/`:
 
-- `site.ts`: name, role, company, dates, links and location. The header, hero, profile
-  panel, footer and contact panel all read from it, so update it in one place.
-- `about-me.ts`: the paragraphs in the `about.md` terminal panel.
+- `site.ts`: name, role, company, dates, links and location. The header, opening, About,
+  footer and contact sections all read from it, so update it in one place.
+- `about-me.ts`: the paragraphs in About.
+- `case-studies.ts`: the case-study sections, the extra detail in three project dialogs and the
+  "kill a worker" figure. Every number in it comes from the linked repository, so re-check it
+  when that repository changes.
 - `skills.ts`: skill areas, their tools, and the jobs and projects that show them. Project ids
   and employer names are checked at build time.
-- `experience.ts`: jobs and conferences for `experience.log`.
-- `projects.ts`: project cards (strongest first; the first six show by default), code snippets and optional images. Each entry summarises its
+- `experience.ts`: jobs and conferences.
+- `projects.ts`: the project index (strongest first, all shown), code snippets and optional images. Each entry summarises its
   repository's README and records a `verified` date. Run `npm run projects:check` to list
   entries whose repo's default branch has changed since (add `-- --strict` to exit non-zero). To
   refresh one, re-read the repo's README, update the entry, then bump `verified`.
+
+## Design system
+
+Colours, faces, type sizes and spacing live in `src/app/tokens.css`, and `tailwind.config.js`
+maps onto them (replacing Tailwind's own palette and type scale). Motion is limited to state
+changes and is switched off by `prefers-reduced-motion`.
 
 ## Deployment
 

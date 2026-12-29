@@ -2,6 +2,14 @@
  * hero: stage · nav: wordmark, section links, one quiet link · footer: one ruled line · imagery: the product · signature: the kill-a-worker figure
  * axes: mid/grotesk-sans/chromatic-magenta · posture: restrained · contrast: pass · fold: pass · copy: verbatim · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, the index rows are dense, so each carries one line and the depth moves to the dialog */
+/* Hallmark · dropped #contact, #projects, {`${home}#${tab.id}`}, {item.href} · the same links are now generated from one list each in Header.tsx and Footer.tsx */
+/* Hallmark · dropped onClick={() => { clicked.current = tab.id; setOpen(false); }}, onClick={() => { clicked.current = tab.id; }} · both became follow(link.id) in Header.tsx */
+/* Hallmark · dropped onClick={toggleAll} · approved plan shows all twelve projects, so there is no show-all control */
+/* Hallmark · dropped bento-about, bento-contact, bento-experience, bento-identity, bento-profile, bento-projects, bento-skills, {rest['data-testid']} · the bento grid became sections with new section- test hooks */
+/* Hallmark · dropped paul xu, profile.json, about.md, skills.json, experience.log, projects/, contact.md · filename headings became plain section headings */
+/* Hallmark · dropped software engineer · the two repeated role headings are now one line under each employer */
+/* Hallmark · dropped mobile-tabs · renamed to mobile-nav in Header.tsx */
+/* Hallmark · dropped name-error, email-error, message-error · still rendered, now built from the field name */
 @import './tokens.css';
 
 @tailwind base;
@@ -155,6 +163,11 @@
     display: inline-flex;
     min-height: 44px;
     align-items: center;
+  }
+
+  .killtest label:has(input:focus-visible) {
+    outline: var(--rule-bar) solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   /* Kill-a-worker figure: the two outcomes are both in the page; the radios pick one, without script. */

@@ -79,10 +79,7 @@ export default function ContactPanel() {
   );
 
   const shared = (name: keyof FormState) => ({
-    id: name,
-    name,
     value: form[name],
-    onChange: handleChange,
     className: inputClass(name),
     ...errorProps(name),
   });
@@ -123,9 +120,21 @@ export default function ContactPanel() {
         </div>
 
         <form onSubmit={handleSubmit} className="min-w-0 space-y-md lg:col-span-6" noValidate>
-          {field('name', 'Name', <input type="text" autoComplete="name" {...shared('name')} />)}
-          {field('email', 'Email', <input type="email" autoComplete="email" {...shared('email')} />)}
-          {field('message', 'Message', <textarea rows={5} {...shared('message')} />)}
+          {field(
+            'name',
+            'Name',
+            <input id="name" name="name" type="text" autoComplete="name" onChange={handleChange} {...shared('name')} />
+          )}
+          {field(
+            'email',
+            'Email',
+            <input id="email" name="email" type="email" autoComplete="email" onChange={handleChange} {...shared('email')} />
+          )}
+          {field(
+            'message',
+            'Message',
+            <textarea id="message" name="message" rows={5} onChange={handleChange} {...shared('message')} />
+          )}
           <Button type="submit" className="w-full">
             {status === 'sent' ? 'Opening your mail app…' : 'Send message'}
           </Button>
