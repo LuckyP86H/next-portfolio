@@ -137,9 +137,10 @@ export default function Header() {
         </div>
       </nav>
 
-      {/* Tab drawer (below lg) */}
+      {/* Tab drawer (below lg). It overlays the page: in the flow, opening it would push the
+          content down and lose the reader's place. */}
       {open && (
-        <ul id="mobile-tabs" className="border-t border-chic-border bg-chic-panel lg:hidden">
+        <ul id="mobile-tabs" className="absolute inset-x-0 top-full border-t border-chic-border bg-chic-panel lg:hidden">
           {TABS.map((tab) => (
             <li key={tab.id}>
               <a
@@ -148,10 +149,11 @@ export default function Header() {
                   clicked.current = tab.id;
                   setOpen(false);
                 }}
-                className={`block border-b border-chic-border px-5 py-3 text-sm transition-colors ${
+                aria-current={active === tab.id ? 'true' : undefined}
+                className={`block border-b border-l-2 border-b-chic-border px-5 py-3 text-sm transition-colors ${
                   active === tab.id
-                    ? 'text-chic-cyan'
-                    : 'text-chic-muted hover:bg-chic-elevated hover:text-chic-fg'
+                    ? 'border-l-chic-cyan bg-chic-elevated text-chic-cyan'
+                    : 'border-l-transparent text-chic-muted hover:bg-chic-elevated hover:text-chic-fg'
                 }`}
               >
                 <span className="text-chic-cyan">$</span> {tab.label}

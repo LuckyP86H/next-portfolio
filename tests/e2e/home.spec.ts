@@ -247,5 +247,22 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await page.locator('#mobile-tabs a[href="#skills"]').click();
     await expect(page).toHaveURL(/#skills$/);
     await expect(page.locator('#mobile-tabs')).toBeHidden();
+
+    // Reopened, the drawer covers the page without moving it, and marks the section being
+    // read. A raw mouse click, because locator.click() scrolls a sticky button to mid-screen.
+    await expect(page.locator('#skills')).toBeInViewport({ ratio: 0.5 });
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const y = await page.evaluate(() => window.scrollY);
+        const settled = y === last;
+        last = y;
+        return settled;
+      })
+      .toBe(true);
+    const box = (await page.getByRole('button', { name: 'Open menu' }).boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator('#mobile-tabs a[aria-current]')).toHaveText(/skills\.json/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(last);
   });
 });
