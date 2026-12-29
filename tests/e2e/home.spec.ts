@@ -123,7 +123,9 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(card).toBeFocused();
-    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    // Firefox can report the same position a fraction of a pixel apart (1486, then 1485.85).
+    const after = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(after - before)).toBeLessThan(1);
   });
 
   test('projects grid lists every project with a cover that loads', async ({ page }) => {
