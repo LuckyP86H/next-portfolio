@@ -31,7 +31,8 @@ export const skillAreas: SkillArea[] = [
   },
   {
     name: 'Data',
-    tools: ['SQL', 'PostgreSQL', 'pgvector', 'MongoDB', 'Redis'],
+    tools: ['SQL', 'PostgreSQL', 'pgvector', 'MongoDB', 'DynamoDB', 'Redis'],
+    work: ['Clari'],
     projects: ['smart-bookstore', 'celery-call-pipeline'],
   },
   {

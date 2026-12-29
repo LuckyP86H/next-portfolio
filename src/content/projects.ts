@@ -219,7 +219,7 @@ def weft_scrub(text: str) -> dict[str, Any]:
     title: 'Crystal Collector',
     description: 'A number-matching puzzle with a daily board, a shortest-route solver and a verified leaderboard.',
     details:
-      'Hit the target exactly with four crystals whose values stay hidden until clicked. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run so the leaderboard cannot be faked. Daily boards are seeded by date and checked with a coin-change solver, which also shows the shortest route on the result screen.',
+      'Hit the target exactly with four crystals whose values stay hidden until clicked. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run, so the leaderboard only accepts wins the rules allow. Daily boards are seeded by date and checked with a coin-change solver, which also shows the shortest route on the result screen.',
     technologies: ['React', 'TypeScript', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Crystal-Collector',
