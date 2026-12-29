@@ -75,7 +75,7 @@ export default function ProjectDialog({ project, onClose }: { project: Project; 
               Live Demo
             </Button>
           )}
-          <Button href={project.githubUrl} variant={project.liveUrl ? 'secondary' : 'primary'}>
+          <Button href={project.githubUrl} variant={project.liveUrl ? 'quiet' : 'primary'}>
             <FaGithub className="h-4 w-4" aria-hidden />
             Repository
           </Button>

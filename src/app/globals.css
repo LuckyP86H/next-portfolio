@@ -1,115 +1,188 @@
+/* Hallmark · shape: engineering record · genre: editorial · theme: Almanac (deal 1/3, seed authoritative-engineering-portfolio-case-study-b2a2·ef3bf3d3·2026-12-29·r0) · redesign: full
+ * hero: stage · nav: wordmark, section links, one quiet link · footer: one ruled line · imagery: the product · signature: the kill-a-worker figure
+ * axes: mid/grotesk-sans/chromatic-magenta · posture: restrained · contrast: pass · fold: pass · copy: verbatim · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, the index rows are dense, so each carries one line and the depth moves to the dialog */
+@import './tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ============================================================
-   Developer Chic — high-contrast dark theme
-   Pure-black canvas, matrix-cyan accents, Fira Code everywhere.
-   ============================================================ */
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
 
-:root {
-  color-scheme: dark;
-  --chic-cyan: #00f2ff;
-  --chic-fg: #e6edf3;
-  --chic-muted: #8b98a6;
-  --chic-border: #1f1f1f;
+  html {
+    scroll-padding-top: var(--header-height);
+    scrollbar-color: var(--color-muted) var(--color-paper);
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    line-height: 1.55;
+    caret-color: var(--color-accent);
+  }
+
+  h1,
+  h2,
+  h3 {
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  h1 {
+    font-size: var(--text-display);
+    letter-spacing: -0.035em;
+  }
+
+  h2 {
+    font-size: var(--text-section);
+  }
+
+  h3 {
+    font-size: var(--text-title);
+    line-height: 1.2;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: var(--rule-bar) solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background: color-mix(in oklab, var(--color-ink) 72%, transparent);
+  }
+
+  /* The page behind an open project dialog does not scroll. */
+  html:has(dialog[open]) {
+    overflow-y: hidden;
+  }
 }
 
-html {
-  height: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem; /* offset sticky IDE tab bar for anchor nav */
-  background-color: #000000;
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section {
+    padding-block: var(--section-gap);
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding-inline: var(--space-lg);
+    border: var(--rule-hair) solid var(--color-ink);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-ink);
+    font: 500 var(--text-sm) / 1 var(--font-display);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+
+  .btn:hover {
+    background: var(--color-sheet);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+  }
+
+  .btn-primary {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  .btn-primary:hover {
+    background: var(--color-accent-2);
+  }
+
+  .link {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .link:active {
+    color: var(--color-accent-2);
+  }
+
+  /* A control-sized link: the words stay small, the target stays 44px. */
+  .target {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  /* Kill-a-worker figure: the two outcomes are both in the page; the radios pick one, without script. */
+  .killtest [data-profile='default'] {
+    display: none;
+  }
+
+  .killtest:has(input[value='default']:checked) [data-profile='default'] {
+    display: revert;
+  }
+
+  .killtest:has(input[value='default']:checked) [data-profile='hardened'] {
+    display: none;
+  }
 }
 
-body {
-  min-height: 100%;
-  position: relative;
-  overflow-x: hidden;
-  background-color: #000000;
-  color: var(--chic-fg);
-  /* Faint blueprint grid — kept extremely subtle so it never hurts text contrast. */
-  background-image:
-    linear-gradient(rgba(0, 242, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 242, 255, 0.035) 1px, transparent 1px);
-  background-size: 44px 44px;
-  background-attachment: fixed;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
-::selection {
-  background-color: rgba(0, 242, 255, 0.28);
-  color: #ffffff;
-}
-
-/* Cyan caret in inputs/terminals */
-* {
-  caret-color: var(--chic-cyan);
-}
-
-/* Typography — tight, technical */
-h1, h2, h3, h4, h5, h6 {
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--chic-fg);
-}
-
-p {
-  line-height: 1.6;
-}
-
-a {
-  color: inherit;
-}
-
-/* Respect reduced-motion for all decorative CSS animation (framer-motion is handled by MotionProvider) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
-}
-
-/* ---- Scrollbars ---- */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: #000000;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: #1f1f1f;
-  border-radius: 0;
-  border: 2px solid #000000;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 242, 255, 0.5);
-}
-
-/* Hide scrollbar but keep scrolling (code previews inside project cards) */
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* The page behind an open project dialog does not scroll */
-html:has(dialog[open]) {
-  overflow: hidden;
-}
-
-/* Thin cyan focus ring for keyboard users */
-:focus-visible {
-  outline: 2px solid var(--chic-cyan);
-  outline-offset: 2px;
 }
