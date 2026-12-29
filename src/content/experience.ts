@@ -40,11 +40,11 @@ export const conferences: { name: string; year: string; note: string }[] = [
   {
     name: 'BazelCon',
     year: '2025',
-    note: 'Expanded my understanding of large-scale build systems and practices across the Bazel ecosystem.',
+    note: 'Large-scale build systems and practices across the Bazel ecosystem.',
   },
   {
     name: 'MongoDB.local Toronto',
     year: '2024',
-    note: 'Explored Atlas Vector Search and multi-cloud architecture patterns with MongoDB Atlas.',
+    note: 'Atlas Vector Search and multi-cloud architecture patterns.',
   },
 ];
