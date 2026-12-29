@@ -40,7 +40,7 @@ export const projects: Project[] = [
     title: 'News That Is Fit to Scrape',
     description: 'A bilingual AI newsroom: Temporal workflows turn feeds into a daily edition and a podcast.',
     details:
-      'Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups articles into stories, and has an LLM write English and Chinese summaries that are checked against their sources. Scheduled editions publish on their own; one started from the Next.js console waits for approval first, and still publishes if nobody decides in time. A scripted kill test stops the worker mid-edition and asserts that no finished work is redone and the edition is published exactly once. Published editions are served from Cloudflare R2, and a separate pipeline turns them into two-host podcast episodes.',
+      'Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups it into stories, and has an LLM write English and Chinese summaries that are checked against their sources. An edition started from the Next.js console waits for approval, then publishes anyway if nobody decides in time. A scripted kill test stops the worker mid-edition and confirms that no finished work is redone and the edition is published exactly once. A separate pipeline turns published editions into two-host podcast episodes.',
     technologies: ['TypeScript', 'Temporal', 'Next.js', 'Vercel AI SDK', 'SQLite', 'Cloudflare Workers'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/News-That-Is-Fit-to-Scrape',
@@ -68,7 +68,7 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     title: 'Celery Call Pipeline',
     description: 'A call-intelligence pipeline, tested by killing its Celery workers mid-task.',
     details:
-      'A realistic pipeline (API → ingest → chord of parallel chunk analyses → merge) that runs locally on Docker Compose, built to study what survives when workers die. RabbitMQ delivers tasks, Redis holds results and chord state, and PostgreSQL is the source of truth. Chunk tasks claim their work with a heartbeat lease so redelivery is idempotent, and two named reliability profiles ("hardened" and Celery\'s defaults) let you watch the same chaos tests pass and fail.',
+      'A realistic pipeline: an API takes in a call, Celery workers analyze its chunks in parallel, and a final task merges the results. It was built to study what survives when workers die. Each chunk is claimed with a heartbeat lease, so a redelivered task never repeats finished work. Two reliability profiles, "hardened" and Celery\'s defaults, let you watch the same chaos tests pass and fail. Everything runs locally on Docker Compose.',
     technologies: ['Python', 'Celery', 'RabbitMQ', 'Redis', 'PostgreSQL', 'FastAPI', 'Docker Compose'],
     tags: ['Backend & Systems'],
     githubUrl: 'https://github.com/LuckyP86H/learn-what-rhyme-with-salary',
@@ -94,7 +94,7 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     title: 'Smart Bookstore',
     description: 'A book marketplace that works out which listings are the same work, in English or Chinese.',
     details:
-      'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included: a printed ISBN is treated as a claim, so the title and author must agree with the reference record before anything is linked automatically. It runs as one Cloudflare Worker serving a React frontend and a ConnectRPC API, with Workers AI embeddings and data in Supabase Postgres and pgvector.',
+      'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included. It treats a printed ISBN as a claim: the title and author must agree with the reference record before anything is linked automatically. One Cloudflare Worker serves both the React site and the ConnectRPC API, with embeddings from Workers AI and data in Supabase Postgres.',
     technologies: ['TypeScript', 'ConnectRPC', 'pgvector', 'React', 'Cloudflare Workers', 'Supabase', 'Workers AI'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/smart-bookstore',
@@ -116,7 +116,7 @@ export function normalizeForAgreement(text: string): string {
     title: 'Bamazon',
     description: 'An Amazon-style storefront with a cart, back office and AI merchandising, on Cloudflare Workers.',
     details:
-      'Shoppers browse, search and check out; managers restock and add products; supervisors see profit by department. The cart is a cookie of product IDs and quantities only, with prices and stock re-read from D1 on the server at every step, so a sale cannot oversell and checkout works without JavaScript. An LLM-powered concierge turns plain-words requests into validated filters, and a judgment model scores restock urgency and gates deal and purchase-order proposals. Every AI feature has a labelled deterministic fallback. Built with Astro and Zod, with WCAG 2.2 AA checks and Playwright tests.',
+      'Shoppers browse, search and check out; managers restock and add products; supervisors see profit by department. The cart cookie holds only product IDs and quantities, and the server re-reads prices and stock at every step, so a sale cannot oversell. Checkout works without JavaScript. An LLM concierge turns plain-words requests into validated filters, and a judgment model scores restock urgency and gates deal and purchase-order proposals. Every AI feature has a labeled, deterministic fallback.',
     technologies: ['Astro', 'Cloudflare Workers', 'D1', 'TypeScript', 'Zod', 'Playwright'],
     tags: ['Web Apps'],
     githubUrl: 'https://github.com/LuckyP86H/bamazon',
@@ -145,7 +145,7 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
     title: 'GifTastic',
     description: 'Find the right reaction GIF: search, mood suggestions, or a vision agent that picks for you.',
     details:
-      'A multimodal agent searches, looks at one frame of each candidate, and picks one to three clips with reasons and alt text, streamed over Server-Sent Events under strict step and image budgets. A small lexicon suggests searches from the mood of a message with no AI at all. The GIPHY API key stays on the server, results are cached at the edge by normalised query, and clips play as MP4 (about ten times lighter than GIF).',
+      'A vision agent searches, looks at one frame of each candidate, and picks one to three clips with reasons and alt text, streamed as it works under strict step and image budgets. Mood suggestions come from a small lexicon, with no AI at all. The GIPHY API key stays on the server, results are cached at the edge, and clips play as MP4, about ten times lighter than GIF.',
     technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Vision LLM', 'SSE'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/Gif-Tastic-Dynamic',
@@ -170,7 +170,7 @@ export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]
     title: 'Weft',
     description: 'A privacy-first MCP server that lets Claude capture and search a local Obsidian vault.',
     details:
-      'Claude does the thinking and Weft does the deterministic part: it scrubs secrets, emails and phone numbers from every note it writes and every snippet it returns, files new notes in an inbox folder, runs full-text search, and ranks existing notes as [[wikilink]] candidates by shared rare words (BM25-style IDF, with CJK support). It makes no network calls, holds no API keys, and never edits or deletes an existing note. Tested with pytest and demonstrated through the MCP Inspector.',
+      'Claude does the thinking and Weft does the deterministic part. It scrubs secrets, emails and phone numbers from every note it writes and every snippet it returns, files new notes in an inbox folder, and searches the vault. It also suggests links by ranking existing notes on the rare words they share, in Chinese as well as English. It makes no network calls, holds no API keys, and never edits or deletes an existing note.',
     technologies: ['Python', 'MCP', 'uv', 'pytest'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/Weft',
@@ -194,7 +194,7 @@ def weft_scrub(text: str) -> dict[str, Any]:
     title: 'Clickster',
     description: 'A click-once memory game with an AI deck curator, an AI host and a Redis leaderboard.',
     details:
-      'Click every card exactly once: each click reshuffles the board and a repeat click ends the run. It has Classic, Timed and Daily modes (a date-seeded deck shared by everyone). A curator agent builds a deck from any theme with a streamed tool loop (search Openverse, validate, assemble), where a judgment model gates each card. An AI host reacts to streaks and busts, and scores live in Redis sorted sets. Without API keys everything falls back to a labelled demo mode. Built on SvelteKit and Cloudflare Workers.',
+      'Click every card exactly once: each click reshuffles the board, and a repeat click ends the run. Play Classic, Timed or Daily, where everyone gets the same deck. A curator agent builds a deck from any theme by searching Openverse, with a judgment model gating each card. An AI host reacts to streaks and busts, and scores live in Redis sorted sets. Without API keys, everything falls back to a labeled demo mode.',
     technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Redis', 'AI agents'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/clicky-game',
@@ -219,7 +219,7 @@ def weft_scrub(text: str) -> dict[str, Any]:
     title: 'Crystal Collector',
     description: 'A number-matching puzzle with a daily board, a shortest-route solver and a verified leaderboard.',
     details:
-      'Hit the target exactly with four crystals whose values stay hidden until clicked. Built with React 19 and TypeScript. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run so the D1 leaderboard cannot be faked. Boards come from a date-seeded PRNG and are checked with a coin-change solver, which also shows the shortest route on the result screen.',
+      'Hit the target exactly with four crystals whose values stay hidden until clicked. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run so the leaderboard cannot be faked. Daily boards are seeded by date and checked with a coin-change solver, which also shows the shortest route on the result screen.',
     technologies: ['React', 'TypeScript', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Crystal-Collector',
@@ -241,7 +241,7 @@ export function createRng(seed: number): Rng {
     title: 'Letter Guess',
     description: 'A letter-guessing game: play solo, take the daily letter, or race friends in a live room.',
     details:
-      'The computer picks a letter and you get five tries. Solo mode tracks streaks, Daily gives everyone the same letter each UTC day with a shareable result grid, and Friends rooms run on a Durable Object so the server picks each round\'s letter and nobody can peek. Sign in with GitHub or Google to keep history across devices. A SolidJS client and shared game rules run on one Cloudflare Worker with D1, with Bun tests.',
+      'The computer picks a letter and you get five tries. Solo tracks streaks, Daily gives everyone the same letter each UTC day with a shareable result grid, and Friends rooms run on a Durable Object, so the server picks each letter and nobody can peek. Sign in with GitHub or Google to keep your history across devices. The SolidJS client and the Worker share one set of game rules.',
     technologies: ['SolidJS', 'TypeScript', 'Cloudflare Workers', 'Durable Objects', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Letter-Guess-Game',
@@ -263,9 +263,9 @@ export function dailyLetter(day: string): string {
   {
     id: 'walkwaitapp',
     title: 'WalkWaitApp',
-    description: 'A transit decision app comparing real-time TTC bus wait times against walking time.',
+    description: 'A transit app that weighs real-time Toronto (TTC) bus waits against walking.',
     details:
-      'A team project with a React frontend and a Node/Express + MySQL backend. It pulls real-time bus data from the TTC Dev API and route data from the Google Maps API, then runs a probability-based algorithm to recommend walking or waiting for the next bus. Authentication is handled with Passport.js and JWTs.',
+      'A team project with a React frontend and a Node/Express backend on MySQL. It combines real-time bus data from the TTC Dev API with routes from the Google Maps API, then uses a probability-based algorithm to recommend walking or waiting for the next bus. Sign-in uses Passport.js and JWTs.',
     technologies: ['React', 'Node.js', 'Express', 'MySQL', 'Passport.js'],
     tags: ['Backend & Systems'],
     githubUrl: 'https://github.com/walk-wait/WalkWaitApp',
@@ -290,7 +290,7 @@ module.exports = router;`,
     title: 'Stack Quiz',
     description: 'A timed quiz on backend and data tools, with a daily challenge and spaced repetition.',
     details:
-      'Players get twenty seconds a question on tools like Python, Kafka, Redis, SQL and LLMs. The daily challenge gives everyone the same five questions, drawn from a shuffle seeded by the UTC date, and Leitner spaced repetition brings back the ones you miss. The engine is pure TypeScript with no Vue or DOM, so it is tested without a browser. An optional leaderboard runs on a small Hono API with D1.',
+      'Twenty seconds a question, on tools like Python, Kafka, Redis, SQL and LLMs. The daily challenge gives everyone the same five questions, and Leitner spaced repetition brings back the ones you miss. The game engine is pure TypeScript with no Vue or DOM, so it is tested without a browser. An optional leaderboard runs on a small Hono API.',
     technologies: ['Vue 3', 'TypeScript', 'Pinia', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Trivia-Game',
@@ -310,7 +310,7 @@ export function review(deck: Deck, questionId: string, correct: boolean, today: 
     title: 'illHUEminate',
     description: 'Pick a color from any photo and set a Philips Hue bulb to match.',
     details:
-      'A team project with Phuoc Phan, Sarah Sakhi and Holland Gronau. Choose an image from the carousel or paste a link, and a color-tagging API returns its palette as swatches. Clicking a swatch converts the color from RGB to the CIE xy coordinates Hue bulbs use, then sends it to the bulb through the Hue Bridge on the local network, with a slider for brightness. Submitted image links are saved in Firebase.',
+      'A team project with Phuoc Phan, Sarah Sakhi and Holland Gronau. Choose an image from the carousel or paste a link, and a color-tagging API returns its palette as swatches. Clicking a swatch converts it from RGB to the CIE xy coordinates Hue bulbs use and sends it to the bulb over the local network, with a slider for brightness.',
     technologies: ['JavaScript', 'Philips Hue API', 'Firebase', 'jQuery', 'Bootstrap'],
     tags: ['Web Apps'],
     githubUrl: 'https://github.com/LuckyP86H/illHUEminate',
