@@ -79,7 +79,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       { title: 'Collect', text: 'Seven feeds and Hacker News' },
       { title: 'Group', text: 'One story per event' },
       { title: 'Summarize', text: 'English and Chinese, self-checked' },
-      { title: 'Approve', text: 'A person decides, or a timeout' },
+      { title: 'Approve', text: 'Automatic on schedule, by hand from the console' },
       { title: 'Publish', text: 'At most once per date' },
     ],
     result:
