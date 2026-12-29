@@ -19,6 +19,9 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
 
+  // Twice the default: on a busy machine a page can take over five seconds to respond.
+  expect: { timeout: 10_000 },
+
   use: {
     baseURL,
     trace: 'on-first-retry',

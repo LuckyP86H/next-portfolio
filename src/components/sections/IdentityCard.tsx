@@ -49,7 +49,7 @@ export default function IdentityCard() {
 
       <p className="max-w-xl text-sm leading-relaxed text-chic-muted">
         Software Engineer on <span className="text-chic-fg">{site.company}</span>&apos;s AI
-        Platform team, powering data ingestion and next-generation conversation intelligence for
+        Platform team, powering data ingestion and next-generation conversation intelligence for{' '}
         <span className="whitespace-nowrap">go-to-market</span> teams.
       </p>
 

@@ -28,7 +28,7 @@ export const experience: Job[] = [
     points: [
       // Service Foundations
       'Built a reusable, self-service template for creating new backend services end-to-end.',
-      'Delivered feature flags as a platform service with server-side SDK integration, event-driven webhooks, and code-reference tooling to track flag usage.',
+      'Delivered feature flags as a platform service with server-side SDK integration, a DynamoDB segment cache, event-driven webhooks, and code-reference tooling to track flag usage.',
       // Developer Experience
       'Set up Bazel distributed builds and a custom Java toolchain for a large core monolith.',
       "Built a Bazel remote cache as part of the team's build-velocity work.",
