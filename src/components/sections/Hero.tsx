@@ -14,8 +14,9 @@ export default function Hero() {
     >
       <div className="grid items-center gap-xl lg:grid-cols-12 xl:gap-2xl">
         <div className="min-w-0 lg:col-span-5">
+          {/* The name keeps its own line, so the break does not move when the web font arrives. */}
           <h1>
-            {site.name}, {site.role.toLowerCase()}
+            <span className="block">{site.name},</span> {site.role.toLowerCase()}
           </h1>
           <p className="mt-lg max-w-[34ch] text-lead">
             {focus} at {site.company}, {city}.

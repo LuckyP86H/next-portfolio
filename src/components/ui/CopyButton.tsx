@@ -24,13 +24,8 @@ export default function CopyButton({ value, label }: { value: string; label: str
 
   return (
     <>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={label}
-        className="inline-flex items-center gap-1.5 border border-chic-border px-2 py-1 text-xs text-chic-muted transition-colors hover:border-chic-cyan/60 hover:text-chic-cyan"
-      >
-        {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+      <button type="button" onClick={copy} aria-label={label} className="btn">
+        {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
         {copied ? 'Copied' : 'Copy'}
       </button>
       <span role="status" className="sr-only">

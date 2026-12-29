@@ -79,83 +79,85 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-rule-2 bg-paper">
-      <nav className="wrap flex h-16 items-center gap-xl" aria-label="Primary">
-        <a
-          href={`${home}#top`}
-          className="target whitespace-nowrap font-display text-lead font-semibold"
-          aria-label={`${site.name}, back to top`}
-        >
-          {site.name}
-        </a>
-
-        <ul className="hidden items-center gap-lg lg:flex">
-          {LINKS.map((link) => (
-            <li key={link.id}>
-              <a
-                href={`${home}#${link.id}`}
-                onClick={follow(link.id)}
-                aria-current={active === link.id ? 'true' : undefined}
-                className={`target border-b-bar font-display text-sm ${
-                  active === link.id
-                    ? 'border-accent text-ink'
-                    : 'border-transparent text-muted hover:text-ink'
-                }`}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <div className="ml-auto flex items-center gap-md">
+      <nav aria-label="Primary">
+        <div className="wrap flex h-16 items-center gap-xl">
           <a
-            href={site.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link target font-display text-sm"
-            aria-label="GitHub profile"
+            href={`${home}#top`}
+            className="target whitespace-nowrap font-display text-lead font-semibold"
+            aria-label={`${site.name}, back to top`}
           >
-            GitHub
+            {site.name}
           </a>
 
-          {/* Below lg the section links sit in a menu. */}
-          <button
-            ref={toggle}
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded border border-ink lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-          >
-            {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
-          </button>
-        </div>
-      </nav>
+          <ul className="hidden items-center gap-lg lg:flex">
+            {LINKS.map((link) => (
+              <li key={link.id}>
+                <a
+                  href={`${home}#${link.id}`}
+                  onClick={follow(link.id)}
+                  aria-current={active === link.id ? 'true' : undefined}
+                  className={`target border-b-bar font-display text-sm ${
+                    active === link.id
+                      ? 'border-accent text-ink'
+                      : 'border-transparent text-muted hover:text-ink'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
 
-      {/* It overlays the page: in the flow, opening it would push the content down and lose the
-          reader's place. */}
-      {open && (
-        <ul
-          id="mobile-nav"
-          className="absolute inset-x-0 top-full border-b-bar border-ink bg-sheet lg:hidden"
-        >
-          {LINKS.map((link) => (
-            <li key={link.id} className="border-t border-rule">
-              <a
-                href={`${home}#${link.id}`}
-                onClick={follow(link.id)}
-                aria-current={active === link.id ? 'true' : undefined}
-                className={`wrap flex min-h-[48px] items-center font-display ${
-                  active === link.id ? 'font-semibold text-accent' : 'text-ink'
-                }`}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+          <div className="ml-auto flex items-center gap-md">
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link target font-display text-sm"
+              aria-label="GitHub profile"
+            >
+              GitHub
+            </a>
+
+            {/* Below lg the section links sit in a menu. */}
+            <button
+              ref={toggle}
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded border border-ink lg:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+            >
+              {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+            </button>
+          </div>
+        </div>
+
+        {/* It overlays the page: in the flow, opening it would push the content down and lose the
+            reader's place. */}
+        {open && (
+          <ul
+            id="mobile-nav"
+            className="absolute inset-x-0 top-full border-b-bar border-ink bg-sheet lg:hidden"
+          >
+            {LINKS.map((link) => (
+              <li key={link.id} className="border-t border-rule">
+                <a
+                  href={`${home}#${link.id}`}
+                  onClick={follow(link.id)}
+                  aria-current={active === link.id ? 'true' : undefined}
+                  className={`wrap flex min-h-[48px] items-center font-display ${
+                    active === link.id ? 'font-semibold text-accent' : 'text-ink'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </nav>
     </header>
   );
 }

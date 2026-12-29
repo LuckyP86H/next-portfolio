@@ -31,7 +31,7 @@ module.exports = {
     unoptimized: true,
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'react-icons'],
+    optimizePackageImports: ['lucide-react'],
   },
   // Pin the workspace root so a stray parent-directory lockfile doesn't get mis-detected.
   outputFileTracingRoot: path.join(__dirname),

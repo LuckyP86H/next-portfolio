@@ -1,8 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
-import { Mail, MapPin, Send, Check } from 'lucide-react';
-import { FaLinkedin } from 'react-icons/fa6';
+import { useState } from 'react';
 import Button from '@components/ui/Button';
 import CopyButton from '@components/ui/CopyButton';
 import { site } from '@content/site';
@@ -12,21 +10,7 @@ type Status = 'idle' | 'sent';
 
 const EMPTY: FormState = { name: '', email: '', message: '' };
 
-const CONTACT_INFO: { icon: ReactNode; label: string; value: string; href?: string }[] = [
-  {
-    icon: <Mail className="h-4 w-4" aria-hidden />,
-    label: 'Email',
-    value: site.email,
-    href: `mailto:${site.email}`,
-  },
-  {
-    icon: <FaLinkedin className="h-4 w-4" aria-hidden />,
-    label: 'LinkedIn',
-    value: site.linkedin.replace(/^https?:\/\//, ''),
-    href: site.linkedin,
-  },
-  { icon: <MapPin className="h-4 w-4" aria-hidden />, label: 'Location', value: site.location },
-];
+const ROW = 'grid gap-x-md gap-y-2xs border-b border-rule py-md sm:grid-cols-[6rem_minmax(0,1fr)]';
 
 export default function ContactPanel() {
   const [form, setForm] = useState<FormState>(EMPTY);
@@ -71,82 +55,83 @@ export default function ContactPanel() {
   };
 
   const inputClass = (field: keyof FormState) =>
-    `w-full border bg-black px-3 py-2 text-sm text-chic-fg placeholder:text-chic-muted/70 focus:outline-none focus:ring-1 focus:ring-chic-cyan ${
-      errors[field] ? 'border-red-500' : 'border-chic-border focus:border-chic-cyan'
+    `min-h-[48px] w-full rounded border bg-sheet px-md py-xs text-ink ${
+      errors[field] ? 'border-error' : 'border-muted'
     }`;
 
   /** Ties a field to its error text, so screen readers read them together. */
   const errorProps = (field: keyof FormState) =>
     errors[field] ? { 'aria-invalid': true, 'aria-describedby': `${field}-error` } : {};
 
-  return (
-    <div className="grid h-full gap-6 p-4 sm:p-6 md:grid-cols-2">
-      <div className="space-y-5">
-        <h3 className="text-lg font-semibold text-chic-fg">Get in touch</h3>
-        <ul className="space-y-3">
-          {CONTACT_INFO.map((item) => (
-            <li key={item.label} className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-chic-border text-chic-cyan">
-                {item.icon}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[11px] uppercase tracking-wider text-chic-muted">
-                  {item.label}
-                </span>
-                {item.href ? (
-                  <a
-                    href={item.href}
-                    {...(item.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="break-all text-sm text-chic-fg transition-colors hover:text-chic-cyan"
-                  >
-                    {item.value}
-                  </a>
-                ) : (
-                  <span className="text-sm text-chic-fg">{item.value}</span>
-                )}
-              </span>
-              {item.label === 'Email' && <CopyButton value={site.email} label="Copy email address" />}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-3" noValidate>
-        <div>
-          <label htmlFor="name" className="mb-1 block text-xs uppercase tracking-wider text-chic-muted">
-            Name
-          </label>
-          <input id="name" name="name" type="text" autoComplete="name" value={form.name} onChange={handleChange} {...errorProps('name')} className={inputClass('name')} />
-          {errors.name && <p id="name-error" className="mt-1 text-xs text-red-400">{errors.name}</p>}
-        </div>
-        <div>
-          <label htmlFor="email" className="mb-1 block text-xs uppercase tracking-wider text-chic-muted">
-            Email
-          </label>
-          <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} {...errorProps('email')} className={inputClass('email')} />
-          {errors.email && <p id="email-error" className="mt-1 text-xs text-red-400">{errors.email}</p>}
-        </div>
-        <div>
-          <label htmlFor="message" className="mb-1 block text-xs uppercase tracking-wider text-chic-muted">
-            Message
-          </label>
-          <textarea id="message" name="message" rows={4} value={form.message} onChange={handleChange} {...errorProps('message')} className={inputClass('message')} />
-          {errors.message && <p id="message-error" className="mt-1 text-xs text-red-400">{errors.message}</p>}
-        </div>
-
-        <Button type="submit" className="w-full">
-          {status === 'sent' ? (
-            <>
-              <Check className="h-4 w-4" aria-hidden /> Opening your mail app…
-            </>
-          ) : (
-            <>
-              <Send className="h-4 w-4" aria-hidden /> Send message
-            </>
-          )}
-        </Button>
-        <p className="text-center text-[11px] text-chic-muted">Opens in your default mail app.</p>
-      </form>
+  /** One labelled field and, when it fails validation, its error. */
+  const field = (name: keyof FormState, label: string, control: React.ReactNode) => (
+    <div>
+      <label htmlFor={name} className="mb-2xs block text-sm text-muted">
+        {label}
+      </label>
+      {control}
+      {errors[name] && (
+        <p id={`${name}-error`} className="mt-2xs text-sm text-error">
+          {errors[name]}
+        </p>
+      )}
     </div>
+  );
+
+  const shared = (name: keyof FormState) => ({
+    id: name,
+    name,
+    value: form[name],
+    onChange: handleChange,
+    className: inputClass(name),
+    ...errorProps(name),
+  });
+
+  return (
+    <section
+      id="contact"
+      data-testid="section-contact"
+      className="section border-t border-rule-2"
+      aria-labelledby="contact-title"
+    >
+      <div className="wrap grid gap-2xl lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-6">
+          <h2 id="contact-title">Get in touch</h2>
+          <dl className="mt-xl border-t-bar border-ink">
+            <div className={ROW}>
+              <dt className="text-sm text-muted">Email</dt>
+              <dd className="flex flex-wrap items-center gap-md">
+                <a href={`mailto:${site.email}`} className="link target">
+                  {site.email}
+                </a>
+                <CopyButton value={site.email} label="Copy email address" />
+              </dd>
+            </div>
+            <div className={ROW}>
+              <dt className="text-sm text-muted">LinkedIn</dt>
+              <dd>
+                <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="link target">
+                  {site.linkedin.replace(/^https?:\/\//, '')}
+                </a>
+              </dd>
+            </div>
+            <div className={ROW}>
+              <dt className="text-sm text-muted">Location</dt>
+              <dd>{site.location}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <form onSubmit={handleSubmit} className="min-w-0 space-y-md lg:col-span-6" noValidate>
+          {field('name', 'Name', <input type="text" autoComplete="name" {...shared('name')} />)}
+          {field('email', 'Email', <input type="email" autoComplete="email" {...shared('email')} />)}
+          {field('message', 'Message', <textarea rows={5} {...shared('message')} />)}
+          <Button type="submit" className="w-full">
+            {status === 'sent' ? 'Opening your mail app…' : 'Send message'}
+          </Button>
+          <p className="text-sm text-muted">Opens in your default mail app.</p>
+        </form>
+      </div>
+    </section>
   );
 }

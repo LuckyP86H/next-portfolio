@@ -14,8 +14,8 @@ const hanken = Hanken_Grotesk({
 const newsreader = Newsreader({
   subsets: ['latin'],
   variable: '--font-newsreader',
-  display: 'swap',
   adjustFontFallback: false,
+  display: 'swap',
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"
-          className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-md focus:top-xs focus:z-[70]"
+          className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-md focus:top-xs focus:z-[70] focus:px-lg"
         >
           Skip to content
         </a>
