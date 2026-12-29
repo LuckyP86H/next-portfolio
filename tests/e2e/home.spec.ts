@@ -1,17 +1,32 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const SECTIONS = ['hero', 'work', 'projects', 'experience', 'skills', 'about', 'contact'].map(
   (name) => `section-${name}`
 );
 
+/**
+ * Waits until React has taken over the server-rendered page. Before that, buttons are visible
+ * but clicking them does nothing, which made tests fail now and then on a busy machine.
+ */
+async function waitUntilInteractive(page: Page) {
+  const button = page.getByTestId('section-projects').getByRole('button').first();
+  await expect
+    .poll(() => button.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps'))))
+    .toBe(true);
+}
+
 test.describe('Portfolio', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    await waitUntilInteractive(page);
   });
 
   test('renders the identity hero', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Paul');
     await expect(page.getByTestId('section-hero')).toBeVisible();
+    await expect(page.getByTestId('section-about')).toContainText(
+      "Software Engineer on ZoomInfo's AI Platform team, powering data ingestion and next-generation conversation intelligence for go-to-market teams."
+    );
   });
 
   test('renders every section', async ({ page }) => {
@@ -251,6 +266,7 @@ test.describe('Portfolio', () => {
       });
     });
     await page.reload();
+    await waitUntilInteractive(page);
     await page.getByRole('button', { name: 'Copy email address' }).click();
     await expect(page.getByTestId('section-contact').getByRole('status')).toHaveText(
       'Copied to clipboard'
@@ -288,6 +304,7 @@ test.describe('Portfolio', () => {
   test('phone layout has no horizontal overflow and the menu navigates', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
+    await waitUntilInteractive(page);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth
     );

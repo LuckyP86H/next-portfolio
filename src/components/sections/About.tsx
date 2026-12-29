@@ -14,12 +14,13 @@ export default function About() {
           </div>
         </div>
 
-        <dl className="min-w-0 border-t-bar border-ink lg:col-span-6">
+        <dl id="profile" className="min-w-0 border-t-bar border-ink lg:col-span-6">
           <div className="grid gap-x-md border-b border-rule py-md sm:grid-cols-[8rem_minmax(0,1fr)]">
             <dt className="text-sm text-muted">Now</dt>
             <dd>
-              {site.role} on {site.company}’s AI Platform team since {site.since}, powering data
-              ingestion and conversation intelligence for go-to-market teams.
+              {site.role} on {site.company}&apos;s AI Platform team, powering data ingestion and
+              next-generation conversation intelligence for{' '}
+              <span className="whitespace-nowrap">go-to-market</span> teams.
             </dd>
           </div>
           <div className="grid gap-x-md border-b border-rule py-md sm:grid-cols-[8rem_minmax(0,1fr)]">
