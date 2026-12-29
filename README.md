@@ -31,7 +31,7 @@ Everything a visitor reads lives in `src/content/`:
   panel, footer and contact panel all read from it, so update it in one place.
 - `about-me.ts`: the paragraphs in the `about.md` terminal panel.
 - `skills.ts`: skill areas, their tools, and the jobs and projects that show them. Project ids
-  are checked at build time.
+  and employer names are checked at build time.
 - `experience.ts`: jobs and conferences for `experience.log`.
 - `projects.ts`: project cards (strongest first; the first six show by default), code snippets and optional images. Each entry summarises its
   repository's README and records a `verified` date. Run `npm run projects:check` to list

@@ -3,8 +3,9 @@
  * points at examples, either a job or projects a visitor can open. An example shows the area;
  * it does not claim that every tool listed was used there.
  *
- * `projects` holds ids from projects.ts. An id that does not exist fails the build (see
- * SkillsPanel), so a renamed or removed project cannot leave a dead link here.
+ * `projects` holds ids from projects.ts and `work` holds employer names from
+ * experience.ts. One that does not exist fails the build (see SkillsPanel), so a renamed
+ * or removed project or job cannot leave a dead link here.
  */
 export interface SkillArea {
   name: string;

@@ -23,6 +23,12 @@ function useSelectedProject() {
 
   useEffect(() => {
     const sync = () => setHash(window.location.hash);
+    // A shared #project-<id> link lands at the top of the page (no element has that id, so
+    // the browser does not scroll). Put the projects panel behind the dialog, so closing it
+    // leaves the visitor at the projects the URL then points to (#projects), not the hero.
+    if (projects.some((p) => projectHash(p.id) === window.location.hash)) {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' });
+    }
     sync();
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
@@ -81,7 +87,7 @@ export default function ProjectsGrid() {
                 window.location.hash = projectHash(project.id);
               }}
               className="group/card flex flex-col overflow-hidden rounded border border-chic-border bg-black text-left transition-colors hover:border-chic-cyan/60"
-              aria-label={`Open details for ${project.title}`}
+              aria-label={`Open details for ${project.title}${project.liveUrl ? ' (live demo)' : ''}`}
             >
               <span className="flex w-full items-center justify-between gap-2 border-b border-chic-border px-3 py-2">
                 <span className="truncate text-sm font-semibold text-chic-fg">{project.title}</span>

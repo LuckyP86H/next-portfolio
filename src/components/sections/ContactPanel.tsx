@@ -40,7 +40,7 @@ export default function ContactPanel() {
     if (!form.message.trim()) next.message = 'Message is required';
     else if (form.message.trim().length < 10) next.message = 'Message should be at least 10 characters';
     setErrors(next);
-    return !next.name && !next.email && !next.message;
+    return next;
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -55,7 +55,13 @@ export default function ContactPanel() {
   // instead of pretending to send it.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    const next = validate();
+    const firstInvalid = (Object.keys(next) as (keyof FormState)[]).find((field) => next[field]);
+    if (firstInvalid) {
+      // Move focus to the first problem; its error text is tied to the field above.
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
     const subject = encodeURIComponent(`Portfolio message from ${form.name.trim()}`);
     const body = encodeURIComponent(`${form.message.trim()}\n\n${form.name.trim()} <${form.email.trim()}>`);
     window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;

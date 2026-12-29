@@ -1,4 +1,5 @@
 import Tag from '@components/ui/Tag';
+import { experience } from '@content/experience';
 import { projects, projectHash } from '@content/projects';
 import { skillAreas } from '@content/skills';
 
@@ -6,6 +7,14 @@ function projectTitle(id: string): string {
   const project = projects.find((p) => p.id === id);
   if (!project) throw new Error(`skills.ts links to unknown project "${id}"`);
   return project.title;
+}
+
+/** Same build-time check for employers, so a renamed job cannot leave a stale example. */
+function checkOrg(org: string): string {
+  if (!experience.some((job) => job.org === org)) {
+    throw new Error(`skills.ts links to unknown employer "${org}"`);
+  }
+  return org;
 }
 
 /** Skills by area, each with the job or projects that back it up. */
@@ -24,7 +33,7 @@ export default function SkillsPanel() {
             <span>Examples:</span>
             {area.work?.map((org) => (
               <a key={org} href="#experience" className="text-chic-fg underline decoration-chic-muted/50 underline-offset-4 transition-colors hover:text-chic-cyan">
-                {org}
+                {checkOrg(org)}
               </a>
             ))}
             {area.projects?.map((id) => (

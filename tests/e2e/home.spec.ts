@@ -61,6 +61,8 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page).toHaveURL(/#projects$/);
+    // Closing a shared link lands on the projects panel the URL points to, not the hero.
+    await expect(page.locator('#projects')).toBeInViewport();
   });
 
   test('project detail modal opens and closes', async ({ page }) => {
@@ -110,8 +112,9 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await expect(cards.first()).toHaveAccessibleName(
       'Open details for News That Is Fit to Scrape'
     );
+    // The "live" badge is part of the card's accessible name, not just visual.
     await expect(
-      projects.getByRole('button', { name: 'Open details for Stack Quiz' })
+      projects.getByRole('button', { name: 'Open details for Stack Quiz (live demo)', exact: true })
     ).toBeVisible();
     await expect(
       projects.getByRole('button', { name: 'Open details for illHUEminate' })
@@ -163,6 +166,11 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await contact.getByRole('button', { name: /Send message/ }).click();
     await expect(contact.getByText('Name is required')).toBeVisible();
     await expect(contact.getByText('Email is required')).toBeVisible();
+    // Errors are tied to their fields, and focus moves to the first one.
+    await expect(page.locator('#name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#name')).toHaveAttribute('aria-describedby', 'name-error');
+    await expect(page.locator('#email')).toHaveAttribute('aria-describedby', 'email-error');
+    await expect(page.locator('#name')).toBeFocused();
   });
 
   test('typewriter types in place without moving anything', async ({ page }) => {
