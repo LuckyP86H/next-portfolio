@@ -26,20 +26,68 @@ test.describe('Developer Chic portfolio dashboard', () => {
     }
   });
 
+  test('content is visible even when the scripts fail to load', async ({ page }) => {
+    await page.route('**/_next/static/chunks/**', (route) => route.abort());
+    await page.reload();
+    for (const id of PANELS) {
+      await expect(page.getByTestId(id)).toHaveCSS('opacity', '1');
+    }
+  });
+
   test('IDE tab bar links to sections', async ({ page }) => {
     await page.locator('a[href="#projects"]').first().click();
     await expect(page).toHaveURL(/#projects$/);
     await expect(page.locator('#projects')).toBeVisible();
   });
 
-  test('skills category filter toggles items', async ({ page }) => {
+  test('active tab follows the section being read', async ({ page }) => {
+    const tab = (id: string) => page.locator(`nav a[href="#${id}"]`);
+    // Nothing is highlighted over the hero.
+    await expect(page.locator('nav a[aria-current]')).toHaveCount(0);
+    // Skills and experience sit side by side; the clicked one must win.
+    for (const id of ['experience', 'skills', 'projects', 'contact']) {
+      await tab(id).click();
+      await expect(tab(id)).toHaveAttribute('aria-current', 'true');
+    }
+  });
+
+  test('skills link to the projects that show them', async ({ page }) => {
     const skills = page.getByTestId('bento-skills');
-    await skills.scrollIntoViewIfNeeded();
-    const languages = skills.getByRole('button', { name: 'Languages' });
-    await languages.click();
-    await expect(languages).toHaveAttribute('aria-pressed', 'true');
-    await languages.click();
-    await expect(languages).toHaveAttribute('aria-pressed', 'false');
+    await skills.getByRole('link', { name: 'Smart Bookstore' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Smart Bookstore' });
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/#project-smart-bookstore$/);
+    await page.goBack();
+    await expect(dialog).toBeHidden();
+  });
+
+  test('a project can be opened by URL, even one outside the first six', async ({ page }) => {
+    // Leave the page first: a hash-only change would not test a fresh load.
+    await page.goto('about:blank');
+    await page.goto('/#project-ill-hue-minate');
+    await expect(page.getByRole('dialog', { name: 'illHUEminate' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page).toHaveURL(/#projects$/);
+    // Closing a shared link lands on the projects panel the URL points to, not the hero.
+    await expect(page.locator('#projects')).toBeInViewport();
+  });
+
+  test('opening a project while the page loads keeps your place', async ({ page }) => {
+    // A card clicked right after load sets the hash before the page's own code reads it. Force
+    // that order: scroll as soon as the panels exist, with the hash already set.
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        if (!document.getElementById('contact')) return;
+        observer.disconnect();
+        window.scrollTo({ top: 700, behavior: 'instant' });
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('about:blank');
+    await page.goto('/#project-weft');
+    await expect(page.getByRole('dialog', { name: 'Weft' })).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(700);
   });
 
   test('project detail modal opens and closes', async ({ page }) => {
@@ -55,21 +103,43 @@ test.describe('Developer Chic portfolio dashboard', () => {
 
     await firstCard.click();
     await expect(dialog).toBeVisible();
+    // Tab never reaches the page behind the open dialog.
+    for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => {
+      const el = document.activeElement;
+      return el === document.body || !!el?.closest('dialog');
+    })).toBe(true);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+  });
+
+  test('closing a project returns to the card without moving the page', async ({ page }) => {
+    const card = page.getByRole('button', { name: 'Open details for Weft' });
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll to wait for
+    await card.focus();
+    const before = await page.evaluate(() => window.scrollY);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(card).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
   });
 
   test('projects grid lists every project with a cover that loads', async ({ page }) => {
     const projects = page.getByTestId('bento-projects');
     await projects.scrollIntoViewIfNeeded();
     const cards = projects.getByRole('button', { name: /Open details for/ });
+    await expect(cards).toHaveCount(6);
+    await projects.getByRole('button', { name: 'Show all 12 projects' }).click();
     await expect(cards).toHaveCount(12);
     // The newest entry leads the grid; renamed projects use their current names.
     await expect(cards.first()).toHaveAccessibleName(
       'Open details for News That Is Fit to Scrape'
     );
+    // The "live" badge is part of the card's accessible name, not just visual.
     await expect(
-      projects.getByRole('button', { name: 'Open details for Stack Quiz' })
+      projects.getByRole('button', { name: 'Open details for Stack Quiz (live demo)', exact: true })
     ).toBeVisible();
     await expect(
       projects.getByRole('button', { name: 'Open details for illHUEminate' })
@@ -99,9 +169,24 @@ test.describe('Developer Chic portfolio dashboard', () => {
     }
   });
 
+  test('show all and show fewer keep your place in the grid', async ({ page }) => {
+    const projects = page.getByTestId('bento-projects');
+    const cards = projects.getByRole('button', { name: /Open details for/ });
+    await projects.getByRole('button', { name: 'Show all 12 projects' }).click();
+    // Focus lands on the first card that was hidden, so Tab continues from there.
+    await expect(cards.nth(6)).toBeFocused();
+    const fewer = projects.getByRole('button', { name: 'Show fewer' });
+    await fewer.click();
+    await expect(cards).toHaveCount(6);
+    // Once the hidden cards have finished fading out, the button is still on screen.
+    await expect(projects.locator('img')).toHaveCount(6);
+    await expect(projects.getByRole('button', { name: 'Show all 12 projects' })).toBeInViewport();
+  });
+
   test('project dialog links to the repository and live demo', async ({ page }) => {
     const projects = page.getByTestId('bento-projects');
     await projects.scrollIntoViewIfNeeded();
+    await projects.getByRole('button', { name: 'Games', exact: true }).click();
     await projects.getByRole('button', { name: 'Open details for Stack Quiz' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('link', { name: /Live Demo/ })).toHaveAttribute(
@@ -120,6 +205,53 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await contact.getByRole('button', { name: /Send message/ }).click();
     await expect(contact.getByText('Name is required')).toBeVisible();
     await expect(contact.getByText('Email is required')).toBeVisible();
+    // Errors are tied to their fields, and focus moves to the first one.
+    await expect(page.locator('#name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#name')).toHaveAttribute('aria-describedby', 'name-error');
+    await expect(page.locator('#email')).toHaveAttribute('aria-describedby', 'email-error');
+    await expect(page.locator('#name')).toBeFocused();
+  });
+
+  test('email address can be copied', async ({ page }) => {
+    // Clipboard permissions differ per browser, so record what the page asks to copy.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => void Object.assign(window, { copied: text }) },
+      });
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Copy email address' }).click();
+    await expect(page.getByTestId('bento-contact').getByRole('status')).toHaveText(
+      'Copied to clipboard'
+    );
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe(
+      'paulxu155@gmail.com'
+    );
+  });
+
+  test('skip link is the first stop and moves focus past the header', async ({ page }) => {
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await skip.focus();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main')).toBeFocused();
+  });
+
+  test('shared links have a preview image that exists', async ({ page }) => {
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(image).toMatch(/^https:\/\/.+\/assets\/images\/share_preview\.png$/);
+    const response = await page.request.get('/assets/images/share_preview.png');
+    expect(response.ok()).toBeTruthy();
+  });
+
+  test('a missing page leads back to the portfolio', async ({ page }) => {
+    await page.goto('/no-such-page');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Page not found');
+    await expect(page.getByRole('link', { name: 'Back to the portfolio' })).toHaveAttribute('href', '/');
+    // Section links have nothing to scroll to here, so they must lead home first.
+    await page.locator('nav a[href$="#projects"]').click();
+    await expect(page).toHaveURL(/\/#projects$/);
+    await expect(page.locator('#projects')).toBeInViewport();
   });
 
   test('typewriter types in place without moving anything', async ({ page }) => {
@@ -196,5 +328,22 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await page.locator('#mobile-tabs a[href="#skills"]').click();
     await expect(page).toHaveURL(/#skills$/);
     await expect(page.locator('#mobile-tabs')).toBeHidden();
+
+    // Reopened, the drawer covers the page without moving it, and marks the section being
+    // read. A raw mouse click, because locator.click() scrolls a sticky button to mid-screen.
+    await expect(page.locator('#skills')).toBeInViewport({ ratio: 0.5 });
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const y = await page.evaluate(() => window.scrollY);
+        const settled = y === last;
+        last = y;
+        return settled;
+      })
+      .toBe(true);
+    const box = (await page.getByRole('button', { name: 'Open menu' }).boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator('#mobile-tabs a[aria-current]')).toHaveText(/skills\.json/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(last);
   });
 });

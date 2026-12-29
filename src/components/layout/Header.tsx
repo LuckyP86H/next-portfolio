@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Terminal, Menu, X } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa6';
-import { site } from '@content/site';
+import { basePath, site } from '@content/site';
 
 /** Section anchors rendered as IDE editor tabs, in page order. */
 const TABS = [
-  { id: 'about', label: 'about.ts' },
+  { id: 'about', label: 'about.md' },
   { id: 'skills', label: 'skills.json' },
   { id: 'experience', label: 'experience.log' },
   { id: 'projects', label: 'projects/' },
@@ -16,26 +17,46 @@ const TABS = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<string>('about');
+  // Off the home page (the 404 page), section links have to lead back to it.
+  const home = usePathname() === '/' ? '' : `${basePath}/`;
+  const [active, setActive] = useState<string | null>(null);
 
-  // Scroll-spy: highlight the tab whose section is crossing the viewport center.
+  // The tab last clicked. It wins when two panels sit side by side on the reading line.
+  const clicked = useRef<string | null>(null);
+
+  // Scroll-spy: highlight the tab whose section crosses a line 30% down the viewport. No tab
+  // is active over the hero, and the last one is active at the very bottom of the page.
   useEffect(() => {
-    const sections = TABS.map((t) => document.getElementById(t.id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.25, 0.5, 1] }
-    );
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.3;
+      const { scrollHeight } = document.documentElement;
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= scrollHeight - 2) {
+        setActive(TABS[TABS.length - 1].id);
+        return;
+      }
+      const onLine = TABS.map((t) => t.id).filter((id) => {
+        const box = document.getElementById(id)?.getBoundingClientRect();
+        return box && box.top <= line && box.bottom > line;
+      });
+      setActive((current) => {
+        if (clicked.current && onLine.includes(clicked.current)) return clicked.current;
+        if (current && onLine.includes(current)) return current;
+        return onLine[0] ?? null;
+      });
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, []);
 
   // Escape closes the mobile drawer.
@@ -53,7 +74,7 @@ export default function Header() {
       <nav className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6" aria-label="Primary">
         {/* Brand / breadcrumb */}
         <a
-          href="#top"
+          href={`${home}#top`}
           className="flex flex-shrink-0 items-center gap-2 text-chic-fg transition-colors hover:text-chic-cyan"
           aria-label="Back to top"
         >
@@ -71,7 +92,10 @@ export default function Header() {
             return (
               <li key={tab.id} className="flex">
                 <a
-                  href={`#${tab.id}`}
+                  href={`${home}#${tab.id}`}
+                  onClick={() => {
+                    clicked.current = tab.id;
+                  }}
                   aria-current={isActive ? 'true' : undefined}
                   className={`relative flex items-center border-r border-chic-border px-3.5 text-xs transition-colors first:border-l ${
                     isActive
@@ -116,18 +140,23 @@ export default function Header() {
         </div>
       </nav>
 
-      {/* Tab drawer (below lg) */}
+      {/* Tab drawer (below lg). It overlays the page: in the flow, opening it would push the
+          content down and lose the reader's place. */}
       {open && (
-        <ul id="mobile-tabs" className="border-t border-chic-border bg-chic-panel lg:hidden">
+        <ul id="mobile-tabs" className="absolute inset-x-0 top-full border-t border-chic-border bg-chic-panel lg:hidden">
           {TABS.map((tab) => (
             <li key={tab.id}>
               <a
-                href={`#${tab.id}`}
-                onClick={() => setOpen(false)}
-                className={`block border-b border-chic-border px-5 py-3 text-sm transition-colors ${
+                href={`${home}#${tab.id}`}
+                onClick={() => {
+                  clicked.current = tab.id;
+                  setOpen(false);
+                }}
+                aria-current={active === tab.id ? 'true' : undefined}
+                className={`block border-b border-l-2 border-b-chic-border px-5 py-3 text-sm transition-colors ${
                   active === tab.id
-                    ? 'text-chic-cyan'
-                    : 'text-chic-muted hover:bg-chic-elevated hover:text-chic-fg'
+                    ? 'border-l-chic-cyan bg-chic-elevated text-chic-cyan'
+                    : 'border-l-transparent text-chic-muted hover:bg-chic-elevated hover:text-chic-fg'
                 }`}
               >
                 <span className="text-chic-cyan">$</span> {tab.label}

@@ -41,11 +41,15 @@ module.exports = {
       },
       animation: {
         blink: 'blink 1.05s steps(2, start) infinite',
+        rise: 'rise 0.4s ease-out backwards',
       },
       keyframes: {
         blink: {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0' },
+        },
+        rise: {
+          from: { opacity: '0', transform: 'translateY(14px)' },
         },
       },
     },

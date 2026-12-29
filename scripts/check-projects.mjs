@@ -2,7 +2,8 @@
 /**
  * Lists portfolio projects whose entry in src/content/projects.ts may be out of date.
  *
- * An entry is stale when its GitHub repo was pushed to after the entry's `verified` date,
+ * An entry is stale when its repo's default branch has a commit after the entry's `verified`
+ * date (other branches, such as the ones Dependabot opens, do not count),
  * and unverified when it has no `verified` date at all. The README in each repo is the
  * source of truth: re-read it, update the entry, then bump `verified`.
  *
@@ -41,7 +42,7 @@ for (const { id, repo, verified } of entries) {
     console.log(`?  ${id}: no githubUrl`);
     continue;
   }
-  const res = await fetch(`https://api.github.com/repos/${repo}`, { headers });
+  const res = await fetch(`https://api.github.com/repos/${repo}/commits?per_page=1`, { headers });
   if (!res.ok) {
     const hint = [401, 403, 429].includes(res.status)
       ? ' (rate limited or bad GITHUB_TOKEN; set a valid token)'
@@ -50,16 +51,17 @@ for (const { id, repo, verified } of entries) {
     stale++;
     continue;
   }
-  const { pushed_at: pushedAt, archived } = await res.json();
-  const pushed = pushedAt.slice(0, 10);
+  // No `sha` parameter, so GitHub lists the default branch, newest first.
+  const [latest] = await res.json();
+  const changed = latest.commit.committer.date.slice(0, 10);
   if (!verified) {
-    console.log(`!  ${id}: never verified (last push ${pushed})`);
+    console.log(`!  ${id}: never verified (last commit ${changed})`);
     stale++;
-  } else if (pushed > verified) {
-    console.log(`!  ${id}: pushed ${pushed}, verified ${verified}`);
+  } else if (changed > verified) {
+    console.log(`!  ${id}: changed ${changed}, verified ${verified}`);
     stale++;
   } else {
-    console.log(`ok ${id}: verified ${verified}, last push ${pushed}${archived ? ' (archived)' : ''}`);
+    console.log(`ok ${id}: verified ${verified}, last commit ${changed}`);
   }
 }
 

@@ -11,11 +11,21 @@ const basePath =
   process.env.NEXT_PUBLIC_BASE_PATH ??
   (process.env.WORKERS_CI === '1' || process.env.NODE_ENV !== 'production' ? '' : '/next-portfolio');
 
+/**
+ * Public address, for the share image and other links that must be absolute. Override it with
+ * NEXT_PUBLIC_SITE_URL when the site moves to its own domain.
+ */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.WORKERS_CI === '1'
+    ? 'https://next-portfolio.paulxu155.workers.dev'
+    : 'https://luckyp86h.github.io/next-portfolio');
+
 /** Static export, hosted on GitHub Pages and Cloudflare Workers (static assets). */
 /** @type {import('next').NextConfig} */
 module.exports = {
   basePath,
-  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_SITE_URL: siteUrl },
   output: 'export',
   images: {
     unoptimized: true,

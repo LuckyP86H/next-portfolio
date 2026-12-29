@@ -1,14 +1,6 @@
 import { GitBranch, Circle } from 'lucide-react';
-import { FaGithub, FaLinkedin, FaXTwitter, FaEnvelope } from 'react-icons/fa6';
-import type { ReactNode } from 'react';
+import SocialLinks from '@components/ui/SocialLinks';
 import { site } from '@content/site';
-
-const SOCIALS = [
-  { href: site.github, label: 'GitHub', icon: <FaGithub className="h-4 w-4" aria-hidden /> },
-  { href: site.linkedin, label: 'LinkedIn', icon: <FaLinkedin className="h-4 w-4" aria-hidden /> },
-  { href: site.twitter, label: 'X (Twitter)', icon: <FaXTwitter className="h-4 w-4" aria-hidden /> },
-  { href: `mailto:${site.email}`, label: 'Email', icon: <FaEnvelope className="h-4 w-4" aria-hidden /> },
-];
 
 /**
  * VS Code-style status bar. Server component on purpose: the year is baked in at
@@ -31,12 +23,8 @@ export default function Footer() {
           <span className="hidden sm:inline">TypeScript React</span>
         </div>
 
-        <div className="flex items-center gap-1 sm:ml-auto">
-          {SOCIALS.map((s) => (
-            <SocialLink key={s.label} href={s.href} label={s.label}>
-              {s.icon}
-            </SocialLink>
-          ))}
+        <div className="sm:ml-auto">
+          <SocialLinks show={['github', 'linkedin', 'twitter', 'email']} />
         </div>
 
         <p className="text-[11px] text-chic-muted sm:ml-4">
@@ -44,19 +32,5 @@ export default function Footer() {
         </p>
       </div>
     </footer>
-  );
-}
-
-function SocialLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
-  const external = href.startsWith('http');
-  return (
-    <a
-      href={href}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      aria-label={label}
-      className="p-2 text-chic-muted transition-colors hover:text-chic-cyan"
-    >
-      {children}
-    </a>
   );
 }

@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import { Mail, MapPin, Send, Check } from 'lucide-react';
 import { FaLinkedin } from 'react-icons/fa6';
+import Button from '@components/ui/Button';
+import CopyButton from '@components/ui/CopyButton';
 import { site } from '@content/site';
 
 type FormState = { name: string; email: string; message: string };
@@ -39,7 +41,7 @@ export default function ContactPanel() {
     if (!form.message.trim()) next.message = 'Message is required';
     else if (form.message.trim().length < 10) next.message = 'Message should be at least 10 characters';
     setErrors(next);
-    return !next.name && !next.email && !next.message;
+    return next;
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -54,7 +56,13 @@ export default function ContactPanel() {
   // instead of pretending to send it.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    const next = validate();
+    const firstInvalid = (Object.keys(next) as (keyof FormState)[]).find((field) => next[field]);
+    if (firstInvalid) {
+      // Move focus to the first problem; its error text is tied to the field above.
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
     const subject = encodeURIComponent(`Portfolio message from ${form.name.trim()}`);
     const body = encodeURIComponent(`${form.message.trim()}\n\n${form.name.trim()} <${form.email.trim()}>`);
     window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
@@ -67,12 +75,14 @@ export default function ContactPanel() {
       errors[field] ? 'border-red-500' : 'border-chic-border focus:border-chic-cyan'
     }`;
 
+  /** Ties a field to its error text, so screen readers read them together. */
+  const errorProps = (field: keyof FormState) =>
+    errors[field] ? { 'aria-invalid': true, 'aria-describedby': `${field}-error` } : {};
+
   return (
     <div className="grid h-full gap-6 p-4 sm:p-6 md:grid-cols-2">
       <div className="space-y-5">
-        <div>
-          <h3 className="text-lg font-semibold text-chic-fg">Get in touch</h3>
-        </div>
+        <h3 className="text-lg font-semibold text-chic-fg">Get in touch</h3>
         <ul className="space-y-3">
           {CONTACT_INFO.map((item) => (
             <li key={item.label} className="flex items-center gap-3">
@@ -95,6 +105,7 @@ export default function ContactPanel() {
                   <span className="text-sm text-chic-fg">{item.value}</span>
                 )}
               </span>
+              {item.label === 'Email' && <CopyButton value={site.email} label="Copy email address" />}
             </li>
           ))}
         </ul>
@@ -105,28 +116,25 @@ export default function ContactPanel() {
           <label htmlFor="name" className="mb-1 block text-xs uppercase tracking-wider text-chic-muted">
             Name
           </label>
-          <input id="name" name="name" type="text" autoComplete="name" value={form.name} onChange={handleChange} className={inputClass('name')} />
-          {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name}</p>}
+          <input id="name" name="name" type="text" autoComplete="name" value={form.name} onChange={handleChange} {...errorProps('name')} className={inputClass('name')} />
+          {errors.name && <p id="name-error" className="mt-1 text-xs text-red-400">{errors.name}</p>}
         </div>
         <div>
           <label htmlFor="email" className="mb-1 block text-xs uppercase tracking-wider text-chic-muted">
             Email
           </label>
-          <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} className={inputClass('email')} />
-          {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email}</p>}
+          <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} {...errorProps('email')} className={inputClass('email')} />
+          {errors.email && <p id="email-error" className="mt-1 text-xs text-red-400">{errors.email}</p>}
         </div>
         <div>
           <label htmlFor="message" className="mb-1 block text-xs uppercase tracking-wider text-chic-muted">
             Message
           </label>
-          <textarea id="message" name="message" rows={4} value={form.message} onChange={handleChange} className={inputClass('message')} />
-          {errors.message && <p className="mt-1 text-xs text-red-400">{errors.message}</p>}
+          <textarea id="message" name="message" rows={4} value={form.message} onChange={handleChange} {...errorProps('message')} className={inputClass('message')} />
+          {errors.message && <p id="message-error" className="mt-1 text-xs text-red-400">{errors.message}</p>}
         </div>
 
-        <button
-          type="submit"
-          className="inline-flex w-full items-center justify-center gap-2 rounded bg-chic-cyan px-4 py-2 text-sm font-medium text-black transition-all hover:bg-chic-cyan/90 hover:shadow-glow"
-        >
+        <Button type="submit" className="w-full">
           {status === 'sent' ? (
             <>
               <Check className="h-4 w-4" aria-hidden /> Opening your mail app…
@@ -136,7 +144,7 @@ export default function ContactPanel() {
               <Send className="h-4 w-4" aria-hidden /> Send message
             </>
           )}
-        </button>
+        </Button>
         <p className="text-center text-[11px] text-chic-muted">Opens in your default mail app.</p>
       </form>
     </div>

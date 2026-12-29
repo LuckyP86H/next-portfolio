@@ -1,25 +1,21 @@
 /**
- * Professional experience and extracurricular entries for the Bento "Experience"
- * panel. Keep each entry to a few short points; the panel is a log, not a résumé.
- * Jobs are listed first (most recent first), then extracurricular entries below,
- * distinguished by `kind`.
+ * Jobs (most recent first) and conferences for the "Experience" panel. Keep each entry to a
+ * few short points; the panel is a log, not a résumé.
  */
 
-export interface ExperienceEntry {
+export interface Job {
   role: string;
   org: string;
   period: string;
-  kind: string;
   current?: boolean;
   points: string[];
 }
 
-export const experience: ExperienceEntry[] = [
+export const experience: Job[] = [
   {
     role: 'Software Engineer',
     org: 'ZoomInfo',
     period: '2026 – Present',
-    kind: 'Full-time',
     current: true,
     points: [
       'Building AI Platform capabilities for next-generation conversation intelligence, including agentic task scheduling and scalable data ingestion and streaming.',
@@ -29,7 +25,6 @@ export const experience: ExperienceEntry[] = [
     role: 'Software Engineer',
     org: 'Clari',
     period: '2022 – 2026',
-    kind: 'Full-time',
     points: [
       // Service Foundations
       'Built a reusable, self-service template for creating new backend services end-to-end.',
@@ -39,22 +34,17 @@ export const experience: ExperienceEntry[] = [
       "Built a Bazel remote cache as part of the team's build-velocity work.",
     ],
   },
+];
+
+export const conferences: { name: string; year: string; note: string }[] = [
   {
-    role: 'BazelCon 2025',
-    org: 'Linux Foundation',
-    period: '2025',
-    kind: 'Extracurricular',
-    points: [
-      'Expanded my understanding of large-scale build systems and practices across the Bazel ecosystem.',
-    ],
+    name: 'BazelCon',
+    year: '2025',
+    note: 'Expanded my understanding of large-scale build systems and practices across the Bazel ecosystem.',
   },
   {
-    role: 'MongoDB.local Toronto',
-    org: 'MongoDB',
-    period: '2024',
-    kind: 'Extracurricular',
-    points: [
-      'Explored Atlas Vector Search and multi-cloud architecture patterns with MongoDB Atlas.',
-    ],
+    name: 'MongoDB.local Toronto',
+    year: '2024',
+    note: 'Explored Atlas Vector Search and multi-cloud architecture patterns with MongoDB Atlas.',
   },
 ];
