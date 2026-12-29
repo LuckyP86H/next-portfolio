@@ -37,7 +37,7 @@ export const skillAreas: SkillArea[] = [
   {
     name: 'Full-stack Web',
     tools: ['TypeScript', 'React', 'Next.js', 'SvelteKit', 'Astro', 'Cloudflare Workers'],
-    projects: ['bamazon', 'letter-guess', 'crystal-collector'],
+    projects: ['bamazon', 'news-fit-to-scrape', 'giftastic', 'letter-guess', 'crystal-collector'],
   },
   {
     name: 'Build & Infrastructure',

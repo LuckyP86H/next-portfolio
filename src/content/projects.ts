@@ -61,7 +61,7 @@ export const projects: Project[] = [
 
 state.stage = 'publishing';
 await io.publishEdition({ editionDate }); // does nothing if this date is already published`,
-    verified: '2026-12-22',
+    verified: '2026-12-29',
   },
   {
     id: 'celery-call-pipeline',
@@ -109,7 +109,7 @@ export function normalizeForAgreement(text: string): string {
     .replace(/\\s+/g, " ")
     .trim();
 }`,
-    verified: '2026-12-22',
+    verified: '2026-12-29',
   },
   {
     id: 'bamazon',
@@ -135,9 +135,10 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
     }
     lines.push({ product, quantity, lineCents: product.priceCents * quantity });
   }
-  return { lines, unavailable, totalCents: lines.reduce((s, l) => s + l.lineCents, 0) };
+  const totalCents = lines.reduce((sum, line) => sum + line.lineCents, 0);
+  return { lines, unavailable, totalCents };
 }`,
-    verified: '2026-12-20',
+    verified: '2026-12-29',
   },
   {
     id: 'giftastic',
@@ -162,7 +163,7 @@ export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]
     // ...validate, run the tool, feed the result back
   }
 }`,
-    verified: '2026-12-20',
+    verified: '2026-12-29',
   },
   {
     id: 'weft',
@@ -233,15 +234,15 @@ export function createRng(seed: number): Rng {
     // ...mix and scale to [0, 1)
   };
 }`,
-    verified: '2026-12-20',
+    verified: '2026-12-29',
   },
   {
     id: 'letter-guess',
     title: 'Letter Guess',
     description: 'A letter-guessing game: play solo, take the daily letter, or race friends in a live room.',
     details:
-      'The computer picks a letter and you get five tries. Solo mode tracks streaks, Daily gives everyone the same letter each UTC day with a shareable result grid, and Friends rooms run on a Durable Object so the server picks each round\'s letter and nobody can peek. Sign in with GitHub or Google to keep history across devices. A React client and shared game rules run on one Cloudflare Worker with D1, with Bun tests.',
-    technologies: ['React', 'TypeScript', 'Cloudflare Workers', 'Durable Objects', 'D1'],
+      'The computer picks a letter and you get five tries. Solo mode tracks streaks, Daily gives everyone the same letter each UTC day with a shareable result grid, and Friends rooms run on a Durable Object so the server picks each round\'s letter and nobody can peek. Sign in with GitHub or Google to keep history across devices. A SolidJS client and shared game rules run on one Cloudflare Worker with D1, with Bun tests.',
+    technologies: ['SolidJS', 'TypeScript', 'Cloudflare Workers', 'Durable Objects', 'D1'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Letter-Guess-Game',
     liveUrl: 'https://letter-guess-game.paulxu155.workers.dev/',
@@ -257,7 +258,7 @@ export function dailyLetter(day: string): string {
   }
   return ALPHABET.charAt(hash % ALPHABET.length);
 }`,
-    verified: '2026-12-20',
+    verified: '2026-12-29',
   },
   {
     id: 'walkwaitapp',

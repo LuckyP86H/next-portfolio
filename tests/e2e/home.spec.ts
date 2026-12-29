@@ -65,6 +65,23 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await expect(page.locator('#projects')).toBeInViewport();
   });
 
+  test('opening a project while the page loads keeps your place', async ({ page }) => {
+    // A card clicked right after load sets the hash before the page's own code reads it. Force
+    // that order: scroll as soon as the panels exist, with the hash already set.
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        if (!document.getElementById('contact')) return;
+        observer.disconnect();
+        window.scrollTo({ top: 700, behavior: 'instant' });
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('about:blank');
+    await page.goto('/#project-weft');
+    await expect(page.getByRole('dialog', { name: 'Weft' })).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(700);
+  });
+
   test('project detail modal opens and closes', async ({ page }) => {
     const projects = page.getByTestId('bento-projects');
     await projects.scrollIntoViewIfNeeded();

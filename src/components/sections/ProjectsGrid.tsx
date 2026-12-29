@@ -26,7 +26,10 @@ function useSelectedProject() {
     // A shared #project-<id> link lands at the top of the page (no element has that id, so
     // the browser does not scroll). Put the projects panel behind the dialog, so closing it
     // leaves the visitor at the projects the URL then points to (#projects), not the hero.
-    if (projects.some((p) => projectHash(p.id) === window.location.hash)) {
+    // Only from the top of the page: a card clicked right after load can set the hash before
+    // this runs, and that visitor must keep their place.
+    const isProjectLink = projects.some((p) => projectHash(p.id) === window.location.hash);
+    if (isProjectLink && window.scrollY === 0) {
       document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' });
     }
     sync();
