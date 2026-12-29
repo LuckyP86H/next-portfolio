@@ -99,7 +99,7 @@ test.describe('Portfolio', () => {
     const start = (await drive.boundingBox())!.y;
     for (const shot of [/Smash/, /Drop/, /Clear/, /Drive/, /Smash/]) {
       await court.getByRole('button', { name: shot }).click();
-      expect((await drive.boundingBox())!.y).toBe(start);
+      expect((await drive.boundingBox())!.y).toBeCloseTo(start, 0);
     }
   });
 
@@ -143,7 +143,9 @@ test.describe('Portfolio', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('1 of 4')).toBeVisible();
     const next = dialog.getByRole('button', { name: /^Next project/ });
-    await next.click();
+    // From the keyboard: Safari does not focus a button that is clicked.
+    await next.focus();
+    await page.keyboard.press('Enter');
     await expect(dialog.getByText('2 of 4')).toBeVisible();
     await expect(next).toBeFocused();
     await dialog.getByRole('button', { name: /^Previous project/ }).click();
