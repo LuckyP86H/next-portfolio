@@ -35,7 +35,7 @@ Everything a visitor reads lives in `src/content/`:
 - `experience.ts`: jobs and conferences for `experience.log`.
 - `projects.ts`: project cards (strongest first; the first six show by default), code snippets and optional images. Each entry summarises its
   repository's README and records a `verified` date. Run `npm run projects:check` to list
-  entries whose repo has been pushed to since (add `-- --strict` to exit non-zero). To
+  entries whose repo's default branch has changed since (add `-- --strict` to exit non-zero). To
   refresh one, re-read the repo's README, update the entry, then bump `verified`.
 
 ## Deployment
@@ -48,6 +48,10 @@ The site also deploys to Cloudflare Workers as static assets (`wrangler.jsonc` s
 Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
 `next.config.js` drops the `/next-portfolio` base path when `WORKERS_CI=1` (set by Workers
 Builds); set `NEXT_PUBLIC_BASE_PATH` to override it.
+
+The link preview uses `public/assets/images/share_preview.png`, which shows the name, role and
+focus areas, so redo it if those change. Its address comes from `NEXT_PUBLIC_SITE_URL`, which
+defaults to whichever host is being built.
 
 ## License
 

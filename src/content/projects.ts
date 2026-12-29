@@ -3,8 +3,8 @@
  *
  * Source of truth for each project is its repository README. An entry here is a short
  * summary of that README, so every entry records `verified`: the date it was last checked
- * against the repo. `npm run projects:check` compares that date with each repo's last push
- * and lists the entries that have gone stale.
+ * against the repo. `npm run projects:check` compares that date with the last
+ * change to each repo's default branch and lists the entries that have gone stale.
  *
  * Each project carries a representative, syntax-highlighted `snippet` (the primary
  * Developer-Chic visual) plus optional `image` — only images that still exist in

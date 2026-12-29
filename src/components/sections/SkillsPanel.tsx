@@ -29,15 +29,15 @@ export default function SkillsPanel() {
               <Tag key={tool}>{tool}</Tag>
             ))}
           </div>
-          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-chic-muted">
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-chic-muted">
             <span>Examples:</span>
             {area.work?.map((org) => (
-              <a key={org} href="#experience" className="text-chic-fg underline decoration-chic-muted/50 underline-offset-4 transition-colors hover:text-chic-cyan">
+              <a key={org} href="#experience" className="py-1 text-chic-fg underline decoration-chic-muted/50 underline-offset-4 transition-colors hover:text-chic-cyan">
                 {checkOrg(org)}
               </a>
             ))}
             {area.projects?.map((id) => (
-              <a key={id} href={projectHash(id)} className="text-chic-cyan underline decoration-chic-cyan/40 underline-offset-4 transition-colors hover:decoration-chic-cyan">
+              <a key={id} href={projectHash(id)} className="py-1 text-chic-cyan underline decoration-chic-cyan/40 underline-offset-4 transition-colors hover:decoration-chic-cyan">
                 {projectTitle(id)}
               </a>
             ))}

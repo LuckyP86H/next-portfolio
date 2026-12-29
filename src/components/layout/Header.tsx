@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Terminal, Menu, X } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa6';
-import { site } from '@content/site';
+import { basePath, site } from '@content/site';
 
 /** Section anchors rendered as IDE editor tabs, in page order. */
 const TABS = [
@@ -16,6 +17,8 @@ const TABS = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  // Off the home page (the 404 page), section links have to lead back to it.
+  const home = usePathname() === '/' ? '' : `${basePath}/`;
   const [active, setActive] = useState<string | null>(null);
 
   // The tab last clicked. It wins when two panels sit side by side on the reading line.
@@ -71,7 +74,7 @@ export default function Header() {
       <nav className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6" aria-label="Primary">
         {/* Brand / breadcrumb */}
         <a
-          href="#top"
+          href={`${home}#top`}
           className="flex flex-shrink-0 items-center gap-2 text-chic-fg transition-colors hover:text-chic-cyan"
           aria-label="Back to top"
         >
@@ -89,7 +92,7 @@ export default function Header() {
             return (
               <li key={tab.id} className="flex">
                 <a
-                  href={`#${tab.id}`}
+                  href={`${home}#${tab.id}`}
                   onClick={() => {
                     clicked.current = tab.id;
                   }}
@@ -144,7 +147,7 @@ export default function Header() {
           {TABS.map((tab) => (
             <li key={tab.id}>
               <a
-                href={`#${tab.id}`}
+                href={`${home}#${tab.id}`}
                 onClick={() => {
                   clicked.current = tab.id;
                   setOpen(false);

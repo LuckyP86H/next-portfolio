@@ -1,6 +1,3 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 type BentoCardProps = {
@@ -18,7 +15,8 @@ type BentoCardProps = {
 /**
  * A single panel in the Bento Grid dashboard: pure-black surface, sharp 1px border,
  * cyan glow on hover, and an optional IDE-style title bar with window dots.
- * Entrance animation uses a small opacity/translate to keep CLS negligible.
+ * The entrance is a CSS animation on purpose: if the scripts fail to load, the content still
+ * appears.
  */
 export default function BentoCard({
   id,
@@ -30,14 +28,10 @@ export default function BentoCard({
   ...rest
 }: BentoCardProps) {
   return (
-    <motion.section
+    <section
       id={id}
       data-testid={rest['data-testid']}
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
-      className={`group relative flex min-w-0 flex-col overflow-hidden rounded border border-chic-border bg-chic-panel transition-[border-color,box-shadow] duration-300 hover:border-chic-cyan/60 hover:shadow-glow-sm ${className}`}
+      className={`group relative flex animate-rise min-w-0 flex-col overflow-hidden rounded border border-chic-border bg-chic-panel transition-[border-color,box-shadow] duration-300 hover:border-chic-cyan/60 hover:shadow-glow-sm ${className}`}
     >
       {title && (
         <header className="flex items-center gap-2 border-b border-chic-border px-4 py-2.5">
@@ -51,6 +45,6 @@ export default function BentoCard({
         </header>
       )}
       <div className={`flex min-h-0 flex-1 flex-col ${bodyClassName}`}>{children}</div>
-    </motion.section>
+    </section>
   );
 }

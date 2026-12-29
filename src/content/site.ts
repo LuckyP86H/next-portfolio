@@ -21,3 +21,6 @@ export const site = {
 
 /** Set by next.config.js: /next-portfolio on GitHub Pages, empty on Cloudflare and in `next dev`. */
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+/** Public address of this deployment, without a trailing slash. Set by next.config.js. */
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';

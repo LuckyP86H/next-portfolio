@@ -28,15 +28,15 @@ export default function ProfileCard() {
           Array.isArray(row.value) ? (
             <div key={row.key} className="min-w-0">
               <dt className="text-chic-muted">&quot;{row.key}&quot;: [</dt>
-              <dd className="flex flex-col gap-0.5 pl-4">
+              <dd className="flex flex-col gap-0.5">
                 {row.value.map((item, i) => (
-                  <span key={item} className="min-w-0 break-words text-chic-fg">
+                  <span key={item} className="min-w-0 break-words pl-4 text-chic-fg">
                     &quot;{item}&quot;
                     {i < row.value.length - 1 ? ',' : ''}
                   </span>
                 ))}
+                <span className="text-chic-muted">]</span>
               </dd>
-              <span className="text-chic-muted">]</span>
             </div>
           ) : (
             <div key={row.key} className="flex min-w-0 items-baseline gap-2">

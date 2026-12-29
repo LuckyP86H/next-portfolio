@@ -77,7 +77,12 @@ export default function CodeBlock({ code, filename, language, className = '' }: 
           )}
         </div>
       )}
-      <pre className="no-scrollbar overflow-x-auto p-3 text-[12.5px] leading-relaxed">
+      {/* Focusable so the arrow keys can scroll long lines. Not without a filename: that variant
+          sits inside a project card, which is itself a button. */}
+      <pre
+        {...(filename ? { tabIndex: 0, role: 'region', 'aria-label': `Code sample: ${filename}` } : {})}
+        className="no-scrollbar overflow-x-auto p-3 text-[12.5px] leading-relaxed"
+      >
         <code>
           {tokens.map((token, i) => (
             <span key={i} className={token.cls}>

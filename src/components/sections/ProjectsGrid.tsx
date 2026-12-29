@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import ProjectDialog from '@components/sections/ProjectDialog';
 import Button from '@components/ui/Button';
 import CodeBlock from '@components/ui/CodeBlock';
@@ -50,10 +51,27 @@ export default function ProjectsGrid() {
   const [filter, setFilter] = useState('All');
   const [showAll, setShowAll] = useState(false);
   const { selected, close } = useSelectedProject();
+  const gridRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLDivElement>(null);
 
   const matching = filter === 'All' ? projects : projects.filter((p) => p.tags.includes(filter));
   const collapsed = filter === 'All' && !showAll;
   const visible = collapsed ? matching.slice(0, FEATURED_COUNT) : matching;
+
+  // Update the grid first, then keep the visitor where they were: the first new card gets
+  // focus after expanding, and the button stays on screen after collapsing.
+  const toggleAll = () => {
+    flushSync(() => setShowAll(!showAll));
+    if (showAll) {
+      // Not scrollIntoView: it would also scroll the panel itself, which still holds the
+      // cards that are fading out.
+      const top = toggleRef.current?.getBoundingClientRect().top ?? 0;
+      window.scrollBy({ top: top - window.innerHeight / 2, behavior: 'instant' });
+    } else {
+      const firstNew = gridRef.current?.children[FEATURED_COUNT];
+      if (firstNew instanceof HTMLElement) firstNew.focus({ preventScroll: true });
+    }
+  };
 
   return (
     <div className="flex h-full flex-col gap-4 p-4 sm:p-5">
@@ -75,7 +93,7 @@ export default function ProjectsGrid() {
         ))}
       </div>
 
-      <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.div ref={gridRef} layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((project) => (
             <motion.button
@@ -135,11 +153,17 @@ export default function ProjectsGrid() {
         </AnimatePresence>
       </motion.div>
 
-      {collapsed && matching.length > FEATURED_COUNT && (
-        <Button variant="secondary" className="self-center" onClick={() => setShowAll(true)}>
-          Show all {matching.length} projects
-          <ChevronDown className="h-4 w-4" aria-hidden />
-        </Button>
+      {filter === 'All' && projects.length > FEATURED_COUNT && (
+        <div ref={toggleRef} className="self-center">
+          <Button variant="secondary" onClick={toggleAll}>
+            {showAll ? 'Show fewer' : `Show all ${projects.length} projects`}
+            {showAll ? (
+              <ChevronUp className="h-4 w-4" aria-hidden />
+            ) : (
+              <ChevronDown className="h-4 w-4" aria-hidden />
+            )}
+          </Button>
+        </div>
       )}
 
       {selected && <ProjectDialog key={selected.id} project={selected} onClose={close} />}

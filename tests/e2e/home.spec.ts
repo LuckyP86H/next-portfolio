@@ -26,6 +26,14 @@ test.describe('Developer Chic portfolio dashboard', () => {
     }
   });
 
+  test('content is visible even when the scripts fail to load', async ({ page }) => {
+    await page.route('**/_next/static/chunks/**', (route) => route.abort());
+    await page.reload();
+    for (const id of PANELS) {
+      await expect(page.getByTestId(id)).toHaveCSS('opacity', '1');
+    }
+  });
+
   test('IDE tab bar links to sections', async ({ page }) => {
     await page.locator('a[href="#projects"]').first().click();
     await expect(page).toHaveURL(/#projects$/);
@@ -161,6 +169,20 @@ test.describe('Developer Chic portfolio dashboard', () => {
     }
   });
 
+  test('show all and show fewer keep your place in the grid', async ({ page }) => {
+    const projects = page.getByTestId('bento-projects');
+    const cards = projects.getByRole('button', { name: /Open details for/ });
+    await projects.getByRole('button', { name: 'Show all 12 projects' }).click();
+    // Focus lands on the first card that was hidden, so Tab continues from there.
+    await expect(cards.nth(6)).toBeFocused();
+    const fewer = projects.getByRole('button', { name: 'Show fewer' });
+    await fewer.click();
+    await expect(cards).toHaveCount(6);
+    // Once the hidden cards have finished fading out, the button is still on screen.
+    await expect(projects.locator('img')).toHaveCount(6);
+    await expect(projects.getByRole('button', { name: 'Show all 12 projects' })).toBeInViewport();
+  });
+
   test('project dialog links to the repository and live demo', async ({ page }) => {
     const projects = page.getByTestId('bento-projects');
     await projects.scrollIntoViewIfNeeded();
@@ -188,6 +210,48 @@ test.describe('Developer Chic portfolio dashboard', () => {
     await expect(page.locator('#name')).toHaveAttribute('aria-describedby', 'name-error');
     await expect(page.locator('#email')).toHaveAttribute('aria-describedby', 'email-error');
     await expect(page.locator('#name')).toBeFocused();
+  });
+
+  test('email address can be copied', async ({ page }) => {
+    // Clipboard permissions differ per browser, so record what the page asks to copy.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => void Object.assign(window, { copied: text }) },
+      });
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Copy email address' }).click();
+    await expect(page.getByTestId('bento-contact').getByRole('status')).toHaveText(
+      'Copied to clipboard'
+    );
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe(
+      'paulxu155@gmail.com'
+    );
+  });
+
+  test('skip link is the first stop and moves focus past the header', async ({ page }) => {
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await skip.focus();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main')).toBeFocused();
+  });
+
+  test('shared links have a preview image that exists', async ({ page }) => {
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(image).toMatch(/^https:\/\/.+\/assets\/images\/share_preview\.png$/);
+    const response = await page.request.get('/assets/images/share_preview.png');
+    expect(response.ok()).toBeTruthy();
+  });
+
+  test('a missing page leads back to the portfolio', async ({ page }) => {
+    await page.goto('/no-such-page');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Page not found');
+    await expect(page.getByRole('link', { name: 'Back to the portfolio' })).toHaveAttribute('href', '/');
+    // Section links have nothing to scroll to here, so they must lead home first.
+    await page.locator('nav a[href$="#projects"]').click();
+    await expect(page).toHaveURL(/\/#projects$/);
+    await expect(page.locator('#projects')).toBeInViewport();
   });
 
   test('typewriter types in place without moving anything', async ({ page }) => {

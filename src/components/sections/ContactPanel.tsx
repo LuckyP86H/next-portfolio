@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Mail, MapPin, Send, Check } from 'lucide-react';
 import { FaLinkedin } from 'react-icons/fa6';
 import Button from '@components/ui/Button';
+import CopyButton from '@components/ui/CopyButton';
 import { site } from '@content/site';
 
 type FormState = { name: string; email: string; message: string };
@@ -104,6 +105,7 @@ export default function ContactPanel() {
                   <span className="text-sm text-chic-fg">{item.value}</span>
                 )}
               </span>
+              {item.label === 'Email' && <CopyButton value={site.email} label="Copy email address" />}
             </li>
           ))}
         </ul>
