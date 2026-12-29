@@ -25,7 +25,7 @@ test.describe('Portfolio', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Paul');
     await expect(page.getByTestId('section-hero')).toBeVisible();
     await expect(page.getByTestId('section-about')).toContainText(
-      "Software Engineer on ZoomInfo's AI Platform team, powering data ingestion and next-generation conversation intelligence for go-to-market teams."
+      "I'm Paul, a builder and AI engineer based in Toronto."
     );
   });
 
@@ -46,8 +46,11 @@ test.describe('Portfolio', () => {
   test('the opening actions fit on a laptop screen', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const hero = page.getByTestId('section-hero');
-    for (const name of ['Read the case studies', 'Email me']) {
+    for (const name of ['See the work', 'Email me']) {
       await expect(hero.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+    }
+    for (const shot of ['Smash', 'Drop', 'Clear', 'Drive']) {
+      await expect(hero.getByRole('button', { name: new RegExp(shot) })).toBeInViewport({ ratio: 1 });
     }
   });
 
@@ -66,6 +69,89 @@ test.describe('Portfolio', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  });
+
+  test('each shot serves its own category, in order', async ({ page }) => {
+    const court = page.getByTestId('court');
+    const card = court.getByRole('article');
+    await court.getByRole('button', { name: /Smash/ }).click();
+    await expect(card).toContainText('Rally 1 · AI & Agents, 1 of 4');
+    await expect(card).toContainText('News That Is Fit to Scrape');
+    await court.getByRole('button', { name: /Drop/ }).click();
+    await expect(card).toContainText('Rally 2 · Games, 1 of 4');
+    await expect(card).toContainText('Clickster');
+    await court.getByRole('button', { name: /Smash/ }).click();
+    await expect(card).toContainText('Rally 3 · AI & Agents, 2 of 4');
+    await expect(card).toContainText('Smart Bookstore');
+    await court.getByRole('button', { name: /Clear/ }).click();
+    await expect(card).toContainText('Celery Call Pipeline');
+    await court.getByRole('button', { name: /Drive/ }).click();
+    await expect(card).toContainText('Bamazon');
+    await court.getByRole('link', { name: 'Open it' }).click();
+    await expect(page.getByRole('dialog', { name: 'Bamazon' })).toBeVisible();
+  });
+
+  test('on a phone the shots are on screen and stay put', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const court = page.getByTestId('court');
+    const drive = court.getByRole('button', { name: /Drive/ });
+    await expect(drive).toBeInViewport({ ratio: 1 });
+    const start = (await drive.boundingBox())!.y;
+    for (const shot of [/Smash/, /Drop/, /Clear/, /Drive/, /Smash/]) {
+      await court.getByRole('button', { name: shot }).click();
+      expect((await drive.boundingBox())!.y).toBe(start);
+    }
+  });
+
+  test('the page source holds no email address or work details', async ({ page }) => {
+    const html = await (await page.request.get('/')).text();
+    expect(html).not.toContain('@gmail.com');
+    expect(html).not.toMatch(/ingestion|go-to-market/i);
+    // Once running, the address is there for people.
+    await expect(page.getByRole('link', { name: 'Email me' })).toHaveAttribute(
+      'href',
+      'mailto:paulxu155@gmail.com'
+    );
+  });
+
+  test('the theme follows the system until one is chosen, then stays chosen', async ({ page }) => {
+    const html = page.locator('html');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    const themes = page.getByRole('group', { name: 'Colour theme' });
+    await themes.getByTitle('Eye care').click();
+    await expect(html).toHaveAttribute('data-theme', 'eye');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.reload();
+    await waitUntilInteractive(page);
+    await expect(html).toHaveAttribute('data-theme', 'eye');
+    await expect(themes.getByRole('radio', { name: 'Eye care' })).toBeChecked();
+
+    // Arrow keys move between the three, as in any radio group.
+    await themes.getByRole('radio', { name: 'Eye care' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('the dialog steps through the projects on screen', async ({ page }) => {
+    const projects = page.getByTestId('section-projects');
+    await projects.getByRole('button', { name: 'Games', exact: true }).click();
+    await projects.getByRole('button', { name: /Open details for/ }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('1 of 4')).toBeVisible();
+    const next = dialog.getByRole('button', { name: /^Next project/ });
+    await next.click();
+    await expect(dialog.getByText('2 of 4')).toBeVisible();
+    await expect(next).toBeFocused();
+    await dialog.getByRole('button', { name: /^Previous project/ }).click();
+    await dialog.getByRole('button', { name: /^Previous project/ }).click();
+    await expect(dialog.getByText('4 of 4')).toBeVisible();
+    // Stepping replaces the address, so one Back closes the dialog.
+    await page.goBack();
+    await expect(dialog).toBeHidden();
   });
 
   test('header links to sections', async ({ page }) => {
@@ -317,7 +403,7 @@ test.describe('Portfolio', () => {
 
     // Reopened, the menu covers the page without moving it, and marks the section being
     // read. A raw mouse click, because locator.click() scrolls a sticky button to mid-screen.
-    await expect(page.getByRole('heading', { name: 'Skills and where they show' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Kit bag' })).toBeInViewport();
     let last = -1;
     await expect
       .poll(async () => {
@@ -342,6 +428,15 @@ test.describe('Portfolio', () => {
 
 test.describe('Without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('the court leads to the projects and there is no dead theme switch', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('court').getByRole('link', { name: 'Browse the projects' })).toHaveAttribute(
+      'href',
+      '#projects'
+    );
+    await expect(page.getByRole('group', { name: 'Colour theme' })).toBeHidden();
+  });
 
   test('the figure still switches profiles and the work is readable', async ({ page }) => {
     await page.goto('/');

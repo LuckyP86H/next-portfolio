@@ -1,32 +1,32 @@
 import type { Metadata, Viewport } from 'next';
-import { Hanken_Grotesk, IBM_Plex_Mono, Newsreader } from 'next/font/google';
+import { Albert_Sans, JetBrains_Mono, Saira_Condensed } from 'next/font/google';
 import './globals.css';
 import Header from '@components/layout/Header';
 import Footer from '@components/layout/Footer';
 import { site, siteUrl } from '@content/site';
+import { themeInitScript } from '@lib/theme';
 
-const hanken = Hanken_Grotesk({
+const saira = Saira_Condensed({
   subsets: ['latin'],
-  variable: '--font-hanken',
+  weight: ['800'],
+  variable: '--font-saira',
   display: 'swap',
 });
 
-const newsreader = Newsreader({
+const albert = Albert_Sans({
   subsets: ['latin'],
-  variable: '--font-newsreader',
-  adjustFontFallback: false,
+  variable: '--font-albert',
   display: 'swap',
 });
 
-const plexMono = IBM_Plex_Mono({
+const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-plex-mono',
+  variable: '--font-jetbrains',
   display: 'swap',
 });
 
-const title = `${site.name} — ${site.role}`;
-const description = `${site.name} is a software engineer on ${site.company}’s AI Platform team, powering data ingestion and next-generation conversation intelligence.`;
+const title = `${site.name} · Let’s rally`;
+const description = `${site.name}: ${site.role.toLowerCase()}. Projects, case studies and a badminton court.`;
 
 /** Shown when the site is shared. Absolute, because link previews are fetched from outside. */
 const shareImage = {
@@ -44,15 +44,24 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // The browser chrome colour cannot read a CSS variable; this is --color-paper in hex.
-  themeColor: '#c5ccd2',
+  // The browser chrome colour cannot read a CSS variable; this is the light --color-paper in hex.
+  // ThemeSwitch replaces it with the chosen theme's paper.
+  themeColor: '#f6f9fc',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${hanken.variable} ${newsreader.variable} ${plexMono.variable}`}>
+    // The theme script sets data-theme before React loads, hence the suppressed warning.
+    <html
+      lang="en"
+      className={`${saira.variable} ${albert.variable} ${jetbrains.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"

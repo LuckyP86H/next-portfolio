@@ -1,10 +1,10 @@
+import EmailLink from '@components/ui/EmailLink';
 import { site } from '@content/site';
 
 const LINKS = [
   { label: 'GitHub', href: site.github },
   { label: 'LinkedIn', href: site.linkedin },
   { label: 'X', href: site.twitter, name: 'X (Twitter)' },
-  { label: 'Email', href: `mailto:${site.email}` },
 ];
 
 /**
@@ -24,13 +24,17 @@ export default function Footer() {
               <a
                 href={link.href}
                 aria-label={link.name}
-                {...(link.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="link target min-w-[44px] justify-center text-sm"
               >
                 {link.label}
               </a>
             </li>
           ))}
+          <li>
+            <EmailLink className="link target min-w-[44px] justify-center text-sm">Email</EmailLink>
+          </li>
         </ul>
       </div>
     </footer>

@@ -16,7 +16,7 @@ function checkOrg(org: string): string {
   return org;
 }
 
-/** Skills by area, each with the job or projects that back it up. */
+/** The kit bag: skills by area, each with the job or projects that back it up. */
 export default function SkillsPanel() {
   return (
     <section
@@ -26,13 +26,16 @@ export default function SkillsPanel() {
       aria-labelledby="skills-title"
     >
       <div className="wrap">
-        <h2 id="skills-title">Skills and where they show</h2>
-        <ul className="mt-xl border-t-bar border-ink">
+        <h2 id="skills-title">Kit bag</h2>
+        <p className="mt-md max-w-[52ch] text-lead">
+          Skills by area, each with the job or project where it shows.
+        </p>
+        <ul className="mt-xl grid gap-x-lg gap-y-xl sm:grid-cols-2 lg:grid-cols-3">
           {skillAreas.map((area) => (
-            <li key={area.name} className="grid gap-x-lg gap-y-xs border-b border-rule py-lg lg:grid-cols-12">
-              <h3 className="lg:col-span-3">{area.name}</h3>
-              <p className="lg:col-span-5">{area.tools.join(', ')}</p>
-              <ul className="flex flex-wrap content-start gap-x-lg lg:col-span-4" aria-label={`${area.name} shown in`}>
+            <li key={area.name} className="flex min-w-0 flex-col border-t-bar border-rule-2 pt-md">
+              <h3>{area.name}</h3>
+              <p className="mt-sm">{area.tools.join(', ')}</p>
+              <ul className="mt-auto flex flex-wrap content-start gap-x-lg pt-sm" aria-label={`${area.name} shown in`}>
                 {area.work?.map((org) => (
                   <li key={org}>
                     <a href="#experience" className="link target">

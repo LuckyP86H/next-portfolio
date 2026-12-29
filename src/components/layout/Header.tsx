@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { basePath, site } from '@content/site';
+import Shuttle from '@components/ui/Shuttle';
+import ThemeSwitch from '@components/ui/ThemeSwitch';
 
 /** Section links, in page order. */
 const LINKS = [
@@ -80,26 +82,24 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-rule-2 bg-paper">
       <nav aria-label="Primary">
-        <div className="wrap flex h-16 items-center gap-xl">
+        <div className="wrap flex h-16 items-center gap-sm xl:gap-xl">
           <a
             href={`${home}#top`}
-            className="target whitespace-nowrap font-display text-lead font-semibold"
+            className="target whitespace-nowrap font-display text-title uppercase"
             aria-label={`${site.name}, back to top`}
           >
             {site.name}
           </a>
 
-          <ul className="hidden items-center gap-lg lg:flex">
+          <ul className="hidden items-center gap-2xs lg:flex xl:gap-xs">
             {LINKS.map((link) => (
               <li key={link.id}>
                 <a
                   href={`${home}#${link.id}`}
                   onClick={follow(link.id)}
                   aria-current={active === link.id ? 'true' : undefined}
-                  className={`target border-b-bar font-display text-sm ${
-                    active === link.id
-                      ? 'border-accent text-ink'
-                      : 'border-transparent text-muted hover:text-ink'
+                  className={`target min-h-[36px] rounded px-xs font-display uppercase ${
+                    active === link.id ? 'bg-accent text-accent-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {link.label}
@@ -108,12 +108,13 @@ export default function Header() {
             ))}
           </ul>
 
-          <div className="ml-auto flex items-center gap-md">
+          <div className="ml-auto flex items-center gap-xs sm:gap-md">
+            <ThemeSwitch />
             <a
               href={site.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="link target font-display text-sm"
+              className="link target text-sm max-sm:hidden"
               aria-label="GitHub profile"
             >
               GitHub
@@ -147,17 +148,31 @@ export default function Header() {
                   href={`${home}#${link.id}`}
                   onClick={follow(link.id)}
                   aria-current={active === link.id ? 'true' : undefined}
-                  className={`wrap flex min-h-[48px] items-center font-display ${
-                    active === link.id ? 'font-semibold text-accent' : 'text-ink'
+                  className={`wrap flex min-h-[48px] items-center font-display uppercase ${
+                    active === link.id ? 'bg-accent text-accent-ink' : 'text-ink'
                   }`}
                 >
                   {link.label}
                 </a>
               </li>
             ))}
+            {/* The header drops its GitHub link on the smallest screens. */}
+            <li className="border-t border-rule sm:hidden">
+              <a
+                href={site.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="wrap flex min-h-[48px] items-center font-display uppercase"
+              >
+                GitHub
+              </a>
+            </li>
           </ul>
         )}
       </nav>
+      <span className="rally" aria-hidden>
+        <Shuttle />
+      </span>
     </header>
   );
 }

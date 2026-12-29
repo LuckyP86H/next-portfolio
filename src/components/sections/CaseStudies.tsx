@@ -1,3 +1,4 @@
+import KillTestFigure from '@components/sections/KillTestFigure';
 import Button from '@components/ui/Button';
 import { caseStudies } from '@content/case-studies';
 import { projects, projectHash, type Project } from '@content/projects';
@@ -34,35 +35,67 @@ function Newsroom() {
   const { project, study } = lead('news-fit-to-scrape');
 
   return (
-    <section className="section border-t border-rule-2" aria-labelledby="case-news-title">
+    <section className="section on-band" aria-labelledby="case-news-title">
       <div className="wrap">
-        <div className="grid items-end gap-lg lg:grid-cols-12">
-          <h2 id="case-news-title" className="lg:col-span-7">
-            {study.headline}
-          </h2>
-          <p className="text-lead lg:col-span-5">
-            <strong className="font-semibold">{project.title}.</strong> {study.summary}
-          </p>
-        </div>
+        <h2 id="case-news-title" className="max-w-[16ch]">
+          {study.headline}
+        </h2>
+        <p className="mt-lg max-w-[52ch] text-lead">
+          <strong className="font-medium">{project.title}.</strong> {study.summary}
+        </p>
 
-        <ol className="mt-2xl grid border-t-bar border-ink lg:grid-cols-5">
+        <ol className="mt-2xl grid gap-x-md lg:grid-cols-5">
           {study.steps?.map((step, i) => (
-            <li
-              key={step.title}
-              className="border-b border-rule py-md lg:border-b-0 lg:border-l lg:px-md lg:first:border-l-0 lg:first:pl-0"
-            >
-              <span className="font-mono text-sm tabular-nums text-muted">{i + 1}</span>
-              <h3 className="mt-2xs">{step.title}</h3>
-              <p className="mt-xs">{step.text}</p>
+            <li key={step.title} className="step">
+              <span className="inline-block rounded bg-accent px-xs font-mono text-sm font-medium tabular-nums text-accent-ink">
+                {i + 1}
+              </span>
+              <h3 className="mt-sm">{step.title}</h3>
+              <p className="mt-xs text-band-muted">{step.text}</p>
             </li>
           ))}
         </ol>
 
-        <div className="mt-2xl grid items-end gap-xl lg:grid-cols-12">
-          <p className="font-display text-title font-semibold sm:text-section lg:col-span-8">{study.result}</p>
-          <div className="lg:col-span-4 lg:justify-self-end">
+        <p className="sr-only">{study.result}</p>
+        <dl className="mt-2xl grid gap-lg border-t border-band-muted pt-xl sm:grid-cols-[auto_1fr_1fr]" aria-label="Kill test results">
+          {study.figures?.map((figure, i) => (
+            <div
+              key={figure.label}
+              className={`flex flex-col-reverse justify-end rounded p-lg ${i === 0 ? 'bg-accent text-accent-ink sm:pr-2xl' : ''}`}
+            >
+              <dt className={`mt-xs ${i === 0 ? 'font-medium' : 'text-band-muted'}`}>{figure.label}</dt>
+              <dd className="font-display text-display font-extrabold tabular-nums">{figure.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-xl flex flex-wrap items-center justify-between gap-lg">
+          <p className="text-band-muted">From one recorded kill test: the worker was stopped mid-edition.</p>
+          <Actions project={project} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The pipeline: kill a worker yourself. */
+function Pipeline() {
+  const { project, study } = lead('celery-call-pipeline');
+
+  return (
+    <section className="section" aria-labelledby="case-pipeline-title">
+      <div className="wrap grid items-center gap-2xl lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-5">
+          <h2 id="case-pipeline-title">{study.headline}</h2>
+          <p className="mt-lg text-lead">
+            <strong className="font-medium">{project.title}.</strong> {study.summary}
+          </p>
+          <div className="mt-xl">
             <Actions project={project} />
           </div>
+        </div>
+        <div className="min-w-0 lg:col-span-7">
+          <KillTestFigure />
         </div>
       </div>
     </section>
@@ -79,46 +112,33 @@ function Bookstore() {
         <div className="min-w-0 lg:col-span-5">
           <h2 id="case-books-title">{study.headline}</h2>
           <p className="mt-lg text-lead">
-            <strong className="font-semibold">{project.title}.</strong> {study.summary}
+            <strong className="font-medium">{project.title}.</strong> {study.summary}
           </p>
+          <p className="mt-md">{study.rule}</p>
           <div className="mt-xl">
             <Actions project={project} />
           </div>
         </div>
 
-        <div className="min-w-0 border-t-bar border-ink bg-sheet p-md sm:p-xl lg:col-span-7">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b-bar border-rule-2 text-sm text-muted">
-                <th scope="col" className="w-[8rem] py-xs font-normal">
-                  Signal
-                </th>
-                <th scope="col" className="py-xs font-normal">
-                  Possible answers
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {study.checks?.map((check) => (
-                <tr key={check.signal} className="border-b border-rule">
-                  <th scope="row" className="py-sm align-top font-display text-title font-semibold">
-                    {check.signal}
-                  </th>
-                  <td className="py-sm">{check.outcomes}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-lg text-lead">{study.rule}</p>
-          <p className="mt-md text-muted">{study.example}</p>
-          <a
-            href={study.source.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link target mt-xs text-sm"
-          >
-            {study.source.label}
-          </a>
+        <div className="min-w-0 lg:col-span-7">
+          <ul className="grid gap-lg sm:grid-cols-2">
+            {study.listings?.map((book) => (
+              <li key={book.title} className={`book ${book.linked ? '' : 'book-held'}`}>
+                <p className="font-display text-title uppercase">{book.title}</p>
+                <p>{book.author}</p>
+                <p className="mt-lg text-sm">
+                  ISBN <span className="font-mono tabular-nums">{book.isbn}</span>
+                </p>
+                <p className="mt-sm border-t-bar border-current pt-sm font-medium">{book.verdict}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-md text-sm text-muted">
+            Both listings are test fixtures.{' '}
+            <a href={study.source.href} target="_blank" rel="noopener noreferrer" className="link">
+              {study.source.label}
+            </a>
+          </p>
         </div>
       </div>
     </section>
@@ -129,6 +149,7 @@ export default function CaseStudies() {
   return (
     <div id="work" data-testid="section-work">
       <Newsroom />
+      <Pipeline />
       <Bookstore />
     </div>
   );

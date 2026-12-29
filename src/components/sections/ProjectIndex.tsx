@@ -7,11 +7,13 @@ import { projects, projectCategories, projectHash } from '@content/projects';
 import { basePath } from '@content/site';
 import { useSelectedProject } from '@lib/useSelectedProject';
 
-/** Every project as a ruled row, strongest first. The whole row opens the details. */
+/** Every project, strongest first. The whole entry opens the details. */
 export default function ProjectIndex() {
   const [filter, setFilter] = useState('All');
-  const { selected, close } = useSelectedProject();
+  const { selected, show, close } = useSelectedProject();
   const matching = filter === 'All' ? projects : projects.filter((p) => p.tags.includes(filter));
+  // Previous and next walk the list on screen, or all of them for a project outside the filter.
+  const order = selected && matching.includes(selected) ? matching : projects;
 
   return (
     <section id="projects" data-testid="section-projects" className="section" aria-labelledby="projects-title">
@@ -25,8 +27,10 @@ export default function ProjectIndex() {
                 type="button"
                 onClick={() => setFilter(category)}
                 aria-pressed={filter === category}
-                className={`min-h-[44px] rounded border border-ink px-md font-display text-sm font-medium ${
-                  filter === category ? 'bg-ink text-sheet' : 'text-ink hover:bg-sheet'
+                className={`min-h-[44px] rounded border-bar px-md font-display uppercase ${
+                  filter === category
+                    ? 'border-accent bg-accent text-accent-ink'
+                    : 'border-ink text-ink hover:bg-paper-2'
                 }`}
               >
                 {category}
@@ -35,24 +39,21 @@ export default function ProjectIndex() {
           </div>
         </div>
 
-        <ul className="mt-xl border-t-bar border-ink">
+        <ul className="mt-xl grid gap-x-lg gap-y-xl sm:grid-cols-2 xl:grid-cols-3">
           {matching.map((project) => (
-            <li
-              key={project.id}
-              className="relative grid items-center gap-x-md gap-y-xs border-b border-rule py-md focus-within:bg-sheet hover:bg-sheet sm:grid-cols-[5rem_minmax(0,1fr)] lg:grid-cols-[7rem_minmax(18rem,4fr)_minmax(0,6fr)_7rem] lg:gap-x-lg"
-            >
-              <div className="relative hidden h-12 w-20 bg-ink sm:block lg:h-16 lg:w-28">
-                {project.image && (
+            <li key={project.id} className="entry">
+              {project.image && (
+                <div className="relative aspect-[5/2] overflow-hidden rounded bg-court">
                   <Image
                     src={`${basePath}${project.image}`}
                     alt=""
                     fill
-                    sizes="112px"
-                    className="object-cover"
+                    sizes="(max-width: 40rem) 100vw, (max-width: 60rem) 50vw, 420px"
+                    className="cover object-cover"
                   />
-                )}
-              </div>
-              <h3>
+                </div>
+              )}
+              <h3 className="mt-md">
                 <button
                   type="button"
                   data-project={project.id}
@@ -60,14 +61,14 @@ export default function ProjectIndex() {
                     window.location.hash = projectHash(project.id);
                   }}
                   aria-label={`Open details for ${project.title}${project.liveUrl ? ' (live demo)' : ''}`}
-                  className="min-h-[44px] text-left after:absolute after:inset-0"
+                  className="min-h-[44px] text-left uppercase after:absolute after:inset-0"
                 >
                   {project.title}
                 </button>
               </h3>
-              <p className="sm:col-span-2 lg:col-span-1">{project.description}</p>
-              {/* Above the row's stretched button, so these stay their own links. */}
-              <div className="relative z-10 flex gap-lg justify-self-start text-sm sm:col-span-2 lg:col-span-1 lg:flex-col lg:gap-0 lg:justify-self-end">
+              <p className="mt-xs">{project.description}</p>
+              {/* Above the entry's stretched button, so these stay their own links. */}
+              <div className="relative z-10 mt-auto flex gap-lg self-start pt-sm text-sm">
                 <a
                   href={project.githubUrl}
                   target="_blank"
@@ -94,7 +95,9 @@ export default function ProjectIndex() {
         </ul>
       </div>
 
-      {selected && <ProjectDialog key={selected.id} project={selected} onClose={close} />}
+      {selected && (
+        <ProjectDialog project={selected} order={order} onShow={show} onClose={close} />
+      )}
     </section>
   );
 }

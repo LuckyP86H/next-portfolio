@@ -41,7 +41,7 @@ function tokenize(code: string): Token[] {
     if (match.index > last) tokens.push({ value: code.slice(last, match.index), cls: '' });
     let cls = '';
     if (match[1]) cls = 'italic text-muted';
-    else if (match[2] || match[3]) cls = 'text-accent-2';
+    else if (match[2] || match[3]) cls = 'text-code';
     else if (match[4]) cls = 'font-medium';
     tokens.push({ value: match[0], cls });
     last = match.index + match[0].length;

@@ -64,6 +64,10 @@ export interface CaseStudy {
   example?: string;
   runs?: { profile: string; kill: string; chunk: string; call: string }[];
   notes?: { label: string; text: string }[];
+  /** Results worth setting large. */
+  figures?: { value: string; label: string }[];
+  /** Two listings carrying one ISBN, from the project's test fixtures. */
+  listings?: { title: string; author: string; isbn: string; verdict: string; linked: boolean }[];
 }
 
 export const caseStudies: Record<string, CaseStudy> = {
@@ -84,6 +88,11 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
     result:
       'Killed mid-edition, then restarted: 20 of 20 stories finished, none redone, published exactly once.',
+    figures: [
+      { value: '20/20', label: 'stories finished after the kill' },
+      { value: '0', label: 'finished stories redone' },
+      { value: '1', label: 'publish' },
+    ],
     notes: [
       {
         label: 'Failure handling',
@@ -97,7 +106,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   'celery-call-pipeline': {
     projectId: 'celery-call-pipeline',
-    headline: 'What survives when a worker dies',
+    headline: 'When a worker dies',
     summary: 'Eight chunks, one worker evicted mid-task, two reliability profiles.',
     source: killTest.source,
     runs: [
@@ -152,7 +161,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   'smart-bookstore': {
     projectId: 'smart-bookstore',
-    headline: 'An ISBN is a claim',
+    headline: 'Same ISBN, different book',
     summary: 'A seller can type one book’s ISBN onto another, so the listing has to agree first.',
     source: {
       label: 'The guard’s source',
@@ -164,5 +173,21 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
     rule: 'Link automatically only when neither is a mismatch. Otherwise keep the mismatch as evidence and score the listing separately.',
     example: 'A test fixture plants “Design Patterns” carrying Effective Java’s ISBN.',
+    listings: [
+      {
+        title: 'Effective Java',
+        author: 'Joshua Bloch',
+        isbn: '9780134685991',
+        verdict: 'Matches the reference record',
+        linked: true,
+      },
+      {
+        title: 'Design Patterns',
+        author: 'Erich Gamma',
+        isbn: '9780134685991',
+        verdict: 'Title mismatch: not linked automatically',
+        linked: false,
+      },
+    ],
   },
 };

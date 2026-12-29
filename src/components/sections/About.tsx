@@ -1,3 +1,5 @@
+import { Headphones, Utensils } from 'lucide-react';
+import Shuttle from '@components/ui/Shuttle';
 import { aboutMeParagraphs } from '@content/about-me';
 import { site } from '@content/site';
 
@@ -7,26 +9,29 @@ export default function About() {
       <div className="wrap grid gap-2xl lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-6">
           <h2 id="about-title">About</h2>
-          <div className="mt-xl space-y-md text-lead">
+          {/* Badminton, food, podcasts: the pictures repeat the second paragraph, so they are
+              hidden from screen readers. */}
+          <div className="offclock mt-xl flex items-end gap-xl" aria-hidden>
+            <Shuttle className="h-16 w-16" />
+            <Utensils className="h-14 w-14" strokeWidth={1.5} />
+            <span className="flex items-end gap-sm">
+              <Headphones className="h-14 w-14" strokeWidth={1.5} />
+              <span className="levels">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
+          </div>
+          <div className="mt-lg space-y-md text-lead">
             {aboutMeParagraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
         </div>
 
-        <dl id="profile" className="min-w-0 border-t-bar border-ink lg:col-span-6">
-          <div className="grid gap-x-md border-b border-rule py-md sm:grid-cols-[8rem_minmax(0,1fr)]">
-            <dt className="text-sm text-muted">Now</dt>
-            <dd>
-              {site.role} on {site.company}&apos;s AI Platform team, powering data ingestion and
-              next-generation conversation intelligence for{' '}
-              <span className="whitespace-nowrap">go-to-market</span> teams.
-            </dd>
-          </div>
-          <div className="grid gap-x-md border-b border-rule py-md sm:grid-cols-[8rem_minmax(0,1fr)]">
-            <dt className="text-sm text-muted">Focus</dt>
-            <dd>{site.focus}</dd>
-          </div>
+        <dl id="profile" className="min-w-0 self-end border-t-bar border-rule-2 lg:col-span-6">
           <div className="grid gap-x-md border-b border-rule py-md sm:grid-cols-[8rem_minmax(0,1fr)]">
             <dt className="text-sm text-muted">Education</dt>
             <dd>
@@ -36,10 +41,6 @@ export default function About() {
                 ))}
               </ul>
             </dd>
-          </div>
-          <div className="grid gap-x-md border-b border-rule py-md sm:grid-cols-[8rem_minmax(0,1fr)]">
-            <dt className="text-sm text-muted">Location</dt>
-            <dd>{site.location}</dd>
           </div>
         </dl>
       </div>

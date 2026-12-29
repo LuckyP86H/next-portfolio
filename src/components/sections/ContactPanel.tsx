@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Button from '@components/ui/Button';
 import CopyButton from '@components/ui/CopyButton';
 import { site } from '@content/site';
+import { useEmail } from '@lib/useEmail';
 
 type FormState = { name: string; email: string; message: string };
 type Status = 'idle' | 'sent';
@@ -16,6 +17,7 @@ export default function ContactPanel() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<FormState>(EMPTY);
   const [status, setStatus] = useState<Status>('idle');
+  const email = useEmail();
 
   const validate = () => {
     const next: FormState = { ...EMPTY };
@@ -49,7 +51,7 @@ export default function ContactPanel() {
     }
     const subject = encodeURIComponent(`Portfolio message from ${form.name.trim()}`);
     const body = encodeURIComponent(`${form.message.trim()}\n\n${form.name.trim()} <${form.email.trim()}>`);
-    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
     setStatus('sent');
     window.setTimeout(() => setStatus('idle'), 4000);
   };
@@ -88,20 +90,26 @@ export default function ContactPanel() {
     <section
       id="contact"
       data-testid="section-contact"
-      className="section border-t border-rule-2"
+      className="section border-t-bar border-rule-2"
       aria-labelledby="contact-title"
     >
       <div className="wrap grid gap-2xl lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-6">
-          <h2 id="contact-title">Get in touch</h2>
-          <dl className="mt-xl border-t-bar border-ink">
+          <h2 id="contact-title">Your serve</h2>
+          <dl className="mt-xl border-t-bar border-rule-2">
             <div className={ROW}>
               <dt className="text-sm text-muted">Email</dt>
               <dd className="flex flex-wrap items-center gap-md">
-                <a href={`mailto:${site.email}`} className="link target">
-                  {site.email}
-                </a>
-                <CopyButton value={site.email} label="Copy email address" />
+                {email ? (
+                  <>
+                    <a href={`mailto:${email}`} className="link target">
+                      {email}
+                    </a>
+                    <CopyButton value={email} label="Copy email address" />
+                  </>
+                ) : (
+                  <span className="text-muted">Shown when scripts run. LinkedIn works too.</span>
+                )}
               </dd>
             </div>
             <div className={ROW}>

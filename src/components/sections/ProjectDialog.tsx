@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import Image from 'next/image';
-import { X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Button from '@components/ui/Button';
 import CodeBlock from '@components/ui/CodeBlock';
 import { caseStudies, type CaseStudy } from '@content/case-studies';
@@ -27,7 +27,7 @@ function Study({ study }: { study: CaseStudy }) {
           <ol className="list-decimal pl-lg">
             {study.steps.map((step) => (
               <li key={step.title}>
-                <strong className="font-semibold">{step.title}.</strong> {step.text}.
+                <strong className="font-medium">{step.title}.</strong> {step.text}.
               </li>
             ))}
           </ol>
@@ -40,7 +40,7 @@ function Study({ study }: { study: CaseStudy }) {
           <dl>
             {study.checks.map((check) => (
               <div key={check.signal} className="flex gap-md border-b border-rule py-xs">
-                <dt className="w-[6rem] shrink-0 font-semibold">{check.signal}</dt>
+                <dt className="w-[6rem] shrink-0 font-medium">{check.signal}</dt>
                 <dd>{check.outcomes}</dd>
               </div>
             ))}
@@ -59,7 +59,7 @@ function Study({ study }: { study: CaseStudy }) {
                 key={`${run.profile}-${run.kill}`}
                 className="grid gap-x-md border-b border-rule py-xs sm:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)]"
               >
-                <span className="font-semibold">
+                <span className="font-medium">
                   {run.profile} <code className="font-mono text-sm font-normal">{run.kill}</code>
                 </span>
                 <span>{run.chunk}</span>
@@ -75,7 +75,7 @@ function Study({ study }: { study: CaseStudy }) {
           <dl className="space-y-sm">
             {study.notes.map((note) => (
               <div key={note.label}>
-                <dt className="font-semibold">{note.label}</dt>
+                <dt className="font-medium">{note.label}</dt>
                 <dd>{note.text}</dd>
               </div>
             ))}
@@ -95,10 +95,25 @@ function Study({ study }: { study: CaseStudy }) {
 /**
  * Project details in a native modal <dialog>: the browser keeps Tab inside it, closes it on
  * Escape, and returns focus to whatever opened it. Page scroll is locked in globals.css.
+ * Previous and next swap the project inside the same dialog, so focus stays on the button.
  */
-export default function ProjectDialog({ project, onClose }: { project: Project; onClose: () => void }) {
+export default function ProjectDialog({
+  project,
+  order,
+  onShow,
+  onClose,
+}: {
+  project: Project;
+  order: Project[];
+  onShow: (id: string) => void;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const study = caseStudies[project.id];
+  const index = order.findIndex((p) => p.id === project.id);
+  const neighbour = (step: number) => order[(index + step + order.length) % order.length];
+  const previous = neighbour(-1);
+  const next = neighbour(1);
 
   // A layout effect, because its cleanup runs while the dialog is still in the page: closing it
   // then is what hands focus back to the opener.
@@ -107,6 +122,11 @@ export default function ProjectDialog({ project, onClose }: { project: Project; 
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+
+  // A new project starts at its top.
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.scrollTop = 0;
+  }, [project.id]);
 
   return (
     <dialog
@@ -121,7 +141,7 @@ export default function ProjectDialog({ project, onClose }: { project: Project; 
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto overscroll-contain border-t-bar border-ink bg-sheet p-0 text-ink max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto overscroll-contain rounded border-t-bar border-rule-2 bg-sheet p-0 text-ink max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-md border-b border-rule-2 bg-sheet px-md py-xs sm:px-xl">
         <h2 id="project-dialog-title" className="text-title">
@@ -137,7 +157,7 @@ export default function ProjectDialog({ project, onClose }: { project: Project; 
         </button>
       </div>
 
-      <div className="space-y-lg p-md sm:p-xl">
+      <div key={project.id} className="space-y-lg p-md sm:p-xl">
         <p id="project-dialog-summary" className="text-lead">
           {project.description}
         </p>
@@ -148,13 +168,13 @@ export default function ProjectDialog({ project, onClose }: { project: Project; 
           </Button>
         </div>
         {project.image && (
-          <div className="relative aspect-[3/1] w-full overflow-hidden bg-ink">
+          <div className="cover-frame relative aspect-[3/1] w-full overflow-hidden rounded bg-court">
             <Image
               src={`${basePath}${project.image}`}
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, 704px"
-              className="object-cover"
+              className="cover object-cover"
             />
           </div>
         )}
@@ -166,6 +186,31 @@ export default function ProjectDialog({ project, onClose }: { project: Project; 
           <p>{project.technologies.join(', ')}</p>
         </Block>
         <CodeBlock code={project.snippet} language={project.language} />
+      </div>
+
+      <div className="sticky bottom-0 z-10 flex items-center justify-between gap-sm border-t border-rule-2 bg-sheet px-md py-xs sm:px-xl">
+        <button
+          type="button"
+          onClick={() => onShow(previous.id)}
+          aria-label={`Previous project: ${previous.title}`}
+          className="btn max-sm:px-sm"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden />
+          Previous
+        </button>
+        <p className="font-mono text-sm tabular-nums text-muted" aria-live="polite">
+          <span className="sr-only">{project.title}, </span>
+          {index + 1} of {order.length}
+        </p>
+        <button
+          type="button"
+          onClick={() => onShow(next.id)}
+          aria-label={`Next project: ${next.title}`}
+          className="btn max-sm:px-sm"
+        >
+          Next
+          <ChevronRight className="h-4 w-4" aria-hidden />
+        </button>
       </div>
     </dialog>
   );

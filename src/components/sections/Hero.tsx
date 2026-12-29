@@ -1,36 +1,27 @@
-import KillTestFigure from '@components/sections/KillTestFigure';
+import Court from '@components/sections/Court';
 import Button from '@components/ui/Button';
+import EmailLink from '@components/ui/EmailLink';
 import { site } from '@content/site';
 
 export default function Hero() {
-  const focus = site.focus.replace(', ', ' and ');
-  const city = site.location.split(',')[0];
-
   return (
-    <section
-      id="top"
-      data-testid="section-hero"
-      className="wrap flex flex-col justify-center py-xl lg:min-h-[calc(100dvh-var(--header-height))]"
-    >
-      <div className="grid items-center gap-xl lg:grid-cols-2 xl:gap-2xl">
+    <section id="top" data-testid="section-hero" className="on-court">
+      <div className="wrap grid items-center gap-xl py-xl lg:min-h-[calc(100dvh-var(--header-height))] lg:grid-cols-2 xl:gap-2xl">
         <div className="min-w-0">
-          {/* The name keeps its own line, so the break does not move when the web font arrives. */}
           <h1>
-            <span className="block">{site.name},</span> {site.role.toLowerCase()}
+            <span className="block">Hi, I&apos;m {site.name.split(' ')[0]}.</span> Let&apos;s rally.
           </h1>
-          <p className="mt-lg max-w-[34ch] text-lead">
-            {focus} at {site.company}, {city}.
+          <p className="mt-lg max-w-[38ch] text-lead">
+            {site.role}. Off the clock: badminton, good food and podcasts.
           </p>
           <div className="mt-xl flex flex-wrap gap-sm">
-            <Button href="#work">Read the case studies</Button>
-            <Button href={`mailto:${site.email}`} variant="quiet">
-              Email me
+            <Button href="#work" variant="quiet">
+              See the work
             </Button>
+            <EmailLink className="btn">Email me</EmailLink>
           </div>
         </div>
-        <div className="min-w-0">
-          <KillTestFigure />
-        </div>
+        <Court />
       </div>
     </section>
   );

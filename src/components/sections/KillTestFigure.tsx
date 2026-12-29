@@ -1,5 +1,4 @@
 import { killTest } from '@content/case-studies';
-import { projectHash } from '@content/projects';
 
 /**
  * One killed chunk under two Celery profiles. Plain HTML: both outcomes are in the page and the
@@ -12,12 +11,10 @@ export default function KillTestFigure() {
     <figure
       data-testid="kill-test"
       aria-labelledby="kill-test-title"
-      className="killtest min-w-0 border-t-bar border-ink bg-sheet p-md sm:p-lg xl:p-xl"
+      className="killtest min-w-0 border-t-bar border-rule-2 bg-sheet p-md sm:p-lg xl:p-xl"
     >
       <div className="flex flex-wrap items-center justify-between gap-md">
-        <h2 id="kill-test-title" className="text-title">
-          {killTest.title}
-        </h2>
+        <h3 id="kill-test-title">{killTest.title}</h3>
         <fieldset className="flex">
           <legend className="sr-only">Celery reliability profile</legend>
           {profiles.map((profile) => (
@@ -29,7 +26,7 @@ export default function KillTestFigure() {
                 defaultChecked={profile.value === 'hardened'}
                 className="peer sr-only"
               />
-              <span className="flex min-h-[44px] items-center border border-ink px-md font-display text-sm font-medium peer-checked:bg-ink peer-checked:text-sheet">
+              <span className="flex min-h-[44px] items-center border border-ink px-md text-sm font-medium peer-checked:bg-ink peer-checked:text-sheet">
                 {profile.label}
               </span>
             </label>
@@ -37,7 +34,7 @@ export default function KillTestFigure() {
         </fieldset>
       </div>
 
-      <ol aria-label="Chunks of one call" className="mt-lg grid grid-cols-4 gap-2xs sm:grid-cols-8 lg:grid-cols-4 xl:grid-cols-8">
+      <ol aria-label="Chunks of one call" className="mt-lg grid grid-cols-4 gap-2xs sm:grid-cols-8">
         {Array.from({ length: chunks }, (_, i) => (
           <li key={i} className="min-w-0 text-center text-sm">
             <span className="block font-mono tabular-nums text-muted">{i + 1}</span>
@@ -47,13 +44,17 @@ export default function KillTestFigure() {
               profiles.map((profile) => (
                 <span key={profile.value} data-profile={profile.value}>
                   <span
-                    className={`block border border-accent py-xs ${
-                      profile.value === 'default' ? 'bg-accent text-accent-ink' : 'text-accent'
+                    className={`block py-xs font-medium ${
+                      profile.value === 'default' ? 'bg-error text-sheet' : 'bg-accent text-accent-ink'
                     }`}
                   >
                     Killed
                   </span>
-                  <span className="mt-2xs block whitespace-nowrap font-medium text-accent">
+                  <span
+                    className={`mt-2xs block whitespace-nowrap font-medium ${
+                      profile.value === 'default' ? 'text-error' : 'text-ink'
+                    }`}
+                  >
                     {profile.fate}
                   </span>
                 </span>
@@ -84,9 +85,6 @@ export default function KillTestFigure() {
       <figcaption className="mt-sm border-t border-rule-2 pt-sm text-sm text-muted">
         <span>{killTest.note}</span>
         <span className="flex flex-wrap gap-x-lg">
-          <a href={projectHash(killTest.projectId)} className="link target">
-            Read the case study
-          </a>
           <a
             href={killTest.source.href}
             target="_blank"

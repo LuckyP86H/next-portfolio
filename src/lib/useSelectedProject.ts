@@ -56,5 +56,11 @@ export function useSelectedProject() {
     setHash('#projects');
   }, []);
 
-  return { selected, close };
+  // Stepping to a neighbour replaces the address, so Back still closes the dialog in one go.
+  const show = useCallback((id: string) => {
+    window.history.replaceState(null, '', projectHash(id));
+    setHash(projectHash(id));
+  }, []);
+
+  return { selected, show, close };
 }

@@ -1,13 +1,13 @@
 /**
- * Projects data for the Bento "Projects" panel.
+ * Projects data for the court, the project index and the project dialog.
  *
  * Source of truth for each project is its repository README. An entry here is a short
  * summary of that README, so every entry records `verified`: the date it was last checked
  * against the repo. `npm run projects:check` compares that date with the last
  * change to each repo's default branch and lists the entries that have gone stale.
  *
- * Each project carries a representative, syntax-highlighted `snippet` (the primary
- * Developer-Chic visual) plus optional `image` — only images that still exist in
+ * Each project carries a representative, syntax-highlighted `snippet` for its dialog, plus
+ * an optional `image` — only images that still exist in
  * /public/assets/images are referenced, so the static export never 404s. `liveUrl`
  * is optional: some projects run only locally or are not deployed publicly.
  */
@@ -33,7 +33,7 @@ export interface Project {
   verified?: string;
 }
 
-/** Ordered strongest first: the grid leads with the first six. */
+/** Ordered strongest first: the index lists them, and the court serves them, in this order. */
 export const projects: Project[] = [
   {
     id: 'news-fit-to-scrape',
