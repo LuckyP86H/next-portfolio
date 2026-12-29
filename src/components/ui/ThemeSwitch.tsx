@@ -30,7 +30,7 @@ export default function ThemeSwitch() {
   }, []);
 
   return (
-    <fieldset className="themes">
+    <fieldset className="segmented">
       <legend className="sr-only">Colour theme</legend>
       {THEMES.map(({ value, label }) => {
         const Icon = ICONS[value];
@@ -45,8 +45,8 @@ export default function ThemeSwitch() {
               className="sr-only"
             />
             <span>
-              <Icon className="h-4 w-4" aria-hidden />
-              <span className="sr-only xl:not-sr-only">{label}</span>
+              <Icon className="h-5 w-5" aria-hidden />
+              <span className="sr-only">{label}</span>
             </span>
           </label>
         );

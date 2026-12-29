@@ -27,13 +27,13 @@ export const skillAreas: SkillArea[] = [
     name: 'Backend & Workflows',
     tools: ['Java', 'Spring Boot', 'Python', 'FastAPI', 'ConnectRPC', 'Temporal', 'Celery', 'RabbitMQ'],
     work: ['Clari'],
-    projects: ['celery-call-pipeline', 'news-fit-to-scrape'],
+    projects: ['celery-crash-lab', 'news-fit-to-scrape'],
   },
   {
     name: 'Data',
     tools: ['SQL', 'PostgreSQL', 'pgvector', 'MongoDB', 'DynamoDB', 'Redis'],
     work: ['Clari'],
-    projects: ['smart-bookstore', 'celery-call-pipeline'],
+    projects: ['smart-bookstore', 'celery-crash-lab'],
   },
   {
     name: 'Full-stack Web',
@@ -44,6 +44,6 @@ export const skillAreas: SkillArea[] = [
     name: 'Build & Infrastructure',
     tools: ['Bazel', 'Gradle', 'Docker', 'Kubernetes', 'GitHub Actions', 'AWS'],
     work: ['Clari'],
-    projects: ['celery-call-pipeline'],
+    projects: ['celery-crash-lab'],
   },
 ];

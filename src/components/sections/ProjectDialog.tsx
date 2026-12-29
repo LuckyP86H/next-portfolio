@@ -23,65 +23,47 @@ function Study({ study }: { study: CaseStudy }) {
   return (
     <>
       {study.steps && (
-        <Block title="How an edition runs">
-          <ol className="list-decimal pl-lg">
-            {study.steps.map((step) => (
-              <li key={step.title}>
-                <strong className="font-medium">{step.title}.</strong> {step.text}.
+        <Block title={study.steps.title}>
+          <ol className="list-decimal space-y-2xs pl-lg">
+            {study.steps.items.map((step) => (
+              <li key={step.name}>
+                <strong className="font-medium">{step.name}.</strong> {step.text}
               </li>
             ))}
           </ol>
-          <p>{study.result}</p>
-        </Block>
-      )}
-
-      {study.checks && (
-        <Block title="Before anything auto-links">
-          <dl>
-            {study.checks.map((check) => (
-              <div key={check.signal} className="flex gap-md border-b border-rule py-xs">
-                <dt className="w-[6rem] shrink-0 font-medium">{check.signal}</dt>
-                <dd>{check.outcomes}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>{study.rule}</p>
-          <p>{study.example}</p>
         </Block>
       )}
 
       {study.runs && (
-        <Block title="Eviction runs">
+        <Block title={study.runs.title}>
           {/* A list, not a table: four columns do not fit a phone. */}
           <ul className="border-t-bar border-rule-2">
-            {study.runs.map((run) => (
+            {study.runs.items.map((run) => (
               <li
-                key={`${run.profile}-${run.kill}`}
+                key={`${run.setup}-${run.how}`}
                 className="grid gap-x-md border-b border-rule py-xs sm:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)]"
               >
                 <span className="font-medium">
-                  {run.profile} <code className="font-mono text-sm font-normal">{run.kill}</code>
+                  {run.setup} <code className="text-sm">{run.how}</code>
                 </span>
-                <span>{run.chunk}</span>
-                <span className="text-muted">{run.call}</span>
+                <span>{run.task}</span>
+                <span className="text-muted">{run.job}</span>
               </li>
             ))}
           </ul>
         </Block>
       )}
 
-      {study.notes && (
-        <Block title="Worth knowing">
-          <dl className="space-y-sm">
-            {study.notes.map((note) => (
-              <div key={note.label}>
-                <dt className="font-medium">{note.label}</dt>
-                <dd>{note.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </Block>
-      )}
+      <Block title="Worth knowing">
+        <dl className="space-y-sm">
+          {study.notes.map((note) => (
+            <div key={note.label}>
+              <dt className="font-medium">{note.label}</dt>
+              <dd>{note.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </Block>
 
       <p>
         <a href={study.source.href} target="_blank" rel="noopener noreferrer" className="link target">
@@ -168,15 +150,13 @@ export default function ProjectDialog({
           </Button>
         </div>
         {project.image && (
-          <div className="cover-frame relative aspect-[3/1] w-full overflow-hidden rounded bg-court">
-            <Image
-              src={`${basePath}${project.image}`}
-              alt=""
-              fill
-              sizes="(max-width: 768px) 100vw, 704px"
-              className="cover object-cover"
-            />
-          </div>
+          <Image
+            src={`${basePath}${project.image.src}`}
+            alt={project.image.alt}
+            width={1280}
+            height={800}
+            className="h-auto w-full rounded border border-rule-2"
+          />
         )}
         <Block title="What it does">
           <p>{project.details}</p>

@@ -1,16 +1,3 @@
-/* Hallmark · shape: club match programme · genre: editorial · theme: Sport, with a badminton court as the one field colour · redesign: full
- * hero: stage · nav: wordmark, section links, theme switch · footer: one ruled line · imagery: the court and the product · signature: pick a shot, get a project
- * axes: light/display-condensed/chromatic-volt, with dark and eye care · posture: restrained · contrast: pass · copy: plain · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: E, the project grid is dense, so each entry carries one sentence */
-/* Hallmark · dropped #contact, #projects, {`${home}#${tab.id}`}, {item.href} · the same links are now generated from one list each in Header.tsx and Footer.tsx */
-/* Hallmark · dropped onClick={() => { clicked.current = tab.id; setOpen(false); }}, onClick={() => { clicked.current = tab.id; }} · both became follow(link.id) in Header.tsx */
-/* Hallmark · dropped onClick={toggleAll} · approved plan shows all twelve projects, so there is no show-all control */
-/* Hallmark · dropped bento-about, bento-contact, bento-experience, bento-identity, bento-profile, bento-projects, bento-skills, {rest['data-testid']} · the bento grid became sections with new section- test hooks */
-/* Hallmark · dropped paul xu, profile.json, about.md, skills.json, experience.log, projects/, contact.md · filename headings became plain section headings */
-/* Hallmark · dropped software engineer · the two repeated role headings are now one line under each employer */
-/* Hallmark · dropped mobile-tabs · renamed to mobile-nav in Header.tsx */
-/* Hallmark · dropped name-error, email-error, message-error · still rendered, now built from the field name */
-/* Hallmark · dropped get in touch · the heading is now Your serve, in keeping with the badminton theme */
 @import './tokens.css';
 
 @tailwind base;
@@ -26,7 +13,6 @@
   html {
     scroll-padding-top: var(--header-height);
     scrollbar-color: var(--color-muted) var(--color-paper);
-    scrollbar-gutter: stable;
   }
 
   body {
@@ -38,6 +24,15 @@
     caret-color: var(--color-ink);
   }
 
+  /* The text face turns mono through its MONO axis, so code needs no second file. */
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variation-settings: 'MONO' 1;
+  }
+
   h1,
   h2,
   h3 {
@@ -45,15 +40,14 @@
     overflow-wrap: break-word;
     text-wrap: balance;
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    line-height: 1.02;
-    text-transform: uppercase;
+    font-variation-settings: 'CASL' 1;
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
   }
 
   h1 {
     font-size: var(--text-display);
-    line-height: 0.95;
   }
 
   h2 {
@@ -62,10 +56,22 @@
 
   h3 {
     font-size: var(--text-title);
-    line-height: 1.1;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
   }
 
-  p {
+  h4 {
+    min-width: 0;
+    font-size: var(--text-title);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
     text-wrap: pretty;
   }
 
@@ -75,24 +81,25 @@
   }
 
   :focus-visible {
-    outline: var(--rule-bar) solid var(--color-focus);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
   }
 
   dialog::backdrop {
-    background: color-mix(in oklab, var(--color-band) 76%, transparent);
+    background: color-mix(in oklab, var(--color-band) 80%, transparent);
   }
 
-  /* The page behind an open project dialog does not scroll. */
+  /* The page behind an open project does not scroll. The gutter keeps it from shifting. */
   html:has(dialog[open]) {
     overflow-y: hidden;
+    scrollbar-gutter: stable;
   }
 }
 
 @layer components {
   .wrap {
     width: 100%;
-    max-width: var(--container);
+    max-width: calc(var(--container) + 2 * var(--gutter));
     margin-inline: auto;
     padding-inline: var(--gutter);
   }
@@ -107,13 +114,12 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-xs);
-    padding-inline: var(--space-lg);
-    border: var(--rule-bar) solid var(--color-ink);
+    padding-inline: 20px;
+    border: var(--rule-bar) solid var(--color-rule-2);
     border-radius: var(--radius);
     background: transparent;
     color: var(--color-ink);
-    font: 800 var(--text-md) / 1 var(--font-display);
-    text-transform: uppercase;
+    font: 600 var(--text-md) / 1.1 var(--font-body);
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
@@ -131,12 +137,13 @@
   .btn:disabled,
   .btn[aria-disabled='true'] {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: 0.6;
     transform: none;
   }
 
+  /* The ink border keeps the yellow button an object on a pale page. */
   .btn-primary {
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-ink);
     background: var(--color-accent);
     color: var(--color-accent-ink);
   }
@@ -146,29 +153,25 @@
   }
 
   .link {
-    color: var(--color-ink);
+    color: inherit;
     text-decoration-line: underline;
-    text-decoration-color: var(--color-focus);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
 
   .link:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  .link:active {
-    color: var(--color-ink-2);
+    text-decoration-thickness: 3px;
   }
 
   /* A control-sized link: the words stay small, the target stays 44px. */
   .target {
     display: inline-flex;
+    min-width: 44px;
     min-height: 44px;
     align-items: center;
   }
 
-  /* The two dark fields: the court and the results band. Focus turns volt on both. */
+  /* The two dark fields. Focus turns yellow on both. */
   .on-court,
   .on-band {
     --color-focus: var(--color-accent);
@@ -195,376 +198,68 @@
     background: color-mix(in oklab, currentColor 14%, transparent);
   }
 
-  .on-court .link,
-  .on-band .link {
-    color: inherit;
-    text-decoration-color: var(--color-accent);
+  .on-court .btn-primary,
+  .on-band .btn-primary {
+    border-color: var(--color-accent);
   }
 
-  /* The court, seen from the near baseline: doubles and singles lines, the net, the centre line. */
-  .court {
-    position: relative;
-    display: flex;
-    flex-direction: column-reverse;
-    min-width: 0;
-    border: var(--rule-bar) solid var(--color-court-ink);
-    padding: var(--space-sm);
-  }
-
-  .court::before {
-    content: '';
-    position: absolute;
-    inset: var(--space-sm);
-    border: var(--rule-hair) solid var(--color-court-ink);
-    pointer-events: none;
-  }
-
-  .court-far {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    min-height: var(--flight);
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-md);
-  }
-
-  .court-hint {
-    max-width: 22ch;
-    text-align: center;
-    font-size: var(--text-lead);
-  }
-
-  .net {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 2.5rem;
-  }
-
-  .court-near {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-md);
-    padding-block: var(--space-lg) var(--space-xl);
-  }
-
-  .court-near::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    left: 50%;
-    border-left: var(--rule-hair) solid var(--color-court-ink);
-  }
-
-  /* Four shots, two by two, either side of the centre line. */
-  .strokes {
-    display: grid;
-    width: 100%;
-    max-width: 24rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-sm);
-    padding-inline: var(--space-sm);
-  }
-
-  .stroke {
-    min-height: 52px;
-    flex-direction: column;
-    gap: var(--space-3xs);
-    /* More above than below: the condensed capitals sit high in their line. */
-    padding: var(--space-xs) var(--space-2xs) var(--space-2xs);
-  }
-
-  .stroke-kind {
-    font: 500 var(--text-sm) / 1 var(--font-body);
-    text-transform: none;
-  }
-
-  /* The served project. It sits on the court, so it takes the page's own colours back. */
-  .served {
-    --color-focus: var(--color-ink);
-    width: 100%;
-    max-width: 30rem;
+  /* A few choices that share one border: radios with a span each, or buttons with aria-pressed. */
+  .segmented {
+    display: inline-flex;
+    border: var(--rule-bar) solid currentColor;
     border-radius: var(--radius);
-    background: var(--color-sheet);
-    color: var(--color-ink);
-    padding: var(--space-md) var(--space-lg);
-    animation: land var(--dur-short) var(--ease-out) calc(var(--time) * 0.6) both;
+    font-weight: 600;
   }
 
-  .served .link {
-    text-decoration-color: var(--color-ink);
-  }
-
-  .shuttle-flight {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    opacity: 0;
-    pointer-events: none;
-    animation: flight var(--time) var(--ease-out);
-  }
-
-  /* A shuttle that travels the header as you scroll, where the browser can tie it to scroll. The
-     track is as wide as the header, so it can move by transform; the shuttle rides its left end. */
-  .rally {
-    display: none;
-  }
-
-  .rally svg {
-    width: 1rem;
-    height: 1rem;
-    rotate: -90deg;
-  }
-
-  .step {
-    border-top: var(--rule-bar) solid var(--color-band-muted);
-    padding-block: var(--space-md) var(--space-lg);
-  }
-
-  .book {
-    border: var(--rule-bar) solid var(--color-rule-2);
-    border-radius: var(--radius);
-    background: var(--color-sheet);
-    padding: var(--space-lg);
-  }
-
-  .book-held {
-    border-style: dashed;
-    border-color: var(--color-error);
-  }
-
-  /* A project in the index: ruled, not boxed. */
-  .entry {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    border-top: var(--rule-bar) solid var(--color-rule-2);
-    padding-block: var(--space-md) var(--space-sm);
-  }
-
-  .entry:hover,
-  .entry:focus-within {
-    background: var(--color-paper-2);
-  }
-
-  /* The frame is court green; the art is screened onto it. */
-  .cover {
-    filter: var(--media-filter);
-    mix-blend-mode: screen;
-  }
-
-  .entry:hover .cover,
-  .entry:focus-within .cover,
-  .cover-frame:hover .cover {
-    filter: none;
-    mix-blend-mode: normal;
-  }
-
-  .themes {
-    display: flex;
-    border: var(--rule-hair) solid var(--color-rule-2);
-    border-radius: var(--radius);
-  }
-
-  /* Without script there is nothing for the switch to do. */
-  html:not([data-theme]) .themes {
-    display: none;
-  }
-
-  .themes label {
+  .segmented label {
     display: flex;
     cursor: pointer;
   }
 
-  .themes input + span {
+  .segmented input + span,
+  .segmented button {
     display: flex;
-    min-width: 40px;
-    min-height: 42px;
+    min-width: 44px;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2xs);
-    padding-inline: var(--space-xs);
-    font-size: var(--text-sm);
-    white-space: nowrap;
+    padding-inline: var(--space-sm);
+    line-height: 1.15;
+    text-align: center;
   }
 
-  .themes input:checked + span {
+  .segmented input:checked + span,
+  .segmented button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .on-court .segmented input:checked + span,
+  .on-band .segmented input:checked + span,
+  .on-court .segmented button[aria-pressed='true'],
+  .on-band .segmented button[aria-pressed='true'] {
     background: var(--color-accent);
     color: var(--color-accent-ink);
   }
 
-  .themes label:has(input:focus-visible),
-  .killtest label:has(input:focus-visible) {
-    outline: var(--rule-bar) solid var(--color-focus);
-    outline-offset: 2px;
+  .segmented label:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
   }
 
-  /* Podcast levels, moving only while the pointer is on them. */
-  .levels {
-    display: flex;
-    height: 1.5rem;
-    align-items: flex-end;
-    gap: var(--space-3xs);
-  }
-
-  .levels i {
-    width: var(--space-2xs);
-    height: 100%;
-    background: currentColor;
-    transform: scaleY(0.4);
-    transform-origin: bottom;
-  }
-
-  .levels i:nth-child(2) {
-    transform: scaleY(0.9);
-  }
-
-  .levels i:nth-child(3) {
-    transform: scaleY(0.65);
-  }
-
-  .levels i:nth-child(4) {
-    transform: scaleY(0.3);
-  }
-
-  .offclock:hover .levels i {
-    animation: level 600ms var(--ease-out) 6 alternate;
-  }
-
-  .offclock:hover .levels i:nth-child(even) {
-    animation-delay: 150ms;
-  }
-
-  /* Kill-a-worker figure: the two outcomes are both in the page; the radios pick one, without script. */
-  .killtest [data-profile='default'] {
+  /* Without script there is no theme on the page, and controls that need script have no use. */
+  html:not([data-theme]) .needs-js {
     display: none;
   }
 
-  .killtest:has(input[value='default']:checked) [data-profile='default'] {
-    display: revert;
-  }
-
-  .killtest:has(input[value='default']:checked) [data-profile='hardened'] {
+  html[data-theme] .no-js {
     display: none;
-  }
-}
-
-/* The cork leads: up and over the net, then dropping on the far side. --side alternates. */
-@keyframes flight {
-  0% {
-    opacity: 1;
-    transform: translate(0, 0) rotate(calc(var(--side) * -135deg));
-  }
-
-  55% {
-    opacity: 1;
-    transform: translate(
-        calc(var(--side) * var(--drift) * 0.6),
-        calc(var(--flight) * var(--reach) * -1.1)
-      )
-      rotate(calc(var(--side) * -90deg));
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(
-        calc(var(--side) * var(--drift)),
-        calc(var(--flight) * var(--reach) * -0.8)
-      )
-      rotate(calc(var(--side) * -45deg));
-  }
-}
-
-@keyframes land {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--space-md) * -1));
-  }
-}
-
-@keyframes level {
-  to {
-    transform: scaleY(1);
-  }
-}
-
-/* Out of sight until the page has moved. */
-@keyframes rally {
-  from {
-    transform: translateX(0);
-    opacity: 0;
-  }
-
-  3% {
-    opacity: 1;
-  }
-
-  to {
-    transform: translateX(calc(100% - 1rem));
-  }
-}
-
-/* On phones you serve from the top of the court, so the button is on screen and stays put
-   while projects land under it. */
-@media (max-width: 40rem) {
-  .court {
-    flex-direction: column;
-  }
-
-  .court-near {
-    padding-block: var(--space-md) var(--space-lg);
-  }
-
-  .court .shuttle-flight {
-    animation-name: flight-down;
-  }
-}
-
-@keyframes flight-down {
-  0% {
-    opacity: 1;
-    transform: translate(0, 0) rotate(calc(var(--side) * -45deg));
-  }
-
-  55% {
-    opacity: 1;
-    transform: translate(
-        calc(var(--side) * var(--drift) * 0.6),
-        calc(var(--flight) * var(--reach) * 0.6)
-      )
-      rotate(calc(var(--side) * -30deg));
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--side) * var(--drift)), calc(var(--flight) * var(--reach)))
-      rotate(calc(var(--side) * -15deg));
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
-  }
-
-  @supports (animation-timeline: scroll()) {
-    .rally {
-      position: absolute;
-      bottom: -0.5rem;
-      left: 0;
-      display: block;
-      width: 100%;
-      height: 1rem;
-      pointer-events: none;
-      animation: rally linear both;
-      animation-timeline: scroll(root);
-    }
   }
 }
 
@@ -576,9 +271,5 @@
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .shuttle-flight {
-    display: none;
   }
 }

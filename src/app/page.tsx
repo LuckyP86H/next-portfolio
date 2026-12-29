@@ -1,20 +1,22 @@
 import About from '@components/sections/About';
-import CaseStudies from '@components/sections/CaseStudies';
 import ContactPanel from '@components/sections/ContactPanel';
 import ExperiencePanel from '@components/sections/ExperiencePanel';
 import Hero from '@components/sections/Hero';
 import ProjectIndex from '@components/sections/ProjectIndex';
 import SkillsPanel from '@components/sections/SkillsPanel';
+import Work from '@components/work/Work';
 
-/** Work first, then the record behind it. */
+/** Side projects first. The day job stands apart from them, on the other side of the net. */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <CaseStudies />
-      <ProjectIndex />
+      <div id="work">
+        <Work />
+        <ProjectIndex />
+        <SkillsPanel />
+      </div>
       <ExperiencePanel />
-      <SkillsPanel />
       <About />
       <ContactPanel />
     </>

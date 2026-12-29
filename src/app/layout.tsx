@@ -1,27 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Albert_Sans, JetBrains_Mono, Saira_Condensed } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import Header from '@components/layout/Header';
 import Footer from '@components/layout/Footer';
 import { site, siteUrl } from '@content/site';
 import { themeInitScript } from '@lib/theme';
 
-const saira = Saira_Condensed({
-  subsets: ['latin'],
-  weight: ['800'],
-  variable: '--font-saira',
+// One typeface in two files: the heavy, casual mono for headings, and an even text face that turns
+// mono for code through its MONO axis (see the base styles in globals.css).
+const display = localFont({
+  src: '../fonts/recursive-display.woff2',
+  weight: '900',
+  variable: '--font-recursive-display',
   display: 'swap',
 });
 
-const albert = Albert_Sans({
-  subsets: ['latin'],
-  variable: '--font-albert',
-  display: 'swap',
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains',
+const text = localFont({
+  src: '../fonts/recursive-text.woff2',
+  weight: '400 700',
+  variable: '--font-recursive-text',
   display: 'swap',
 });
 
@@ -56,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The theme script sets data-theme before React loads, hence the suppressed warning.
     <html
       lang="en"
-      className={`${saira.variable} ${albert.variable} ${jetbrains.variable}`}
+      className={`${display.variable} ${text.variable}`}
       suppressHydrationWarning
     >
       <head>

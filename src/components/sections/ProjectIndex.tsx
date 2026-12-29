@@ -45,7 +45,7 @@ export default function ProjectIndex() {
               {project.image && (
                 <div className="relative aspect-[5/2] overflow-hidden rounded bg-court">
                   <Image
-                    src={`${basePath}${project.image}`}
+                    src={`${basePath}${project.image.src}`}
                     alt=""
                     fill
                     sizes="(max-width: 40rem) 100vw, (max-width: 60rem) 50vw, 420px"

@@ -3,16 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
-import { basePath, site } from '@content/site';
-import Shuttle from '@components/ui/Shuttle';
 import ThemeSwitch from '@components/ui/ThemeSwitch';
+import { basePath, site } from '@content/site';
 
-/** Section links, in page order. */
+/** Section links, in page order. Side projects and the day job are separate on purpose. */
 const LINKS = [
-  { id: 'work', label: 'Work' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
+  { id: 'work', label: 'Side projects' },
+  { id: 'experience', label: 'Day job' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -22,13 +19,11 @@ export default function Header() {
   // Off the home page (the 404 page), section links have to lead back to it.
   const home = usePathname() === '/' ? '' : `${basePath}/`;
   const [active, setActive] = useState<string | null>(null);
+  const bar = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
-  // The link last clicked. It wins when two sections are both on the reading line.
-  const clicked = useRef<string | null>(null);
-
-  // Scroll-spy: mark the section crossing a line 30% down the viewport. None is marked over the
-  // opening, and the last one is marked at the very bottom of the page.
+  // Mark the section crossing a line 30% down the viewport. None is marked over the opening, and
+  // the last one is marked at the very bottom of the page.
   useEffect(() => {
     let frame = 0;
     const update = () => {
@@ -39,15 +34,11 @@ export default function Header() {
         setActive(LINKS[LINKS.length - 1].id);
         return;
       }
-      const onLine = LINKS.map((l) => l.id).filter((id) => {
+      const onLine = LINKS.find(({ id }) => {
         const box = document.getElementById(id)?.getBoundingClientRect();
         return box && box.top <= line && box.bottom > line;
       });
-      setActive((current) => {
-        if (clicked.current && onLine.includes(clicked.current)) return clicked.current;
-        if (current && onLine.includes(current)) return current;
-        return onLine[0] ?? null;
-      });
+      setActive(onLine?.id ?? null);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -62,7 +53,8 @@ export default function Header() {
     };
   }, []);
 
-  // Escape closes the menu and hands focus back to its button.
+  // The menu closes on Escape (focus returns to its button), on a press outside it, and when Tab
+  // leaves it.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -70,37 +62,38 @@ export default function Header() {
       setOpen(false);
       toggle.current?.focus({ preventScroll: true });
     };
+    const onOutside = (e: Event) => {
+      if (!bar.current?.contains(e.target as Node)) setOpen(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onOutside);
+    window.addEventListener('focusin', onOutside);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onOutside);
+      window.removeEventListener('focusin', onOutside);
+    };
   }, [open]);
 
-  const follow = (id: string) => () => {
-    clicked.current = id;
-    setOpen(false);
-  };
-
   return (
-    <header className="sticky top-0 z-50 border-b border-rule-2 bg-paper">
+    <header ref={bar} className="on-court sticky top-0 z-50">
       <nav aria-label="Primary">
-        <div className="wrap flex h-16 items-center gap-sm xl:gap-xl">
+        <div className="wrap flex h-16 items-center gap-md">
           <a
             href={`${home}#top`}
-            className="target whitespace-nowrap font-display text-title uppercase"
+            className="target mr-auto whitespace-nowrap font-display text-lead font-extrabold tracking-tight"
             aria-label={`${site.name}, back to top`}
           >
             {site.name}
           </a>
 
-          <ul className="hidden items-center gap-2xs lg:flex xl:gap-xs">
+          <ul className="hidden items-center gap-xl md:flex">
             {LINKS.map((link) => (
               <li key={link.id}>
                 <a
                   href={`${home}#${link.id}`}
-                  onClick={follow(link.id)}
                   aria-current={active === link.id ? 'true' : undefined}
-                  className={`target min-h-[36px] rounded px-xs font-display uppercase ${
-                    active === link.id ? 'bg-accent text-accent-ink' : 'text-muted hover:text-ink'
-                  }`}
+                  className="target border-b-bar border-t-bar border-transparent font-medium underline-offset-8 hover:underline aria-[current]:border-b-accent"
                 >
                   {link.label}
                 </a>
@@ -108,31 +101,22 @@ export default function Header() {
             ))}
           </ul>
 
-          <div className="ml-auto flex items-center gap-xs sm:gap-md">
+          <span className="needs-js md:ml-lg">
             <ThemeSwitch />
-            <a
-              href={site.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link target text-sm max-sm:hidden"
-              aria-label="GitHub profile"
-            >
-              GitHub
-            </a>
+          </span>
 
-            {/* Below lg the section links sit in a menu. */}
-            <button
-              ref={toggle}
-              type="button"
-              onClick={() => setOpen((o) => !o)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded border border-ink lg:hidden"
-              aria-expanded={open}
-              aria-controls="mobile-nav"
-              aria-label={open ? 'Close menu' : 'Open menu'}
-            >
-              {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
-            </button>
-          </div>
+          {/* On phones the section links sit in a menu. */}
+          <button
+            ref={toggle}
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            className="needs-js inline-flex h-11 w-11 items-center justify-center rounded border-bar border-current md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+          </button>
         </div>
 
         {/* It overlays the page: in the flow, opening it would push the content down and lose the
@@ -140,39 +124,23 @@ export default function Header() {
         {open && (
           <ul
             id="mobile-nav"
-            className="absolute inset-x-0 top-full border-b-bar border-ink bg-sheet lg:hidden"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-t border-court-ink bg-court-2 md:hidden"
           >
             {LINKS.map((link) => (
-              <li key={link.id} className="border-t border-rule">
+              <li key={link.id} className="border-b border-court">
                 <a
                   href={`${home}#${link.id}`}
-                  onClick={follow(link.id)}
+                  onClick={() => setOpen(false)}
                   aria-current={active === link.id ? 'true' : undefined}
-                  className={`wrap flex min-h-[48px] items-center font-display uppercase ${
-                    active === link.id ? 'bg-accent text-accent-ink' : 'text-ink'
-                  }`}
+                  className="wrap flex min-h-[52px] items-center font-medium aria-[current]:bg-accent aria-[current]:text-accent-ink"
                 >
                   {link.label}
                 </a>
               </li>
             ))}
-            {/* The header drops its GitHub link on the smallest screens. */}
-            <li className="border-t border-rule sm:hidden">
-              <a
-                href={site.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wrap flex min-h-[48px] items-center font-display uppercase"
-              >
-                GitHub
-              </a>
-            </li>
           </ul>
         )}
       </nav>
-      <span className="rally" aria-hidden>
-        <Shuttle />
-      </span>
     </header>
   );
 }
