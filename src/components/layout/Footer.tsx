@@ -1,11 +1,4 @@
-import EmailLink from '@components/ui/EmailLink';
 import { site } from '@content/site';
-
-const LINKS = [
-  { label: 'GitHub', href: site.github },
-  { label: 'LinkedIn', href: site.linkedin },
-  { label: 'X', href: site.twitter, name: 'X (Twitter)' },
-];
 
 /**
  * Server component on purpose: the year is baked in at build time, so there is nothing to
@@ -13,27 +6,27 @@ const LINKS = [
  */
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-rule-2">
-      <div className="wrap flex flex-wrap items-center justify-between gap-md py-lg">
-        <p className="text-sm text-muted">
+    <footer className="on-court mt-auto border-t-[length:var(--rule-court)] border-court-ink !bg-court-2">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-lg py-sm">
+        <p>
           &copy; {new Date().getFullYear()} {site.name}
         </p>
-        <ul className="flex flex-wrap items-center gap-lg">
-          {LINKS.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                aria-label={link.name}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link target min-w-[44px] justify-center text-sm"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
+        <ul className="flex flex-wrap gap-x-lg">
           <li>
-            <EmailLink className="link target min-w-[44px] justify-center text-sm">Email</EmailLink>
+            <a href={site.source} target="_blank" rel="noopener noreferrer" className="link target">
+              Code for this site
+            </a>
+          </li>
+          <li>
+            <a
+              href={site.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="X (Twitter)"
+              className="link target justify-center"
+            >
+              X
+            </a>
           </li>
         </ul>
       </div>

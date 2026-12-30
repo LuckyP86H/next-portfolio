@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
+import './print.css';
+import sitemap from './sitemap';
 import Header from '@components/layout/Header';
 import Footer from '@components/layout/Footer';
 import { site, siteUrl } from '@content/site';
@@ -31,13 +33,25 @@ const shareImage = {
   url: `${siteUrl}/assets/images/share_preview.png`,
   width: 1200,
   height: 630,
-  alt: title,
+  alt: `${site.name}, software engineer in Toronto. A shuttlecock photographed in strobe as a smash clears a badminton net.`,
+};
+
+/** The one address search engines should keep, whichever copy of the site is being read. */
+const canonical = sitemap()[0].url;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: canonical,
+  sameAs: [site.github, site.linkedin],
 };
 
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, type: 'website', url: `${siteUrl}/`, images: [shareImage] },
+  alternates: { canonical },
+  openGraph: { title, description, type: 'website', url: canonical, images: [shareImage] },
   twitter: { card: 'summary_large_image', images: [shareImage] },
 };
 
@@ -72,6 +86,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }}
+        />
       </body>
     </html>
   );

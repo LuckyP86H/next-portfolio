@@ -1,0 +1,114 @@
+/* On paper the page is a document: black text on white, and nothing that only works on a screen. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  /* Every colour comes from a token, so turning the tokens turns the dark fields too. */
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --color-paper: #fff;
+    --color-paper-2: #fff;
+    --color-sheet: #fff;
+    --color-ink: #000;
+    --color-ink-2: #000;
+    --color-muted: #444;
+    --color-rule: #bbb;
+    --color-rule-2: #555;
+    --color-court: #fff;
+    --color-court-2: #fff;
+    --color-court-ink: #000;
+    --color-court-muted: #444;
+    --color-accent: #000;
+    --color-accent-2: #000;
+    --color-accent-ink: #fff;
+    --color-band: #fff;
+    --color-band-ink: #000;
+    --color-band-muted: #444;
+    --color-code: #000;
+    --color-error: #000;
+    --gutter: 0px;
+    --section-gap: 24px;
+  }
+
+  html,
+  html:has(dialog[open]),
+  body {
+    overflow: visible;
+  }
+
+  body > header,
+  body > a[href='#main'],
+  dialog,
+  .segmented,
+  .needs-js,
+  /* The opening's drawing and console: a game, not something to read. */
+  [data-testid='court'],
+  #top > div:last-child,
+  #top h1 i,
+  #projects [role='group'],
+  #contact form,
+  #contact dd button {
+    display: none !important;
+  }
+
+  /* The opening is laid out to fill a screen around its court. Without the court it is a heading. */
+  #top,
+  #top > div:first-child,
+  #top > div:first-child > div,
+  #top > div:first-child > div > div:not([data-testid='court']) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    container-type: normal !important;
+  }
+
+  #top h1 {
+    font-size: 2.5rem !important;
+  }
+
+  #top p {
+    font-size: var(--text-md) !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  article,
+  figure,
+  li,
+  dl > div,
+  .entry,
+  #about,
+  [data-testid='section-skills'],
+  #contact {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Paper cannot be clicked, so a link says where it goes. Mail links are left alone: the address
+     is not to be printed after them. LinkedIn's text on the contact list is already its address. */
+  [data-testid='section-work'] a[href^='http']::after,
+  #experience a[href^='http']::after,
+  #contact a[href^='http']:not([href*='linkedin.com'])::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  [data-testid='section-work'] a[href^='http'] {
+    display: inline;
+  }
+}

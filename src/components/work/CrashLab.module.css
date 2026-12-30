@@ -1,0 +1,111 @@
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.clock {
+  font: 600 var(--text-title) / 1 var(--font-mono);
+  font-variation-settings: 'MONO' 1;
+}
+
+/* Both runs share one scale, so the wait in the second one is as long as it looks. */
+.lanes {
+  position: relative;
+  height: 7.5rem;
+  margin: var(--space-sm) 0 2.5rem 1.5rem;
+}
+
+.beats {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.beats path {
+  fill: none;
+  stroke: var(--color-band-ink);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.beats .ahead {
+  opacity: 0.22;
+}
+
+.beats .killed,
+.beats .missed,
+.beats .kill {
+  stroke: var(--color-accent);
+}
+
+/* A heartbeat that was waited for and never came. */
+.beats .missed {
+  stroke-dasharray: 2 3;
+  stroke-width: 1.5;
+}
+
+.beats .kill {
+  stroke-width: 1;
+}
+
+.worker {
+  position: absolute;
+  left: -1.5rem;
+  color: var(--color-band-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.label,
+.killedLabel,
+.time {
+  position: absolute;
+  color: var(--color-band-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.killedLabel {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.time {
+  top: calc(100% + var(--space-2xs));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.log > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: var(--space-md);
+  padding-block: var(--space-2xs);
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+.log > div[data-ahead] {
+  opacity: 0.25;
+}
+
+.log dt {
+  font-weight: 600;
+}
+
+/* At rest the figure already shows how both runs ended, so there is nothing to play. */
+@media (prefers-reduced-motion: reduce) {
+  .controls {
+    display: none !important;
+  }
+}
+
+@media (max-width: 40rem) {
+  .beats path {
+    stroke-width: 1.75;
+  }
+
+  .log > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

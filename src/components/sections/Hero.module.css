@@ -248,8 +248,8 @@
     position: absolute;
     z-index: 1;
     bottom: calc(2.72 * var(--m));
-    left: calc(50% - 2.05 * var(--m));
-    width: calc(7 * var(--m));
+    left: calc(50% - 1.9 * var(--m));
+    width: calc(6.8 * var(--m));
     padding: 0;
   }
 

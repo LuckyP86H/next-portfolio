@@ -1,49 +1,27 @@
-/**
- * Skills, organised by what they are used for. There are no self-scored levels: each area
- * points at examples, either a job or projects a visitor can open. An example shows the area;
- * it does not claim that every tool listed was used there.
- *
- * `projects` holds ids from projects.ts and `work` holds employer names from
- * experience.ts. One that does not exist fails the build (see SkillsPanel), so a renamed
- * or removed project or job cannot leave a dead link here.
- */
-export interface SkillArea {
-  name: string;
-  tools: string[];
-  /** Employers from experience.ts with work in this area. */
-  work?: string[];
-  /** Project ids that show it, strongest first. */
-  projects?: string[];
-}
+import { projects } from '@content/projects';
 
-export const skillAreas: SkillArea[] = [
-  {
-    name: 'AI & Agents',
-    tools: ['Tool-calling agents', 'MCP', 'RAG', 'Embeddings', 'LLM evaluation gates'],
-    work: ['ZoomInfo'],
-    projects: ['news-fit-to-scrape', 'giftastic', 'weft'],
-  },
-  {
-    name: 'Backend & Workflows',
-    tools: ['Java', 'Spring Boot', 'Python', 'FastAPI', 'ConnectRPC', 'Temporal', 'Celery', 'RabbitMQ'],
-    work: ['Clari'],
-    projects: ['learning-celery', 'news-fit-to-scrape'],
-  },
-  {
-    name: 'Data',
-    tools: ['SQL', 'PostgreSQL', 'pgvector', 'MongoDB', 'DynamoDB', 'Redis'],
-    work: ['Clari'],
-    projects: ['smart-bookstore', 'learning-celery'],
-  },
-  {
-    name: 'Full-stack Web',
-    tools: ['TypeScript', 'React', 'Next.js', 'SvelteKit', 'Astro', 'Cloudflare Workers'],
-    projects: ['bamazon', 'news-fit-to-scrape', 'giftastic', 'letter-guess', 'crystal-collector'],
-  },
-  {
-    name: 'Build & Infrastructure',
-    tools: ['Bazel', 'Gradle', 'Docker', 'Kubernetes', 'GitHub Actions', 'AWS'],
-    work: ['Clari'],
-    projects: ['learning-celery'],
-  },
+/** Names from the `technologies` in projects.ts, gathered into what they are for. */
+const KINDS: { name: string; tools: string[] }[] = [
+  { name: 'Web frameworks', tools: ['React', 'Next.js', 'SvelteKit', 'SolidJS', 'Vue 3', 'Astro'] },
+  { name: 'TypeScript', tools: ['TypeScript'] },
+  { name: 'Cloudflare Workers', tools: ['Cloudflare Workers', 'Durable Objects', 'Workers AI'] },
+  { name: 'SQL databases', tools: ['D1', 'PostgreSQL', 'pgvector', 'SQLite', 'MySQL'] },
+  { name: 'Models and agents', tools: ['AI agents', 'MCP', 'Vision LLM', 'Vercel AI SDK', 'Workers AI'] },
+  { name: 'Python', tools: ['Python', 'FastAPI', 'pytest'] },
+  { name: 'Queues and workflows', tools: ['Temporal', 'Celery', 'RabbitMQ'] },
+  { name: 'Redis', tools: ['Redis'] },
 ];
+
+/**
+ * Which projects use each kind of tool, most used first. It is counted from the projects, so nobody
+ * has to give themselves a score, and it changes when they do.
+ */
+export const kitBag = KINDS.map(({ name, tools }) => ({
+  name,
+  // A kind that is one tool does not need to be named twice.
+  tools: tools.filter((tool) => tool !== name && projects.some((p) => p.technologies.includes(tool))),
+  used: projects.map((p) => p.technologies.some((tool) => tools.includes(tool))),
+})).sort((a, b) => b.used.filter(Boolean).length - a.used.filter(Boolean).length);
+
+/** Tools that none of the projects here happen to use. */
+export const alsoPacked = ['Java', 'Spring Boot', 'MongoDB', 'DynamoDB', 'Bazel', 'Gradle', 'Kubernetes', 'AWS'];

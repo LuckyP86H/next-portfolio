@@ -273,3 +273,58 @@
     transition: none !important;
   }
 }
+
+/* Windows contrast themes replace every colour, which would hide what is selected. */
+@media (forced-colors: active) {
+  .segmented input:checked + span,
+  .segmented button[aria-pressed='true'],
+  .on-court .segmented input:checked + span,
+  .on-band .segmented input:checked + span,
+  .on-court .segmented button[aria-pressed='true'],
+  .on-band .segmented button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  /* The header links keep a see-through border for the current mark, which would all show. */
+  body > header nav li a[href] {
+    border-color: Canvas;
+  }
+
+  body > header nav li a[href][aria-current] {
+    border-bottom-color: Highlight;
+  }
+
+  #mobile-nav a[aria-current] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme] {
+    --color-muted: var(--color-ink-2);
+    --color-rule: var(--color-rule-2);
+    --color-court-muted: var(--color-court-ink);
+    --color-band-muted: var(--color-band-ink);
+  }
+
+  body > header nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+
+  .link {
+    text-decoration-thickness: 2px;
+  }
+}

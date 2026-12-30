@@ -36,6 +36,7 @@
   --text-md: 1.0625rem;
   --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.3125rem);
   --text-title: clamp(1.25rem, 0.4vw + 1.125rem, 1.5rem);
+  --text-exhibit: clamp(1.625rem, 1.7vw + 1.1rem, 2.625rem);
   --text-section: clamp(1.875rem, 2.6vw + 1.125rem, 3.5rem);
   --text-display: clamp(2.25rem, 4.6vw + 1rem, 5rem);
 
@@ -52,7 +53,7 @@
   --container: 1280px;
   --header-height: 4rem;
   --gutter: 48px;
-  --section-gap: 112px;
+  --section-gap: 104px;
 
   --radius: 6px;
   --rule-hair: 1px;

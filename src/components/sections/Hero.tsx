@@ -293,7 +293,7 @@ export default function Hero() {
               <input
                 ref={prompt}
                 type="text"
-                placeholder="or type help"
+                placeholder="type help"
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}

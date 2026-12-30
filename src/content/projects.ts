@@ -15,6 +15,8 @@
 export interface Project {
   id: string;
   title: string;
+  /** For tight places, such as a column head. Left out when the title is short already. */
+  short?: string;
   description: string;
   details: string;
   /** Finishes the sentence "It won't". A limit it keeps, checked in its repository. */
@@ -44,6 +46,7 @@ export const projects: Project[] = [
   {
     id: 'news-fit-to-scrape',
     title: 'News That Is Fit to Scrape',
+    short: 'News',
     description: 'AI news every weekday, written up in English and Chinese.',
     details:
       'On weekday mornings a Temporal workflow collects AI news from seven feeds and Hacker News, groups it into stories, and has a model write each one up in both languages. Every summary is checked against its source. One that fails is rewritten once, and if it fails again the story is dropped and the edition goes out without it. It also made a weekly podcast with two AI hosts. That is paused: after three rounds of listening, they still did not sound like one conversation.',
@@ -77,6 +80,7 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
   {
     id: 'learning-celery',
     title: 'Learning Celery by breaking it',
+    short: 'Celery',
     description: 'A side project: kill Celery’s workers mid-task and see what survives.',
     details:
       'A side project for learning how Celery behaves when things go wrong, in a repository named after what rhymes with salary. A pretend job is split into chunks that workers process side by side before a last task merges them. The processing is faked with timers and random numbers, because the plumbing is the point. A script kills a worker mid-chunk, once with hardened settings and once with Celery’s defaults, and it all runs on a laptop with Docker Compose.',
@@ -105,6 +109,7 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
   {
     id: 'smart-bookstore',
     title: 'Smart Bookstore',
+    short: 'Bookstore',
     description: 'Works out when two listings are the same book, in English or Chinese.',
     details:
       'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included. It treats a printed ISBN as a claim: the title and author must agree with the reference record before anything is linked automatically. One Cloudflare Worker serves both the React site and the ConnectRPC API, with embeddings from Workers AI and data in Supabase Postgres.',
@@ -252,6 +257,7 @@ def weft_scrub(text: str) -> dict[str, Any]:
   {
     id: 'crystal-collector',
     title: 'Crystal Collector',
+    short: 'Crystal',
     description: 'Add up four hidden numbers to hit a target exactly.',
     details:
       'Hit the target exactly with four crystals whose values stay hidden until clicked. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run, so the leaderboard only accepts wins the rules allow. Daily boards are seeded by date and checked with a coin-change solver, which also shows the shortest route on the result screen.',
@@ -279,6 +285,7 @@ export function createRng(seed: number): Rng {
   {
     id: 'letter-guess',
     title: 'Letter Guess',
+    short: 'Letter',
     description: 'Guess one letter in five tries, alone or racing friends.',
     details:
       'The computer picks a letter and you get five tries. Solo tracks streaks, Daily gives everyone the same letter each UTC day with a shareable result grid, and Friends rooms run on a Durable Object, so the server picks each letter and nobody can peek. Signing in to keep your history across devices is optional, and switched off in the live demo. The SolidJS client and the Worker share one set of game rules.',
@@ -308,6 +315,7 @@ export function dailyLetter(day: string): string {
   {
     id: 'walkwaitapp',
     title: 'WalkWaitApp',
+    short: 'WalkWait',
     description: 'Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.',
     details:
       'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random few percent and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. Over 20 minutes it said wait, or cab if the buses were bunched up or missing. The README sketches an integral over the waiting time; the code never got that far. Paul worked on the database models, stop data, sign-in setup and navigation. Teammates wrote the decision itself.',

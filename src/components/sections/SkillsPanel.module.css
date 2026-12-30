@@ -1,0 +1,79 @@
+.sheet {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px 0;
+  table-layout: fixed;
+}
+
+.sheet thead td {
+  width: 32%;
+}
+
+.sheet thead th:last-child {
+  width: 7%;
+}
+
+/* Project names stand on their side, so twelve of them fit across a phone. */
+.sheet thead th {
+  height: 7rem;
+  padding-bottom: var(--space-xs);
+  vertical-align: bottom;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.sheet thead th > span:not([class]) {
+  display: inline-block;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.sheet tbody th {
+  padding-right: var(--space-xs);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.sheet tbody td[data-used],
+.sheet tbody td:not([class]) {
+  height: 1.875rem;
+  background: var(--color-paper-2);
+}
+
+.sheet tbody td[data-used] {
+  background: var(--color-ink);
+}
+
+.sheet .total {
+  font: 600 var(--text-md) / 1 var(--font-mono);
+  font-variation-settings: 'MONO' 1;
+  text-align: right;
+}
+
+.sheet .tools {
+  padding-top: var(--space-2xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.sheet tbody::after {
+  content: '';
+  display: block;
+  height: var(--space-md);
+}
+
+@media (forced-colors: active) {
+  .sheet tbody td[data-used] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+@media (max-width: 40rem) {
+  .sheet tbody th {
+    font-size: var(--text-sm);
+  }
+}
