@@ -18,13 +18,14 @@ const HELP =
 /** Letters and digits only, so "Letter Guess", "letter-guess" and "letterguess" all match. */
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-function findProject(name: string) {
+/** The project with this title or id. With `partial`, part of one will do. */
+function findProject(name: string, partial = false) {
   const wanted = plain(name);
   if (!wanted) return undefined;
   const names = projects.map((p) => ({ id: p.id, keys: [plain(p.title), plain(p.id)] }));
   return (
     names.find((n) => n.keys.includes(wanted)) ??
-    names.find((n) => n.keys.some((key) => key.includes(wanted)))
+    (partial ? names.find((n) => n.keys.some((key) => key.includes(wanted))) : undefined)
   );
 }
 
@@ -50,7 +51,7 @@ export function read(line: string): Command | null {
     case 'dir':
       return { do: 'list' };
     case 'whoami':
-      return { do: 'say', text: 'Paul Xu, Toronto. Works on conversational AI. Everything filed under side projects is a hobby.' };
+      return { do: 'say', text: 'Paul Xu, Toronto. Everything filed under side projects is a hobby.' };
     case 'email':
     case 'mail':
       return { do: 'email' };
@@ -71,7 +72,7 @@ export function read(line: string): Command | null {
     case 'open':
     case 'cd':
     case 'cat': {
-      const project = findProject(argument);
+      const project = findProject(argument, true);
       return project
         ? { do: 'open', id: project.id }
         : { do: 'say', text: `No project called "${argument}". ls lists them.` };

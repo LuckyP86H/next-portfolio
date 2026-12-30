@@ -1,11 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { projects } from '../../src/content/projects';
 import { shots } from '../../src/content/shots';
+import { site } from '../../src/content/site';
 import { open } from './ready';
 
 const SECTIONS = ['hero', 'work', 'projects', 'skills', 'experience', 'about', 'contact'].map(
   (name) => `section-${name}`
 );
+
+// Put together as the site does it, so the address is not written out here either.
+const EMAIL = `${site.emailUser}@${site.emailHost}`;
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -34,7 +38,7 @@ test.describe('The page', () => {
     await open(page);
     await expect(page.getByTestId('section-hero').getByRole('link', { name: 'Email me' })).toHaveAttribute(
       'href',
-      'mailto:paulxu155@gmail.com'
+      `mailto:${EMAIL}`
     );
     await expect(page.locator('body')).not.toContainText(/@gmail|linkedin\.com/);
   });
@@ -108,6 +112,9 @@ test.describe('The opening', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Paul Xu Game maker');
     await type('dorp');
     await expect(answer).toContainText('dorp: no such shot or command');
+    // Part of a title is enough after `open`, but not on its own.
+    await type('it');
+    await expect(answer).toContainText('it: no such shot or command');
     await type('theme dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await type('open letter guess');
@@ -227,7 +234,7 @@ test.describe('Contact', () => {
     await contact.getByRole('textbox').fill('Coffee & a game?\nTuesday');
     await expect(contact.getByRole('link', { name: 'Email me' })).toHaveAttribute(
       'href',
-      'mailto:paulxu155@gmail.com?body=Coffee%20%26%20a%20game%3F%0ATuesday'
+      `mailto:${EMAIL}?body=Coffee%20%26%20a%20game%3F%0ATuesday`
     );
     for (const name of ['LinkedIn', 'GitHub']) {
       await expect(contact.getByRole('link', { name, exact: true })).toBeVisible();
@@ -247,7 +254,7 @@ test.describe('Contact', () => {
     arrive();
     await expect(contact.getByRole('link', { name: 'Email me' })).toHaveAttribute(
       'href',
-      'mailto:paulxu155@gmail.com?body=Coffee%3F'
+      `mailto:${EMAIL}?body=Coffee%3F`
     );
     await expect(contact.getByRole('textbox')).toHaveValue('Coffee?');
   });
@@ -264,7 +271,7 @@ test.describe('Contact', () => {
     await contact.getByRole('button', { name: 'Copy address' }).click();
     await expect(contact.getByRole('status').filter({ hasText: 'Address copied' })).toBeAttached();
     expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe(
-      'paulxu155@gmail.com'
+      EMAIL
     );
   });
 });

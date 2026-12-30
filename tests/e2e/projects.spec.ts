@@ -81,6 +81,11 @@ test('links to the old project windows still arrive', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Weft' })).toBeVisible();
 });
 
+test('the old link to a renamed project arrives at its new page', async ({ page }) => {
+  await page.goto('/#project-celery-call-pipeline');
+  await expect(page).toHaveURL(/\/projects\/learning-celery$/);
+});
+
 for (const width of [320, 390, 768]) {
   test(`project pages do not stick out sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
