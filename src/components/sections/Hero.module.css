@@ -209,6 +209,9 @@
 
 .output > * {
   grid-area: 1 / 1;
+  /* What was typed is repeated in here, however long it was. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .output p + p,

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { site } from '../../src/content/site';
 import { openEarly } from './ready';
 
 // On a slow connection the page can be read and used well before its scripts are there.
@@ -22,7 +23,7 @@ test.describe('Before the scripts arrive', () => {
     await expect(contact.getByRole('textbox')).toHaveValue('Coffee?');
     await expect(contact.getByRole('link', { name: 'Email me' })).toHaveAttribute(
       'href',
-      'mailto:paulxu155@gmail.com?body=Coffee%3F'
+      `mailto:${site.emailUser}@${site.emailHost}?body=Coffee%3F`
     );
     await expect(prompt).toHaveValue('smash');
     await prompt.press('Enter');

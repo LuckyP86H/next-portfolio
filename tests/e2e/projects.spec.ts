@@ -79,10 +79,12 @@ test('links to the old project windows still arrive', async ({ page }) => {
   await page.goto('/#project-weft');
   await expect(page).toHaveURL(/\/projects\/weft$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Weft' })).toBeVisible();
-  // This one went by another id then.
+  await expect(page.getByRole('link', { name: 'Paul Xu, home page' })).toBeVisible();
+});
+
+test('the old link to a renamed project arrives at its new page', async ({ page }) => {
   await page.goto('/#project-celery-call-pipeline');
   await expect(page).toHaveURL(/\/projects\/learning-celery$/);
-  await expect(page.getByRole('link', { name: 'Paul Xu, home page' })).toBeVisible();
 });
 
 for (const width of [320, 390, 768]) {

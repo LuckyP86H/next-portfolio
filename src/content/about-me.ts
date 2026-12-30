@@ -1,6 +1,6 @@
 /** The paragraphs in the About section. */
 export const aboutMeParagraphs: string[] = [
-  'I work on conversational AI in Toronto. I also play badminton, which is a conversation too, except both sides want the last word.',
+  'I’m based in Toronto. I play badminton, which is a conversation where both sides want the last word.',
 
   'Good food and podcasts take care of the rest. I even had my newsroom project make a podcast, with two AI hosts going over the week. I paused it after three rounds of listening, because the hosts never sounded like they were in the same conversation.',
 ];

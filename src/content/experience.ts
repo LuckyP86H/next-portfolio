@@ -12,22 +12,24 @@ export interface Job {
 export const experience: Job[] = [
   {
     org: 'ZoomInfo',
-    role: 'Software Engineer',
+    role: 'AI Engineer',
     period: '2026 to now',
     // Current work is left undescribed on purpose.
-    points: ['Conversational AI. The details stay at work.'],
+    points: ['The details stay at work.'],
   },
   {
     org: 'Clari',
     role: 'Software Engineer',
     period: '2022 to 2026',
     points: [
-      'Built a self-service template for starting new backend services.',
-      'Built feature flags as a shared service, with tooling that shows where each flag is used.',
-      'Set up distributed Bazel builds and a custom Java toolchain for a large codebase.',
-      'Built a remote cache for those builds.',
+      'Built a reusable, self-service template for creating new backend services end-to-end.',
+      'Delivered feature flags as a platform service with server-side SDK integration, a DynamoDB segment cache, event-driven webhooks, and code-reference tooling to track flag usage.',
+      'Set up Bazel distributed builds and a custom Java toolchain for a large core monolith.',
+      'Built a Bazel remote cache as part of the team’s build-velocity work.',
     ],
   },
 ];
 
-export const conferences = 'Went to BazelCon 2025 and MongoDB.local Toronto 2024.';
+export const conferences =
+  'Went to BazelCon 2025, on large-scale build systems and practices across the Bazel ecosystem, and ' +
+  'MongoDB.local Toronto 2024, on Atlas Vector Search and multi-cloud architecture patterns.';

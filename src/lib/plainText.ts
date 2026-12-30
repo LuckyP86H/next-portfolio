@@ -82,7 +82,7 @@ export function plainText() {
         [`  ${org}, ${role}, ${period}`, ...points.map((point) => wrap(point, '    '))].join('\n')
       ),
       `  ${site.education.join('\n  ')}`,
-      `  ${conferences}`
+      wrap(conferences, '  ')
     ),
     section(
       'Your serve',
