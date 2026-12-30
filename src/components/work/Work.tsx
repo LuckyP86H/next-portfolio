@@ -20,27 +20,30 @@ export default function Work() {
           things I first built in 2019 and went back to rebuild in 2026.
         </p>
       </div>
-      <div className="wrap section !pt-2xl">
-        <Newsroom />
-      </div>
-      <div className="on-band">
-        <div className="wrap section">
-          <CrashLab />
+      {/* On paper there is nothing to try, and the list that follows says the rest. */}
+      <div className="print:hidden">
+        <div className="wrap section !pt-2xl">
+          <Newsroom />
         </div>
-      </div>
-      <div className="wrap section">
-        <Bookstore />
-      </div>
-      <div className="bg-paper-2">
-        <div className="wrap section grid gap-2xl lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-6 xl:col-span-7">
-            <StackQuiz />
+        <div className="on-band">
+          <div className="wrap section">
+            <CrashLab />
           </div>
-          <div className="min-w-0 lg:col-span-6 xl:col-span-5">
-            <HueBulb />
-          </div>
-          <div className="min-w-0 lg:col-span-12">
-            <WalkWait />
+        </div>
+        <div className="wrap section">
+          <Bookstore />
+        </div>
+        <div className="bg-paper-2">
+          <div className="wrap section grid gap-2xl lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-6 xl:col-span-7">
+              <StackQuiz />
+            </div>
+            <div className="min-w-0 lg:col-span-6 xl:col-span-5">
+              <HueBulb />
+            </div>
+            <div className="min-w-0 lg:col-span-12">
+              <WalkWait />
+            </div>
           </div>
         </div>
       </div>

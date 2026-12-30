@@ -63,8 +63,15 @@ export default function CodeBlock({ project }: { project: Project }) {
   return (
     <figure className="min-w-0 border-t-bar border-ink bg-paper">
       <figcaption className="px-md pt-2xs text-sm">
-        <a href={codeUrl(project)} target="_blank" rel="noopener noreferrer" className="link target">
-          {file}, lines {lines[0]} to {lines[1]}
+        <a
+          href={codeUrl(project)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link target print:after:content-none"
+        >
+          <span>
+            {file}, <span className="whitespace-nowrap">lines {lines.join(' to ')}</span>
+          </span>
         </a>
       </figcaption>
       {/* Focusable so the arrow keys can scroll long lines. */}

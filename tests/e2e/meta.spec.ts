@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { projects } from '../../src/content/projects';
+import { shots } from '../../src/content/shots';
 
 const PUBLIC = 'https://next-portfolio.paulxu155.workers.dev/';
 
@@ -49,6 +50,10 @@ test('on paper the page drops its controls', async ({ page }) => {
   await expect(page.getByTestId('court')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Day job' })).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  // The shuttle cannot be hit there, so what it would have shown is written out.
+  for (const { role } of shots) {
+    await expect(page.getByRole('term').filter({ hasText: role })).toBeVisible();
+  }
 });
 
 test('a terminal gets the whole site as plain text', async ({ page, request }) => {
@@ -61,6 +66,8 @@ test('a terminal gets the whole site as plain text', async ({ page, request }) =
   const wide = text.split('\n').filter((line) => line.length > 72 && !line.includes('https://'));
   expect(wide).toEqual([]);
   expect(text).not.toMatch(/@gmail/);
+  // Only ASCII: a host may leave out the character set, and a browser would then guess it wrong.
+  expect(text.match(/[^\x20-\x7e\n]/g)).toBeNull();
   await page.goto('/');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Plain text' })).toBeVisible();
 });

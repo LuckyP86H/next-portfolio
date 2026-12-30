@@ -41,19 +41,23 @@
   body > a[href='#main'],
   .segmented,
   .needs-js,
-  /* The opening's drawing and console: a game, not something to read. */
   [data-testid='court'],
-  #top > div:last-child,
   #top h1 i,
-  #projects [role='group'],
+  #contact .no-js,
   #contact svg {
     display: none !important;
   }
 
-  /* The opening is laid out to fill a screen around its court. Without the court it is a heading. */
+  /* Paper runs no scripts either, so it gets what stands in for them. */
+  .no-js {
+    display: revert !important;
+  }
+
+  /* The opening is laid out to fill a screen around its court. Without the court it is a heading,
+     and the five shots under it. */
   #top,
-  #top > div:first-child,
-  #top > div:first-child > div,
+  #top > div,
+  #top > div > div,
   #top > div:first-child > div > div:not([data-testid='court']) {
     position: static !important;
     display: block !important;
@@ -61,7 +65,12 @@
     height: auto !important;
     min-height: 0 !important;
     padding: 0 !important;
+    border: 0 !important;
     container-type: normal !important;
+  }
+
+  #top dl > div {
+    margin-top: var(--space-md);
   }
 
   #top h1 {
@@ -79,12 +88,20 @@
     break-after: avoid;
   }
 
+  /* In a grid a heading does not stay with what follows it. */
+  #about > div {
+    display: block;
+  }
+
+  #about > div > * + * {
+    margin-top: var(--space-md);
+  }
+
   article,
   figure,
   li,
   dl > div,
   .entry,
-  #about,
   [data-testid='section-skills'],
   #contact {
     break-inside: avoid;
@@ -95,17 +112,28 @@
     widows: 3;
   }
 
-  /* Paper cannot be clicked, so a link says where it goes. Mail links are left alone: the address
-     is not to be printed after them. */
-  [data-testid='section-work'] a[href^='http']::after,
-  #experience a[href^='http']::after,
-  #contact a[href^='http']::after {
-    content: ' (' attr(href) ')';
+  /* Lines of code cannot be scrolled. */
+  pre {
+    overflow: visible !important;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 
-  [data-testid='section-work'] a[href^='http'] {
+  .btn,
+  .target {
     display: inline;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    white-space: normal;
+  }
+
+  /* Paper cannot be clicked, so a link says where it goes. Mail links are left alone: the address
+     is not to be printed after them. */
+  :where(main) a:where([href^='http'])::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
 }

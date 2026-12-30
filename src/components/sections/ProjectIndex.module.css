@@ -187,6 +187,7 @@
   }
 }
 
+/* On paper a link is only worth its address. */
 @media print {
   .list {
     min-height: 0;
@@ -194,5 +195,26 @@
 
   .preview {
     display: none;
+  }
+
+  .row {
+    grid-template: 'title title' auto 'what what' auto 'years wont' auto '. links' auto / 9rem minmax(0, 1fr);
+  }
+
+  .links {
+    display: block;
+    margin: var(--space-2xs) 0 0;
+  }
+
+  .links a {
+    display: block;
+    min-height: 0;
+    font-size: 0;
+    text-decoration: none;
+  }
+
+  .links a::after {
+    content: attr(href);
+    font-size: var(--text-sm);
   }
 }

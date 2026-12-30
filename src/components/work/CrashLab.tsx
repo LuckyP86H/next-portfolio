@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Button from '@components/ui/Button';
-import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
+import { ExhibitHeading, ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
 import { END, runs, START, type Run, type Work } from '@lib/crash';
 import css from './CrashLab.module.css';
 
@@ -102,11 +102,11 @@ export default function CrashLab() {
         <ExhibitLinks id="learning-celery" className="mt-sm" />
       </div>
 
-      <figure className="min-w-0 lg:col-span-8">
+      <figure className="min-w-0 lg:col-span-8 print:break-inside-auto">
         <div className="space-y-xl">
           {runs.map((run) => (
-            <div key={run.name}>
-              <h4>{run.name}</h4>
+            <div key={run.name} className="print:break-inside-avoid">
+              <ExhibitHeading>{run.name}</ExhibitHeading>
               <Lanes run={run} now={now ?? END} />
               <dl className={css.log}>
                 {run.log.map((line) => (

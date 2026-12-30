@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { projects } from '../../src/content/projects';
+import { shots } from '../../src/content/shots';
 import { open } from './ready';
 
 const SECTIONS = ['hero', 'work', 'projects', 'skills', 'experience', 'about', 'contact'].map(
@@ -257,6 +258,9 @@ test.describe('Without JavaScript', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Paul Xu');
     await expect(page.getByRole('link', { name: 'See side projects' })).toHaveAttribute('href', '#work');
+    for (const { role } of shots) {
+      await expect(page.getByRole('term').filter({ hasText: role })).toBeVisible();
+    }
     await expect(page.getByText('Worker A dies. The queue forgot chunk 5')).toBeVisible();
     for (const name of ['Hit the shuttle', 'Kill the worker', 'Copy address']) {
       await expect(page.getByRole('button', { name })).toBeHidden();

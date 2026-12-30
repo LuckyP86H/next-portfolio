@@ -170,7 +170,7 @@ export default async function ProjectPage({ params }: Props) {
         </Block>
       </div>
 
-      <nav aria-label="More side projects" className="bg-paper-2">
+      <nav aria-label="More side projects" className="bg-paper-2 print:hidden">
         <div className={`wrap ${css.next}`}>
           <a href={projectPath(next.id)}>
             <span>Next: {next.title}</span>

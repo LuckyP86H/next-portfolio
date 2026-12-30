@@ -19,6 +19,7 @@ import { cm, COURT, FLASHES, mark, mirror, strobe, type Point, type Side } from 
 import { read } from '@lib/shell';
 import { applyTheme } from '@lib/theme';
 import { useEmail } from '@lib/useEmail';
+import { capital } from '@lib/words';
 import css from './Hero.module.css';
 
 type Hit = { shot: number; from: Side };
@@ -300,11 +301,11 @@ export default function Hero() {
               />
             </label>
           </form>
-          <div className={css.actions}>
+          <div className={`print:!hidden ${css.actions}`}>
             <Button href="#work">See side projects</Button>
             <EmailLink className="btn">Email me</EmailLink>
           </div>
-          <div className={css.output}>
+          <div className={`needs-js ${css.output}`}>
             <div role="status">
               {output.kind === 'shot' && (
                 <>
@@ -329,6 +330,19 @@ export default function Hero() {
               </div>
             ))}
           </div>
+          {/* Without scripts, and on paper, there is no shuttle to hit. So all five are written out. */}
+          <dl className={`no-js ${css.all}`}>
+            {shots.map((s) => (
+              <div key={s.id}>
+                <dt>
+                  {capital(s.id)}: {s.role}
+                </dt>
+                <dd>
+                  <Meaning shot={s} />
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

@@ -6,7 +6,7 @@ import { basePath, site } from '@content/site';
  */
 export default function Footer() {
   return (
-    <footer className="on-court mt-auto border-t-[length:var(--rule-court)] border-court-ink !bg-court-2">
+    <footer className="on-court mt-auto border-t-[length:var(--rule-court)] border-court-ink !bg-court-2 print:hidden">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-lg py-sm">
         <p>
           &copy; {new Date().getFullYear()} {site.name}

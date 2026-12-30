@@ -211,18 +211,38 @@
   grid-area: 1 / 1;
 }
 
-.output p + p {
+.output p + p,
+.all p + p {
   margin-top: var(--space-2xs);
 }
 
-.output b {
+.output b,
+.all b {
   font-weight: 700;
+}
+
+.all {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-lg);
+}
+
+.all dt {
+  margin-bottom: var(--space-2xs);
+  font: 900 var(--text-md) / 1.2 var(--font-display);
+  font-variation-settings: 'CASL' 1;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
+}
+
+@container (min-width: 60rem) {
+  .all {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 40rem) {

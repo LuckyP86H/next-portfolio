@@ -398,3 +398,14 @@
     grid-template-rows: none;
   }
 }
+
+/* Paper does not cut the two lines off at the wall's edges, so they stop there by themselves. */
+@media print {
+  .sight::before {
+    width: calc(var(--x) * var(--u));
+  }
+
+  .sight::after {
+    height: calc(var(--y) * var(--u));
+  }
+}

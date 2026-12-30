@@ -93,5 +93,6 @@ export function plainText() {
       ])
     ),
   ];
-  return `${parts.join('\n\n\n')}\n`;
+  // Typewriter quotes, because some hosts do not say that the file is UTF-8 and browsers guess wrong.
+  return `${parts.join('\n\n\n')}\n`.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 }
