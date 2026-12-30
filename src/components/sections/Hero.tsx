@@ -305,21 +305,30 @@ export default function Hero() {
             <Button href="#work">See side projects</Button>
             <EmailLink className="btn">Email me</EmailLink>
           </div>
-          <div role="status" className={css.output}>
-            {output.kind === 'shot' && (
-              <>
-                <span className="sr-only">
-                  {shot.id}: {shot.role}.
-                </span>
-                <Meaning shot={shot} />
-              </>
-            )}
-            {output.kind === 'list' && (
-              <p>
-                <ProjectLinks list={projects} />.
-              </p>
-            )}
-            {output.kind === 'text' && <p>{output.text}</p>}
+          <div className={css.output}>
+            <div role="status">
+              {output.kind === 'shot' && (
+                <>
+                  <span className="sr-only">
+                    {shot.id}: {shot.role}.
+                  </span>
+                  <Meaning shot={shot} />
+                </>
+              )}
+              {output.kind === 'list' && (
+                <p>
+                  <ProjectLinks list={projects} />.
+                </p>
+              )}
+              {output.kind === 'text' && <p>{output.text}</p>}
+            </div>
+            {/* Every shot's text lies here unseen and holds the space it needs, so the buttons
+                stay put whichever is showing. */}
+            {shots.map((s) => (
+              <div key={s.id} aria-hidden className="invisible">
+                <Meaning shot={s} />
+              </div>
+            ))}
           </div>
         </div>
       </div>

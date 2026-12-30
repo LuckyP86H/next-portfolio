@@ -12,6 +12,14 @@
   color: var(--color-accent-ink);
 }
 
+/* Paper is not yellow, and browsers print pale ink as grey. */
+@media print {
+  .cover {
+    --color-accent: #fff;
+    --color-accent-ink: #000;
+  }
+}
+
 /* The fold beside the spine. */
 .cover::before {
   content: '';

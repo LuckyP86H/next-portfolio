@@ -116,11 +116,12 @@ test.describe('The opening', () => {
   test('keeps its buttons in place on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
-    const drive = page.getByRole('button', { name: 'drive' });
+    const shots = page.getByRole('group', { name: 'Pick a shot' });
+    const drive = shots.getByRole('button', { name: 'drive' });
     await expect(drive).toBeInViewport({ ratio: 1 });
     const start = (await drive.boundingBox())!.y;
     for (const name of ['clear', 'drop', 'kill', 'smash']) {
-      await page.getByRole('button', { name }).click();
+      await shots.getByRole('button', { name }).click();
       expect((await drive.boundingBox())!.y).toBeCloseTo(start, 0);
     }
   });

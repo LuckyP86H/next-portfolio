@@ -41,7 +41,7 @@ export default function ProjectIndex() {
 
         <ul className="mt-xl grid gap-x-lg gap-y-xl sm:grid-cols-2 xl:grid-cols-3">
           {matching.map((project) => (
-            <li key={project.id} className="entry">
+            <li key={project.id} className="entry relative">
               {project.image && (
                 <div className="relative aspect-[5/2] overflow-hidden rounded bg-court">
                   <Image

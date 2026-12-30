@@ -1,7 +1,7 @@
 /** A badminton net across the page: the side projects are on this side of it, the day job on the other. */
 export default function Net() {
   return (
-    <div aria-hidden className="on-court h-36 pt-6">
+    <div aria-hidden className="on-court h-36 pt-6 print:hidden">
       <div className="h-3 bg-court-ink" />
       <svg className="block h-20 w-full" focusable="false">
         <defs>

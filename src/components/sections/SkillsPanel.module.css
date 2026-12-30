@@ -65,6 +65,13 @@
   height: var(--space-md);
 }
 
+/* The blocks are the content here, so they print even when backgrounds are left out. */
+@media print {
+  .sheet tbody td[data-used] {
+    print-color-adjust: exact;
+  }
+}
+
 @media (forced-colors: active) {
   .sheet tbody td[data-used] {
     forced-color-adjust: none;

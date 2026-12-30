@@ -204,7 +204,11 @@
 }
 
 .output {
-  min-height: 9.5rem;
+  display: grid;
+}
+
+.output > * {
+  grid-area: 1 / 1;
 }
 
 .output p + p {
@@ -222,10 +226,6 @@
 }
 
 @media (min-width: 40rem) {
-  .output {
-    min-height: 5.5rem;
-  }
-
   .shots {
     flex: 0 0 auto;
     grid-template-columns: repeat(5, 5rem);
@@ -306,7 +306,6 @@
 
   .output {
     grid-column: 1 / -1;
-    min-height: 3.5rem;
   }
 }
 

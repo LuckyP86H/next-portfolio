@@ -20,18 +20,19 @@ export default function ContactPanel() {
   const [served, setServed] = useState(0);
 
   useEffect(() => {
-    if (!served || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const path = trace.current;
+    if (!served || !path || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame = 0;
     const start = performance.now();
     const step = (now: number) => {
       const flash = Math.floor(((now - start) / 1000) * FLASHES) + 1;
-      trace.current?.setAttribute('d', MARKS.slice(0, flash).join(''));
+      path.setAttribute('d', MARKS.slice(0, flash).join(''));
       if (flash < MARKS.length) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(frame);
-      trace.current?.setAttribute('d', FULL);
+      path.setAttribute('d', FULL);
     };
   }, [served]);
 
