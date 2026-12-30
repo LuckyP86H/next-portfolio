@@ -26,7 +26,7 @@ export default function CopyButton({ value, label, done }: { value: string; labe
 
   return (
     <>
-      <button type="button" onClick={copy} disabled={!value} className="btn grid">
+      <button type="button" onClick={copy} disabled={!value} className="btn grid bg-court">
         <span className={`[grid-area:1/1] ${copied ? 'invisible' : ''}`}>{label}</span>
         <span aria-hidden className={`[grid-area:1/1] ${copied ? '' : 'invisible'}`}>
           {done}

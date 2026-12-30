@@ -24,14 +24,8 @@ export default function Footer() {
             </a>
           </li>
           <li>
-            <a
-              href={site.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="X (Twitter)"
-              className="link target justify-center"
-            >
-              X
+            <a href={site.twitter} target="_blank" rel="noopener noreferrer" className="link target">
+              X (Twitter)
             </a>
           </li>
         </ul>

@@ -1,0 +1,149 @@
+/* Tall serves leave the drawing and fly on behind the form. */
+.court {
+  position: relative;
+  overflow-x: clip;
+}
+
+.court > :first-child {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 3.2em;
+  align-items: start;
+  margin-top: var(--space-lg);
+}
+
+/* The flight passes behind the words. */
+.say {
+  width: fit-content;
+  max-width: 34ch;
+  background: var(--color-court);
+  grid-area: 1 / 1;
+}
+
+.gone {
+  visibility: hidden;
+}
+
+/* A phone has no arrow keys. */
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+
+/* On a small screen the far left of the court, where nothing happens, is left out. */
+.stage {
+  position: relative;
+  width: 124%;
+  margin-left: -22%;
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.net,
+.tape,
+.target {
+  fill: none;
+  stroke: var(--color-court-ink);
+}
+
+.net {
+  stroke-width: 3;
+}
+
+.tape,
+.target {
+  stroke-width: 6;
+}
+
+.faint {
+  fill: var(--color-court-ink);
+  opacity: 0.3;
+}
+
+.flight,
+.shuttle {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+.aim {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-dasharray: 3 9;
+  stroke-width: 3;
+}
+
+/* On a phone, to scale, it would be too small to notice. */
+.glyph {
+  transform: scale(1.7);
+}
+
+.head {
+  fill: none;
+  stroke: var(--color-court-ink);
+  stroke-width: 3;
+}
+
+.shaft {
+  stroke: var(--color-court-ink);
+  stroke-width: 2.5;
+}
+
+.grip {
+  stroke: var(--color-court-ink);
+  stroke-width: 6;
+}
+
+.swing {
+  transition: transform 90ms ease-in;
+}
+
+/* Lies over the racket and the shuttle: 2.7 m left of the net and 1.2 m up. */
+.racket {
+  position: absolute;
+  bottom: calc(120 / 340 * 100%);
+  left: calc((720 - 270) / 1440 * 100%);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  transform: translate(-50%, 50%);
+}
+
+.racket:active {
+  cursor: grabbing;
+}
+
+@media (min-width: 40rem) {
+  .glyph {
+    transform: none;
+  }
+
+  .stage {
+    width: 100%;
+    max-width: 1700px;
+    margin-inline: auto;
+  }
+}
+
+/* The words take the empty corner over the server's side. */
+@media (min-width: 64rem) {
+  .court > :first-child {
+    position: absolute;
+    inset: 0 0 auto;
+    margin-top: 0;
+  }
+
+  .say {
+    max-width: 24ch;
+  }
+}

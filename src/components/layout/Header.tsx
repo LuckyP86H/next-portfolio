@@ -57,6 +57,13 @@ export default function Header() {
     };
   }, [front]);
 
+  // Links within the page glide to their section. Arriving from another page does not (globals.css).
+  useEffect(() => {
+    const glide = () => document.documentElement.classList.add('glide');
+    window.addEventListener('click', glide, { capture: true, once: true });
+    return () => window.removeEventListener('click', glide, true);
+  }, []);
+
   // The menu closes on Escape (focus returns to its button), on a press outside it, and when Tab
   // leaves it.
   useEffect(() => {

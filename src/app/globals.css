@@ -248,7 +248,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  /* Set by the header at the first click. A visitor who arrives at /#projects from another page lands
+     there, and does not ride down to it. */
+  html.glide {
     scroll-behavior: smooth;
   }
 
