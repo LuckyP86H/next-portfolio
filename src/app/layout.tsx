@@ -26,7 +26,7 @@ const text = localFont({
 
 const title = `${site.name}, software engineer in Toronto`;
 const description =
-  'Paul Xu works on conversational AI in Toronto. Twelve side projects you can play with, and a badminton court.';
+  'Paul Xu works on conversational AI in Toronto. Twelve side projects, half of them playable, and a badminton court.';
 
 /** Shown when the site is shared. Absolute, because link previews are fetched from outside. */
 const shareImage = {
