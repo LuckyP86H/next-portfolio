@@ -154,6 +154,7 @@
 }
 
 .floor {
+  container-type: inline-size;
   border-top: var(--rule-court) solid var(--color-court-ink);
   background: var(--color-court-2);
 }
@@ -174,7 +175,7 @@
 .shots {
   display: grid;
   flex: 1 1 auto;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-xs);
 }
 
@@ -183,7 +184,7 @@
   padding-inline: var(--space-2xs);
   border: var(--rule-bar) solid color-mix(in oklab, currentColor 60%, transparent);
   border-radius: var(--radius);
-  font: 600 1rem / 1 var(--font-mono);
+  font: 600 clamp(0.8125rem, 4cqw, 1rem) / 1 var(--font-mono);
   font-variation-settings: 'MONO' 1;
 }
 
@@ -227,7 +228,7 @@
 
   .shots {
     flex: 0 0 auto;
-    grid-template-columns: repeat(4, 5.5rem);
+    grid-template-columns: repeat(5, 5rem);
   }
 }
 

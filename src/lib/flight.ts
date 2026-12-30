@@ -68,3 +68,21 @@ export function strobe(flight: Flight): Point[] {
   const count = Math.floor(flight.time * FLASHES) + 1;
   return Array.from({ length: count }, (_, i) => flight.at(i / FLASHES));
 }
+
+/** Which end of the court a shot comes from: 1 is the left of the drawing, -1 the right. */
+export type Side = 1 | -1;
+
+/** The same point, for a shot hit from that end. */
+export const mirror = (p: Point, from: Side): Point => ({ ...p, x: p.x * from, vx: p.vx * from });
+
+/** Drawings of the court are in centimetres. */
+export const cm = (metres: number) => Math.round(metres * 1000) / 10;
+
+/** A shuttle at one flash, as an SVG path: cork first, a little over life size so it reads small. */
+export function mark({ x, y, vx, vy }: Point) {
+  const v = Math.hypot(vx, vy) || 1;
+  const [cos, sin] = [vx / v, -vy / v];
+  const at = (along: number, across: number) =>
+    `${cm(x + (along * cos - across * sin) / 100)} ${cm(-y + (along * sin + across * cos) / 100)}`;
+  return `M${at(1.5, -1.8)}L${at(-7.5, -4.4)} ${at(-7.5, 4.4)} ${at(1.5, 1.8)}ZM${at(2.4, -1.8)}L${at(4.6, -1)} ${at(4.6, 1)} ${at(2.4, 1.8)}Z`;
+}

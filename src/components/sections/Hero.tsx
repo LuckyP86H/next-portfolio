@@ -12,32 +12,16 @@ import {
 import Button from '@components/ui/Button';
 import EmailLink from '@components/ui/EmailLink';
 import Shuttle from '@components/ui/Shuttle';
+import { projectById } from '@components/ui/ProjectActions';
 import { projects, projectHash, type Project } from '@content/projects';
 import { shots, type RallyShot } from '@content/shots';
 import { site } from '@content/site';
-import { COURT, FLASHES, strobe, type Point } from '@lib/flight';
+import { cm, COURT, FLASHES, mark, mirror, strobe, type Point, type Side } from '@lib/flight';
 import { read } from '@lib/shell';
 import { applyTheme } from '@lib/theme';
 import { useEmail } from '@lib/useEmail';
 import css from './Hero.module.css';
 
-/** The drawing is in centimetres, with x from the net and y from the floor. */
-const cm = (metres: number) => Math.round(metres * 1000) / 10;
-
-/** A shuttle at one flash: cork first, a little over life size so it still reads on a phone. */
-function mark({ x, y, vx, vy }: Point) {
-  const v = Math.hypot(vx, vy) || 1;
-  const [cos, sin] = [vx / v, -vy / v];
-  const at = (along: number, across: number) =>
-    `${cm(x + (along * cos - across * sin) / 100)} ${cm(-y + (along * sin + across * cos) / 100)}`;
-  return `M${at(1.5, -1.8)}L${at(-7.5, -4.4)} ${at(-7.5, 4.4)} ${at(1.5, 1.8)}ZM${at(2.4, -1.8)}L${at(4.6, -1)} ${at(4.6, 1)} ${at(2.4, 1.8)}Z`;
-}
-
-/** The same point, seen from the other end of the court. */
-const mirror = (p: Point, from: Side): Point => ({ ...p, x: p.x * from, vx: p.vx * from });
-
-/** 1 hits from the left of the drawing, -1 from the right. */
-type Side = 1 | -1;
 type Hit = { shot: number; from: Side };
 type Output = { kind: 'shot' } | { kind: 'list' } | { kind: 'text'; text: string };
 
@@ -52,8 +36,9 @@ const MARKS = shots.map((shot) => {
 const LABELS: Record<string, [number, number]> = {
   clear: [1.7, 6.2],
   drive: [4.1, 1.72],
-  smash: [2.2, 0.98],
-  drop: [0.75, 0.62],
+  smash: [2.75, 0.86],
+  drop: [1.72, 0.2],
+  kill: [0.42, 0.98],
 };
 
 const pose = ({ x, y, vx, vy }: Point) =>
@@ -75,27 +60,21 @@ function ProjectLinks({ list }: { list: Project[] }) {
 }
 
 function Meaning({ shot }: { shot: RallyShot }) {
-  const evidence = shot.category ? projects.filter((p) => p.tags.includes(shot.category)) : [];
   return (
     <>
       <p>
         <b>On court:</b> {shot.court}. {shot.speeds}.
       </p>
       <p>
-        <b>At a keyboard:</b> {shot.keyboard}{' '}
-        {evidence.length ? (
-          <>
-            See <ProjectLinks list={evidence} />.
-          </>
+        <b>Off court:</b> {shot.off} See{' '}
+        {'href' in shot.see ? (
+          <a href={shot.see.href} className="link">
+            {shot.see.label}
+          </a>
         ) : (
-          <>
-            See{' '}
-            <a href="#experience" className="link">
-              the day job
-            </a>
-            .
-          </>
+          <ProjectLinks list={shot.see.projects.map(projectById)} />
         )}
+        .
       </p>
     </>
   );
@@ -243,7 +222,7 @@ export default function Hero() {
               </span>
             </h1>
             <p className={css.intro}>
-              I write software and play badminton. Clear, drop, smash and drive mean something in both.
+              I write software and play badminton. Drive, clear, drop, kill and smash mean something in both.
             </p>
           </div>
 

@@ -1,9 +1,9 @@
 export const THEMES = [
-  { value: 'light', label: 'Light', paper: '#f6f9fc' },
-  { value: 'dark', label: 'Dark', paper: '#0a1019' },
-  { value: 'eye', label: 'Eye care', paper: '#f1e3c9' },
+  { value: 'light', label: 'Light', court: '#09583d' },
+  { value: 'dark', label: 'Dark', court: '#0c3c2a' },
+  { value: 'eye', label: 'Eye care', court: '#46532f' },
 ] as const;
-// `paper` is that theme's --color-paper (tokens.css) in hex: the browser chrome colour
+// `court` is that theme's --color-court (tokens.css) in hex: the browser chrome colour
 // (meta theme-color) is ignored by some browsers when it is written in oklch().
 
 export type Theme = (typeof THEMES)[number]['value'];

@@ -16,11 +16,9 @@ export default function ThemeSwitch() {
     const sync = () => {
       const root = document.documentElement;
       setTheme(root.dataset.theme);
-      // The browser's own chrome takes the theme's paper colour, in hex (see lib/theme.ts).
-      const paper = THEMES.find((t) => t.value === root.dataset.theme)?.paper;
-      if (paper) {
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper);
-      }
+      // The browser's own chrome continues the header, in hex (see lib/theme.ts).
+      const court = THEMES.find((t) => t.value === root.dataset.theme)?.court;
+      if (court) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', court);
     };
     sync();
     window.addEventListener(THEME_EVENT, sync);

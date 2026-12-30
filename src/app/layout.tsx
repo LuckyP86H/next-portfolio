@@ -22,9 +22,9 @@ const text = localFont({
   display: 'swap',
 });
 
-const title = `${site.name} · Let’s rally`;
-// The role as written: lower-casing it would turn "AI engineer" into "ai engineer".
-const description = `${site.name}: ${site.role}. Projects, case studies and a badminton court.`;
+const title = `${site.name}, software engineer in Toronto`;
+const description =
+  'Paul Xu works on conversational AI in Toronto. Twelve side projects you can play with, and a badminton court.';
 
 /** Shown when the site is shared. Absolute, because link previews are fetched from outside. */
 const shareImage = {
@@ -42,9 +42,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // The browser chrome colour cannot read a CSS variable, so it starts as the light paper.
-  // ThemeSwitch replaces it with the chosen theme's paper.
-  themeColor: THEMES[0].paper,
+  // The browser chrome colour cannot read a CSS variable, so it starts as the light court green.
+  // ThemeSwitch replaces it with the chosen theme's.
+  themeColor: THEMES[0].court,
   width: 'device-width',
   initialScale: 1,
 };

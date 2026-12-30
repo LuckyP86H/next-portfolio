@@ -1,49 +1,33 @@
 /**
- * Jobs (most recent first) and conferences for the "Experience" panel. Keep each entry to a
- * few short points; the panel is a log, not a résumé.
+ * Jobs, most recent first. This is the public record and nothing more: no teams, products or
+ * internals. Side projects live in projects.ts and are never mentioned here.
  */
-
 export interface Job {
-  role: string;
   org: string;
+  role: string;
   period: string;
-  current?: boolean;
   points: string[];
 }
 
 export const experience: Job[] = [
   {
-    role: 'AI Engineer',
     org: 'ZoomInfo',
-    period: '2026 – Present',
-    current: true,
+    role: 'Software Engineer',
+    period: '2026 to now',
     // Current work is left undescribed on purpose.
-    points: [],
+    points: ['Conversational AI. The details stay at work.'],
   },
   {
-    role: 'Software Engineer',
     org: 'Clari',
-    period: '2022 – 2026',
+    role: 'Software Engineer',
+    period: '2022 to 2026',
     points: [
-      // Service Foundations
-      'Built a reusable, self-service template for creating new backend services end-to-end.',
-      'Delivered feature flags as a platform service with server-side SDK integration, a DynamoDB segment cache, event-driven webhooks, and code-reference tooling to track flag usage.',
-      // Developer Experience
-      'Set up Bazel distributed builds and a custom Java toolchain for a large core monolith.',
-      "Built a Bazel remote cache as part of the team's build-velocity work.",
+      'Built a self-service template for starting new backend services.',
+      'Built feature flags as a shared service, with tooling that shows where each flag is used.',
+      'Set up distributed Bazel builds and a custom Java toolchain for a large codebase.',
+      'Built a remote cache for those builds.',
     ],
   },
 ];
 
-export const conferences: { name: string; year: string; note: string }[] = [
-  {
-    name: 'BazelCon',
-    year: '2025',
-    note: 'Large-scale build systems and practices across the Bazel ecosystem.',
-  },
-  {
-    name: 'MongoDB.local Toronto',
-    year: '2024',
-    note: 'Atlas Vector Search and multi-cloud architecture patterns.',
-  },
-];
+export const conferences = 'BazelCon 2025 and MongoDB.local Toronto 2024.';

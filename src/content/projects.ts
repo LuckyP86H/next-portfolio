@@ -17,8 +17,8 @@ export interface Project {
   title: string;
   description: string;
   details: string;
-  /** The one thing worth telling someone about it. */
-  fact: string;
+  /** Finishes the sentence "It won't". A limit it keeps, checked in its repository. */
+  wont: string;
   /** First and latest year of work, from the repository's history. */
   years: [number, number];
   /** Everyone else who built it, as the repository credits them. */
@@ -44,10 +44,10 @@ export const projects: Project[] = [
   {
     id: 'news-fit-to-scrape',
     title: 'News That Is Fit to Scrape',
-    description: 'A bilingual AI newsroom: Temporal workflows turn feeds into a daily edition and a podcast.',
+    description: 'AI news every weekday, written up in English and Chinese.',
     details:
-      'Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups it into stories, and has an LLM write English and Chinese summaries that are checked against their sources. An edition started from the Next.js console waits for approval, then publishes anyway if nobody decides in time. A scripted kill test stops the worker mid-edition and confirms that no finished work is redone and the edition is published exactly once. A separate pipeline turns published editions into two-host podcast episodes.',
-    fact: 'If the laptop is asleep at 06:30, the edition waits for it to wake up.',
+      'On weekday mornings a Temporal workflow collects AI news from seven feeds and Hacker News, groups it into stories, and has a model write each one up in both languages. Every summary is checked against its source. One that fails is rewritten once, and if it fails again the story is dropped and the edition goes out without it. It also made a weekly podcast with two AI hosts. That is paused: after three rounds of listening, they still did not sound like one conversation.',
+    wont: 'print a story that fails its source check twice.',
     years: [2019, 2026],
     technologies: ['TypeScript', 'Temporal', 'Next.js', 'Vercel AI SDK', 'SQLite', 'Cloudflare Workers'],
     tags: ['AI & Agents'],
@@ -75,12 +75,12 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     verified: '2026-12-29',
   },
   {
-    id: 'celery-crash-lab',
-    title: 'Celery Crash Lab',
-    description: 'A side project for learning Celery: kill its workers mid-task and see what survives.',
+    id: 'learning-celery',
+    title: 'Learning Celery by breaking it',
+    description: 'A side project: kill Celery’s workers mid-task and see what survives.',
     details:
-      'A lab for finding out how Celery behaves when things go wrong. The repository is named after what rhymes with salary. A pretend job is split into chunks that workers process side by side before a last task merges them. The processing is faked with timers and random numbers, because the plumbing is the point. A script kills a worker mid-chunk, once with hardened settings and once with Celery’s defaults, and it all runs on a laptop with Docker Compose.',
-    fact: 'RabbitMQ 4.3 refuses the control queues Celery asks for, so a worker can say it is up and do nothing.',
+      'A side project for learning how Celery behaves when things go wrong, in a repository named after what rhymes with salary. A pretend job is split into chunks that workers process side by side before a last task merges them. The processing is faked with timers and random numbers, because the plumbing is the point. A script kills a worker mid-chunk, once with hardened settings and once with Celery’s defaults, and it all runs on a laptop with Docker Compose.',
+    wont: 'redo a chunk that is already done, however often the queue asks.',
     years: [2026, 2026],
     technologies: ['Python', 'Celery', 'RabbitMQ', 'Redis', 'PostgreSQL', 'FastAPI', 'Docker Compose'],
     tags: ['Backend & Systems'],
@@ -105,10 +105,10 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
   {
     id: 'smart-bookstore',
     title: 'Smart Bookstore',
-    description: 'A book marketplace that works out which listings are the same work, in English or Chinese.',
+    description: 'Works out when two listings are the same book, in English or Chinese.',
     details:
       'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included. It treats a printed ISBN as a claim: the title and author must agree with the reference record before anything is linked automatically. One Cloudflare Worker serves both the React site and the ConnectRPC API, with embeddings from Workers AI and data in Supabase Postgres.',
-    fact: 'One test puts the ISBN of Effective Java on Design Patterns, to prove the match is refused.',
+    wont: 'take an ISBN’s word for it.',
     years: [2026, 2026],
     technologies: ['TypeScript', 'ConnectRPC', 'pgvector', 'React', 'Cloudflare Workers', 'Supabase', 'Workers AI'],
     tags: ['AI & Agents'],
@@ -132,10 +132,10 @@ export function normalizeForAgreement(text: string): string {
   {
     id: 'bamazon',
     title: 'Bamazon',
-    description: 'An Amazon-style storefront with a cart, back office and AI merchandising, on Cloudflare Workers.',
+    description: 'A shop with a cart, a stockroom and a page that shows the profit.',
     details:
       'Shoppers browse, search and check out; managers restock and add products; supervisors see profit by department. The cart cookie holds only product IDs and quantities, and the server re-reads prices and stock at every step, so a sale cannot oversell. Checkout works without JavaScript. An LLM concierge turns plain-words requests into validated filters, and a judgment model scores restock urgency and gates deal and purchase-order proposals. Every AI feature has a labeled, deterministic fallback.',
-    fact: 'An order that would take stock below zero fails a database check, and the whole order rolls back.',
+    wont: 'trust a price that comes from your browser.',
     years: [2019, 2026],
     technologies: ['Astro', 'Cloudflare Workers', 'D1', 'TypeScript', 'Zod', 'Playwright'],
     tags: ['Web Apps'],
@@ -167,10 +167,10 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
   {
     id: 'giftastic',
     title: 'GifTastic',
-    description: 'Find the right reaction GIF: search, mood suggestions, or a vision agent that picks for you.',
+    description: 'Paste a message, get the right reaction GIF.',
     details:
       'A vision agent searches, looks at one frame of each candidate, and picks one to three clips with reasons and alt text, streamed as it works under strict step and image budgets. Mood suggestions come from a small lexicon, with no AI at all. The GIPHY API key stays on the server, results are cached at the edge, and clips play as MP4, about ten times lighter than GIF. The live demo uses bundled clips with the agent switched off.',
-    fact: 'The agent may only pick a clip it has looked at.',
+    wont: 'pick a clip it has not looked at.',
     years: [2019, 2026],
     technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Vision LLM', 'SSE'],
     tags: ['AI & Agents'],
@@ -197,10 +197,10 @@ export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]
   {
     id: 'weft',
     title: 'Weft',
-    description: 'A privacy-first MCP server that lets Claude capture and search a local Obsidian vault.',
+    description: 'Lets Claude file and search notes in your own Obsidian vault.',
     details:
       'Claude does the thinking and Weft does the deterministic part. It scrubs secrets, emails and phone numbers from every note it writes and every snippet it returns, files new notes in an inbox folder, and searches the vault. It also suggests links by ranking existing notes on the rare words they share, in Chinese as well as English. It makes no network calls, holds no API keys, and never edits or deletes an existing note.',
-    fact: 'Chinese has no spaces between words, so it compares pairs of characters instead.',
+    wont: 'touch the network, or a note you already wrote.',
     years: [2026, 2026],
     technologies: ['Python', 'MCP', 'uv', 'pytest'],
     tags: ['AI & Agents'],
@@ -222,10 +222,10 @@ def weft_scrub(text: str) -> dict[str, Any]:
   {
     id: 'clickster',
     title: 'Clickster',
-    description: 'A click-once memory game with an AI deck curator, an AI host and a Redis leaderboard.',
+    description: 'Click every card once. The board reshuffles after each click.',
     details:
       'Click every card exactly once: each click reshuffles the board, and a repeat click ends the run. Play Classic, Timed or Daily, where everyone gets the same deck. A curator agent builds a deck from any theme by searching Openverse, with a judgment model gating each card. An AI host reacts to streaks and busts, and scores live in Redis sorted sets. Without API keys, everything falls back to a labeled demo mode.',
-    fact: 'Everyone who plays the daily deck gets the same shuffles, too.',
+    wont: 'forgive a second click.',
     years: [2019, 2026],
     technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Redis', 'AI agents'],
     tags: ['Games'],
@@ -252,10 +252,10 @@ def weft_scrub(text: str) -> dict[str, Any]:
   {
     id: 'crystal-collector',
     title: 'Crystal Collector',
-    description: 'A number-matching puzzle with a daily board, a shortest-route solver and a verified leaderboard.',
+    description: 'Add up four hidden numbers to hit a target exactly.',
     details:
       'Hit the target exactly with four crystals whose values stay hidden until clicked. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run, so the leaderboard only accepts wins the rules allow. Daily boards are seeded by date and checked with a coin-change solver, which also shows the shortest route on the result screen.',
-    fact: 'In the 2019 version, about one board in 18 could not be won.',
+    wont: 'deal a board you cannot win. In 2019 it did, about once in 18.',
     years: [2019, 2026],
     technologies: ['React', 'TypeScript', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
@@ -279,10 +279,10 @@ export function createRng(seed: number): Rng {
   {
     id: 'letter-guess',
     title: 'Letter Guess',
-    description: 'A letter-guessing game: play solo, take the daily letter, or race friends in a live room.',
+    description: 'Guess one letter in five tries, alone or racing friends.',
     details:
       'The computer picks a letter and you get five tries. Solo tracks streaks, Daily gives everyone the same letter each UTC day with a shareable result grid, and Friends rooms run on a Durable Object, so the server picks each letter and nobody can peek. Signing in to keep your history across devices is optional, and switched off in the live demo. The SolidJS client and the Worker share one set of game rules.',
-    fact: 'The daily letter is a hash of the date, so there is nothing to store and nothing to leak.',
+    wont: 'let your friends peek at the letter.',
     years: [2019, 2026],
     technologies: ['SolidJS', 'TypeScript', 'Cloudflare Workers', 'Durable Objects', 'D1'],
     tags: ['Games'],
@@ -311,7 +311,7 @@ export function dailyLetter(day: string): string {
     description: 'Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.',
     details:
       'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random few percent and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. Over 20 minutes it said wait, or cab if the buses were bunched up or missing. The README sketches an integral over the waiting time; the code never got that far. Paul worked on the database models, stop data, sign-in setup and navigation. Teammates wrote the decision itself.',
-    fact: 'Besides walk and wait, it had a third answer: call a cab.',
+    wont: 'pretend the bus is coming. When it might not be, the answer is a cab.',
     years: [2019, 2019],
     team: ['Sharon Chien', 'Quang Chieu Nguyen', 'Holland Gronau'],
     technologies: ['React', 'Node.js', 'Express', 'MySQL', 'Passport.js', 'Google Distance Matrix API'],
@@ -334,10 +334,10 @@ const travelMode = getTravelMode(walkTimeCondition, busTimeCondition, busBunchCo
   {
     id: 'trivia-game',
     title: 'Stack Quiz',
-    description: 'A timed quiz on backend and data tools, with a daily challenge and a memory for what you miss.',
+    description: 'Twenty seconds a question on backend and data tools. What you miss comes back.',
     details:
       'Five questions, twenty seconds each, from a bank of 46 on Python, queues, Redis, SQL, statistics and LLMs. The rules are a pure TypeScript engine with no Vue in it, so running out of time is an ordinary state change that a test can check without a browser. The date picks the daily five, so everyone gets the same ones without a server. Questions you miss come back later, spaced further apart each time you get them right. The leaderboard shares the engine’s scoring rules and turns away scores nobody could reach.',
-    fact: 'The 2019 version froze when its timer hit zero.',
+    wont: 'freeze when the clock hits zero. The 2019 one did.',
     years: [2019, 2026],
     technologies: ['Vue 3', 'TypeScript', 'Pinia', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
@@ -366,7 +366,7 @@ export function tick(quiz: Quiz, elapsedMs: number): Quiz {
     description: 'Pick a colour from a photo and a Philips Hue bulb across the room turns that colour.',
     details:
       'A team project from 2019. Give it a picture and a colour-tagging service sent back its palette as swatches. Clicking one converted it to the CIE xy coordinates Hue bulbs understand and sent it to the bulb over the home network, with a slider for brightness. Submitted pictures were kept in Firebase to fill a carousel. The hosted page no longer works, because the services behind it are switched off.',
-    fact: 'A bulb does not take RGB. Every colour has to be turned into a point on a chart from 1931.',
+    wont: 'take RGB for an answer. Bulbs want a point on a chart from 1931.',
     years: [2019, 2019],
     team: ['Phuoc Phan', 'Sarah Sakhi', 'Holland Gronau'],
     technologies: ['JavaScript', 'jQuery', 'Bootstrap', 'Firebase', 'Philips Hue API'],

@@ -45,7 +45,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
   },
-  'celery-crash-lab': {
+  'learning-celery': {
     source: {
       label: 'Read the recorded results',
       href: 'https://github.com/LuckyP86H/learn-what-rhyme-with-salary#observed-results',

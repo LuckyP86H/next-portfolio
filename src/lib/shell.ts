@@ -12,7 +12,7 @@ export type Command =
   | { do: 'email' };
 
 const HELP =
-  'drive, clear, drop, smash: hit it. ls: every project. open <project>. theme <light, dark or eye>. email. whoami.';
+  'drive, clear, drop, kill, smash: hit it. ls: every project. open <project>. theme <light, dark or eye>. email. whoami.';
 
 /** Letters and digits only, so "Letter Guess", "letter-guess" and "letterguess" all match. */
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -55,7 +55,7 @@ export function read(line: string): Command | null {
       return { do: 'email' };
     case 'rhyme':
       return plain(argument) === 'salary'
-        ? { do: 'open', id: 'celery-crash-lab' }
+        ? { do: 'open', id: 'learning-celery' }
         : { do: 'say', text: 'I only know one rhyme. Try: rhyme salary' };
     case 'sudo':
       return { do: 'say', text: 'Not on this court. The umpire has root.' };
