@@ -1,0 +1,94 @@
+import { expect, test } from '@playwright/test';
+import { projects } from '../../src/content/projects';
+import { open } from './ready';
+
+const HOME = 'https://next-portfolio.paulxu155.workers.dev';
+
+test('every project has a page, a description of its own and a picture for sharing', async ({ request }) => {
+  const titles = new Set<string>();
+  for (const { id, title } of projects) {
+    const response = await request.get(`/projects/${id}`);
+    expect(response.ok(), id).toBe(true);
+    const html = await response.text();
+    expect(html, id).toContain(`<link rel="canonical" href="${HOME}/projects/${id}"/>`);
+    const name = /<title>(.*?)<\/title>/.exec(html)![1];
+    expect(name, id).toContain(`${title}, a side project by Paul Xu`);
+    titles.add(name);
+    const image = /property="og:image" content="[^"]*?(\/assets[^"]*)"/.exec(html)![1];
+    expect((await request.get(image)).ok(), image).toBe(true);
+    // The same rule as on the front page: no address in the source.
+    expect(html, id).not.toMatch(/@gmail|mailto:/);
+  }
+  expect(titles.size).toBe(projects.length);
+});
+
+test('search engines are told about every page', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text();
+  for (const path of ['/', ...projects.map(({ id }) => `/projects/${id}`)]) {
+    expect(xml).toContain(`<loc>${HOME}${path}</loc>`);
+  }
+});
+
+test('a project page leads to the code, the demo, the next project and the list', async ({ page }) => {
+  await open(page, '/projects/trivia-game');
+  await expect(page.getByRole('heading', { level: 1, name: 'Stack Quiz' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Side projects' })).toHaveAttribute(
+    'aria-current',
+    'true'
+  );
+  await expect(page.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/LuckyP86H/Trivia-Game'
+  );
+  await expect(page.getByRole('link', { name: 'Live demo', exact: true })).toHaveAttribute(
+    'href',
+    'https://trivia-game.paulxu155.workers.dev/'
+  );
+  await page.getByRole('link', { name: 'Next: illHUEminate' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'illHUEminate' })).toBeVisible();
+  await page.getByRole('link', { name: 'All twelve' }).click();
+  await expect(page).toHaveURL(/\/#projects$/);
+  await expect(page.locator('#projects')).toBeInViewport();
+});
+
+test('Back returns to the place the project was opened from', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll to wait for
+  await open(page);
+  const details = page.getByRole('link', { name: 'Details of Smart Bookstore' });
+  await details.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await details.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Smart Bookstore' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Paul Xu');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+});
+
+test('links to the old project windows still arrive', async ({ page }) => {
+  await page.goto('/#project-weft');
+  await expect(page).toHaveURL(/\/projects\/weft$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Weft' })).toBeVisible();
+});
+
+for (const width of [320, 390, 768]) {
+  test(`project pages do not stick out sideways at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const id of ['news-fit-to-scrape', 'learning-celery', 'ill-hue-minate']) {
+      await page.goto(`/projects/${id}`);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(over, id).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test.describe('Without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('a project can still be opened and read', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Details of Learning Celery by breaking it' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learning Celery by breaking it');
+    await expect(page.getByText('Six ways to lose a worker')).toBeVisible();
+    await expect(page.getByText('Worker A dies. The queue forgot chunk 5')).toBeVisible();
+  });
+});

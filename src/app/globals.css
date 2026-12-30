@@ -84,16 +84,6 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
   }
-
-  dialog::backdrop {
-    background: color-mix(in oklab, var(--color-band) 80%, transparent);
-  }
-
-  /* The page behind an open project does not scroll. The gutter keeps it from shifting. */
-  html:has(dialog[open]) {
-    overflow-y: hidden;
-    scrollbar-gutter: stable;
-  }
 }
 
 @layer components {
@@ -260,6 +250,23 @@
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  /* From one page to another the header stays where it is, and the picture of a project travels from
+     the list to the project's page. Browsers without this just change the page. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  body > header {
+    view-transition-name: header;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-out);
   }
 }
 

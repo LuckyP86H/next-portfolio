@@ -2,10 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import './print.css';
-import sitemap from './sitemap';
 import Header from '@components/layout/Header';
 import Footer from '@components/layout/Footer';
-import { site, siteUrl } from '@content/site';
+import { home, site, siteUrl } from '@content/site';
 import { THEMES, themeInitScript } from '@lib/theme';
 
 // One typeface in two files: the heavy, casual mono for headings, and an even text face that turns
@@ -36,8 +35,7 @@ const shareImage = {
   alt: `${site.name}, software engineer in Toronto. A shuttlecock photographed in strobe as a smash clears a badminton net.`,
 };
 
-/** The one address search engines should keep, whichever copy of the site is being read. */
-const canonical = sitemap()[0].url;
+const canonical = `${home}/`;
 
 const person = {
   '@context': 'https://schema.org',

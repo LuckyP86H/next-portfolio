@@ -1,0 +1,126 @@
+.summary {
+  display: grid;
+  gap: var(--space-lg);
+  padding-block: var(--space-xl) var(--space-2xl);
+}
+
+.lead {
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+.lead p + p {
+  margin-top: var(--space-sm);
+}
+
+/* The same picture stands beside the list on the front page, and moves here when it is picked. */
+.picture {
+  view-transition-name: picture;
+}
+
+.see {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.see p {
+  max-width: 34ch;
+  color: var(--color-court-muted);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-xs) var(--space-xl);
+}
+
+/* Prose keeps to a readable line. Code and lists of runs may use the whole column. */
+.block > div > :is(p, ol, dl) {
+  max-width: 68ch;
+}
+
+.block + .block {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.block h2 {
+  font-size: var(--text-title);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.runs li {
+  display: grid;
+  gap: var(--space-2xs) var(--space-md);
+  padding-block: var(--space-xs);
+}
+
+.runs li + li {
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.runs li:first-child {
+  padding-top: 0;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding-block: var(--space-xl);
+}
+
+.next a:first-child {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-block: var(--space-xs);
+}
+
+.next span {
+  font: 900 var(--text-exhibit) / 1.12 var(--font-display);
+  font-variation-settings: 'CASL' 1;
+  letter-spacing: -0.045em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+
+.next a:hover span {
+  text-decoration-thickness: 4px;
+}
+
+@media (min-width: 40rem) {
+  .runs li {
+    grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* The headings stand in the column of the summary, and what they head lines up with the picture. */
+@media (min-width: 60rem) {
+  .summary,
+  .block {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--space-lg);
+  }
+
+  .summary {
+    grid-template-rows: auto auto 1fr;
+    row-gap: var(--space-xl);
+    padding-block: var(--space-2xl) var(--space-3xl);
+  }
+
+  .summary h1 {
+    grid-column: 1 / -1;
+  }
+
+  .summary .picture {
+    grid-area: 2 / 2 / 4 / 3;
+  }
+
+  .see {
+    align-self: end;
+  }
+}

@@ -16,29 +16,33 @@ const LINKS = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  // Off the home page (the 404 page), section links have to lead back to it.
-  const home = usePathname() === '/' ? '' : `${basePath}/`;
-  const [active, setActive] = useState<string | null>(null);
+  // Off the front page, section links have to lead back to it.
+  const path = usePathname();
+  const front = path === '/';
+  const home = front ? '' : `${basePath}/`;
+  const [section, setSection] = useState<string | null>(null);
+  const active = path.startsWith('/projects/') ? 'work' : section;
   const bar = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
   // Mark the section crossing a line 30% down the viewport. None is marked over the opening, and
   // the last one is marked at the very bottom of the page.
   useEffect(() => {
+    if (!front) return;
     let frame = 0;
     const update = () => {
       frame = 0;
       const line = window.innerHeight * 0.3;
       const { scrollHeight } = document.documentElement;
       if (window.scrollY > 0 && window.scrollY + window.innerHeight >= scrollHeight - 2) {
-        setActive(LINKS[LINKS.length - 1].id);
+        setSection(LINKS[LINKS.length - 1].id);
         return;
       }
       const onLine = LINKS.find(({ id }) => {
         const box = document.getElementById(id)?.getBoundingClientRect();
         return box && box.top <= line && box.bottom > line;
       });
-      setActive(onLine?.id ?? null);
+      setSection(onLine?.id ?? null);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -51,7 +55,7 @@ export default function Header() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, []);
+  }, [front]);
 
   // The menu closes on Escape (focus returns to its button), on a press outside it, and when Tab
   // leaves it.

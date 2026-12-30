@@ -1,5 +1,7 @@
+import { basePath } from './site';
+
 /**
- * Projects data for the opening, the project index and the project dialog. All of these are
+ * Projects data for the opening, the project index and each project's own page. All of these are
  * personal projects. None of them is, or describes, work for an employer.
  *
  * Source of truth for each project is its repository README. An entry here is a short
@@ -7,7 +9,7 @@
  * against the repo. `npm run projects:check` compares that date with the last
  * change to each repo's default branch and lists the entries that have gone stale.
  *
- * Each project carries a representative `snippet` for its dialog, plus an optional `image`: a
+ * Each project carries a representative `snippet` for its page, plus an optional `image`: a
  * screenshot of the real thing, never artwork. `liveUrl` is only for a site that works; some
  * projects run locally or are no longer deployed.
  */
@@ -34,6 +36,8 @@ export interface Project {
   snippet: string;
   /** basePath-relative path of a 16:10 screenshot, and what it shows. */
   image?: { src: string; alt: string };
+  /** For a project with no screen: a real line of its output or settings, shown in place of one. */
+  excerpt?: { text: string; caption: string };
   /**
    * ISO date this entry was last checked against the repository README. Left out when an
    * entry has not been re-checked, which `projects:check` reports as unverified.
@@ -90,6 +94,10 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     tags: ['Backend & Systems'],
     githubUrl: 'https://github.com/LuckyP86H/learn-what-rhyme-with-salary',
     language: 'python',
+    excerpt: {
+      text: '# "default" is *exactly* what Celery ships with; it is here so you can watch it fail.',
+      caption: 'A comment in its config file.',
+    },
     snippet: `RELIABILITY_PROFILES: dict[str, dict[str, Any]] = {
     "hardened": {
         "task_acks_late": True,
@@ -211,6 +219,10 @@ export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/Weft',
     language: 'python',
+    excerpt: {
+      text: 'Ping [REDACTED:email] or [REDACTED:phone]. [REDACTED:credential]',
+      caption: 'One line of a note, after Weft has been through it.',
+    },
     snippet: `@mcp.tool(name="weft_scrub")
 def weft_scrub(text: str) -> dict[str, Any]:
     """Redact secrets, email addresses and phone numbers from \`\`text\`\`.
@@ -395,6 +407,20 @@ var Z = red * 0.0 + green * 0.053077 + blue * 1.035763;`,
     verified: '2026-12-29',
   },
 ];
+
+/** Each project has a page of its own. */
+export const projectPath = (id: string) => `${basePath}/projects/${id}`;
+
+/** A project by id. A renamed or removed one fails the build instead of leaving a dead link. */
+export function projectById(id: string) {
+  const project = projects.find((p) => p.id === id);
+  if (!project) throw new Error(`no project "${id}" in projects.ts`);
+  return project;
+}
+
+/** "2019, rebuilt 2026", or the one year it was built in. */
+export const yearsOf = ({ years: [first, latest] }: Project) =>
+  first === latest ? String(first) : `${first}, rebuilt ${latest}`;
 
 /** URL hash that opens a project's dialog. */
 export const projectHash = (id: string) => `#project-${id}`;

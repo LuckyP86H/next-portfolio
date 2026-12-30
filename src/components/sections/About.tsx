@@ -1,6 +1,5 @@
-import { projectById } from '@components/ui/ProjectActions';
 import { aboutMeParagraphs, habits } from '@content/about-me';
-import { projectHash } from '@content/projects';
+import { projectById, projectPath } from '@content/projects';
 
 export default function About() {
   return (
@@ -23,7 +22,7 @@ export default function About() {
               <ul className="flex flex-wrap content-start gap-x-md lg:col-span-4 lg:-mt-2xs">
                 {seen.map((id) => (
                   <li key={id}>
-                    <a href={projectHash(id)} className="link inline-block py-2xs text-muted hover:text-ink">
+                    <a href={projectPath(id)} className="link inline-block py-2xs text-muted hover:text-ink">
                       {projectById(id).title}
                     </a>
                   </li>

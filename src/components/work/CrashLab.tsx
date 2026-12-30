@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Button from '@components/ui/Button';
-import ProjectActions from '@components/ui/ProjectActions';
+import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
 import { END, runs, START, type Run, type Work } from '@lib/crash';
 import css from './CrashLab.module.css';
 
@@ -86,7 +86,7 @@ export default function CrashLab() {
   return (
     <div className="grid gap-x-lg gap-y-xl lg:grid-cols-12">
       <div className="min-w-0 lg:col-span-4">
-        <h3 className="text-exhibit">Learning Celery by breaking it</h3>
+        <ExhibitTitle id="learning-celery" />
         <p className="mt-md max-w-[42ch]">
           A side project for learning what Celery, a job queue for Python, does when one of its worker
           processes dies halfway through. The job is pretend: eight chunks of timers and random numbers. The
@@ -99,7 +99,7 @@ export default function CrashLab() {
             {playing && `${now} s`}
           </span>
         </div>
-        <ProjectActions id="learning-celery" className="mt-sm" />
+        <ExhibitLinks id="learning-celery" className="mt-sm" />
       </div>
 
       <figure className="min-w-0 lg:col-span-8">

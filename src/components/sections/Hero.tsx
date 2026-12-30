@@ -12,8 +12,7 @@ import {
 import Button from '@components/ui/Button';
 import EmailLink from '@components/ui/EmailLink';
 import Shuttle from '@components/ui/Shuttle';
-import { projectById } from '@components/ui/ProjectActions';
-import { projects, projectHash, type Project } from '@content/projects';
+import { projectById, projectPath, projects, type Project } from '@content/projects';
 import { shots, type RallyShot } from '@content/shots';
 import { site } from '@content/site';
 import { cm, COURT, FLASHES, mark, mirror, strobe, type Point, type Side } from '@lib/flight';
@@ -51,7 +50,7 @@ const pose = ({ x, y, vx, vy }: Point) =>
 function ProjectLinks({ list }: { list: Project[] }) {
   return list.map((project, i) => (
     <span key={project.id}>
-      <a href={projectHash(project.id)} className="link">
+      <a href={projectPath(project.id)} className="link">
         {project.title}
       </a>
       {i < list.length - 2 ? ', ' : i === list.length - 2 ? ' and ' : ''}
@@ -187,8 +186,8 @@ export default function Hero() {
       case 'hit':
         return play(command.shot);
       case 'open':
-        window.location.hash = projectHash(command.id);
-        return setOutput({ kind: 'text', text: 'Opened.' });
+        window.location.assign(projectPath(command.id));
+        return setOutput({ kind: 'text', text: 'Opening it.' });
       case 'theme':
         applyTheme(command.theme);
         return setOutput({ kind: 'text', text: 'Lights changed.' });

@@ -1,11 +1,13 @@
 import type { MetadataRoute } from 'next';
+import { projects } from '@content/projects';
+import { home } from '@content/site';
 
 export const dynamic = 'force-static';
 
-/**
- * One page, at one address. GitHub Pages serves a copy, and both point here (see layout.tsx and
- * robots.ts) so the two do not compete in search.
- */
+/** The front page and a page for each project, at the one address search engines should keep. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: 'https://next-portfolio.paulxu155.workers.dev/' }];
+  return [
+    { url: `${home}/` },
+    ...projects.map(({ id, verified }) => ({ url: `${home}/projects/${id}`, lastModified: verified })),
+  ];
 }

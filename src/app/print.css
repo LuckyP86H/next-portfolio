@@ -33,14 +33,12 @@
   }
 
   html,
-  html:has(dialog[open]),
   body {
     overflow: visible;
   }
 
   body > header,
   body > a[href='#main'],
-  dialog,
   .segmented,
   .needs-js,
   /* The opening's drawing and console: a game, not something to read. */

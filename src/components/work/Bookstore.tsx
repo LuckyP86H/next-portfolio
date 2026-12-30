@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import ProjectActions from '@components/ui/ProjectActions';
+import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
 import { barcode, BARCODE_WIDTH, matchAuthor, matchTitle, type Match } from '@lib/isbn';
 import css from './Bookstore.module.css';
 
@@ -43,7 +43,7 @@ export default function Bookstore() {
   return (
     <div className="grid gap-x-lg gap-y-xl lg:grid-cols-12">
       <div className="min-w-0 lg:col-span-4">
-        <h3 className="text-exhibit">Smart Bookstore</h3>
+        <ExhibitTitle id="smart-bookstore" />
         <p className="mt-md max-w-[42ch]">
           Sellers type in the ISBN, and sometimes it belongs to another book. So before the shop links two
           listings, it checks the title and the author as well.
@@ -51,7 +51,7 @@ export default function Bookstore() {
         <p className="mt-sm max-w-[42ch]">
           This copy carries the ISBN of Effective Java. Write on the cover and try to get it through.
         </p>
-        <ProjectActions id="smart-bookstore" className="mt-sm" />
+        <ExhibitLinks id="smart-bookstore" className="mt-sm" />
       </div>
 
       <div className="min-w-0 sm:grid sm:grid-cols-2 sm:gap-lg lg:col-span-8">
