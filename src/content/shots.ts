@@ -49,7 +49,7 @@ const SHOTS: {
     role: 'Backend engineer',
     hit: { x: -0.7, y: 2, speed: 30, angle: -25 },
     court: 'a loose shuttle above the tape, put away',
-    off: 'what I do to my own workers mid-task, to see what survives.',
+    off: 'what I do to my own programs mid-task, to see what survives.',
     see: { projects: ['learning-celery', 'news-fit-to-scrape'] },
   },
   {

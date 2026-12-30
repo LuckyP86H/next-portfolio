@@ -81,7 +81,7 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     id: 'learning-celery',
     title: 'Learning Celery by breaking it',
     short: 'Celery',
-    description: 'A side project: kill Celery’s workers mid-task and see what survives.',
+    description: 'A side project: kill Celery’s worker processes mid-task and see what survives.',
     details:
       'A side project for learning how Celery behaves when things go wrong, in a repository named after what rhymes with salary. A pretend job is split into chunks that workers process side by side before a last task merges them. The processing is faked with timers and random numbers, because the plumbing is the point. A script kills a worker mid-chunk, once with hardened settings and once with Celery’s defaults, and it all runs on a laptop with Docker Compose.',
     wont: 'redo a chunk that is already done, however often the queue asks.',

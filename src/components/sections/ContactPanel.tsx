@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import Button from '@components/ui/Button';
+import { useEffect, useRef, useState } from 'react';
 import CopyButton from '@components/ui/CopyButton';
+import EmailLink from '@components/ui/EmailLink';
 import { site } from '@content/site';
 import { cm, COURT, FLASHES, fly, mark, strobe } from '@lib/flight';
 import { useEmail } from '@lib/useEmail';
@@ -15,7 +15,7 @@ const FULL = MARKS.join('');
 /** The page ends on the court it opened with, and this time the visitor has the shuttle. */
 export default function ContactPanel() {
   const email = useEmail();
-  const message = useRef<HTMLTextAreaElement>(null);
+  const [message, setMessage] = useState('');
   const trace = useRef<SVGPathElement>(null);
   const [served, setServed] = useState(0);
 
@@ -34,17 +34,6 @@ export default function ContactPanel() {
       trace.current?.setAttribute('d', FULL);
     };
   }, [served]);
-
-  // The site is static files, so nothing here can send mail. It hands the words to a program that can.
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const body = message.current!.value.trim();
-    // Assembled again here, in case the form is sent before useEmail's effect has run: a mailto with
-    // nobody on it would open an empty message.
-    const recipient = email || [site.emailUser, site.emailHost].join('@');
-    window.location.href = `mailto:${recipient}${body ? `?body=${encodeURIComponent(body)}` : ''}`;
-    setServed((n) => n + 1);
-  };
 
   return (
     <section
@@ -72,28 +61,29 @@ export default function ContactPanel() {
           <p className="no-js mt-sm">My email address needs JavaScript to appear. LinkedIn works without it.</p>
         </div>
 
-        <form onSubmit={submit} className="needs-js min-w-0 lg:col-span-7">
+        {/* The site is static files, so nothing here can send mail. It hands the words to a program
+            that can. */}
+        <div className="needs-js min-w-0 lg:col-span-7">
           <label htmlFor="message" className="block">
             Start your message here, or leave it blank and write in your mail app.
           </label>
           <textarea
-            ref={message}
             id="message"
-            name="message"
             rows={4}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
             className="mt-xs block w-full rounded border-bar border-court-ink bg-court-2 p-md text-lead"
           />
           <div className="mt-md flex flex-wrap gap-sm">
-            {/* Off until the address is assembled: a submit before that would go nowhere. */}
-            <Button type="submit" disabled={!email}>
+            <EmailLink body={message} onClick={() => setServed((n) => n + 1)} className="btn btn-primary">
               Email me
-            </Button>
+            </EmailLink>
             <CopyButton value={email} label="Copy address" done="Address copied" />
           </div>
           <p role="status" className="mt-sm min-h-[3.2em]">
             {served > 0 && 'Your mail app should have it now. If nothing opened, copy the address instead.'}
           </p>
-        </form>
+        </div>
       </div>
 
       <svg

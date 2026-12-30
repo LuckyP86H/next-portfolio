@@ -48,8 +48,7 @@
   #top > div:last-child,
   #top h1 i,
   #projects [role='group'],
-  #contact form,
-  #contact dd button {
+  #contact svg {
     display: none !important;
   }
 
@@ -99,10 +98,10 @@
   }
 
   /* Paper cannot be clicked, so a link says where it goes. Mail links are left alone: the address
-     is not to be printed after them. LinkedIn's text on the contact list is already its address. */
+     is not to be printed after them. */
   [data-testid='section-work'] a[href^='http']::after,
   #experience a[href^='http']::after,
-  #contact a[href^='http']:not([href*='linkedin.com'])::after {
+  #contact a[href^='http']::after {
     content: ' (' attr(href) ')';
     overflow-wrap: anywhere;
     white-space: pre-wrap;

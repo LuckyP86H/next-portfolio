@@ -88,8 +88,9 @@ export default function CrashLab() {
       <div className="min-w-0 lg:col-span-4">
         <h3 className="text-exhibit">Learning Celery by breaking it</h3>
         <p className="mt-md max-w-[42ch]">
-          A side project for learning what Celery, a job queue for Python, does when a worker dies halfway
-          through. The job is pretend: eight chunks of timers and random numbers. The crashes are real.
+          A side project for learning what Celery, a job queue for Python, does when one of its worker
+          processes dies halfway through. The job is pretend: eight chunks of timers and random numbers. The
+          crashes are real.
         </p>
         <div className={`needs-js mt-lg ${css.controls}`}>
           <Button onClick={() => setNow(0)}>Kill the worker</Button>

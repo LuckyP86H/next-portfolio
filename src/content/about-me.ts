@@ -8,7 +8,7 @@ export const aboutMeParagraphs: string[] = [
 /** Things the side projects show about the person who makes them, each with the ones that show it. */
 export const habits: { habit: string; seen: string[] }[] = [
   {
-    habit: 'I kill my own workers halfway through a job, to see what survives.',
+    habit: 'I kill my own programs halfway through a job, to see what survives.',
     seen: ['learning-celery', 'news-fit-to-scrape'],
   },
   {
