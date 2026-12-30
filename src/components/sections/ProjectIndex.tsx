@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Picture from '@components/ui/Picture';
 import Wont from '@components/ui/Wont';
 import { projectCategories, projectPath, projects, yearsOf } from '@content/projects';
@@ -19,11 +19,17 @@ export default function ProjectIndex() {
   const [filter, setFilter] = useState('All');
   const [active, setActive] = useState(projects[0].id);
   const list = useRef<HTMLUListElement>(null);
+  const mouse = useRef(false);
 
   const matching = filter === 'All' ? projects : projects.filter((p) => p.tags.includes(filter));
   const shown = matching.find((p) => p.id === active) ?? matching[0];
 
   const keyboardIsHere = () => !!list.current?.querySelector(':focus-visible');
+
+  const pointAt = (id: string, event: PointerEvent) => {
+    mouse.current = event.pointerType !== 'touch';
+    setActive(id);
+  };
 
   // The picture also follows the scroll, for a touch screen and for a mouse that rests elsewhere: it
   // shows the line under the pointer, or else the one just above the middle of the screen.
@@ -33,8 +39,8 @@ export default function ProjectIndex() {
       frame = 0;
       const rows = list.current;
       if (!rows || rows.querySelector(':focus-visible')) return;
-      // A tapped line keeps its hover on a touch screen, so there it means nothing.
-      const pointed = window.matchMedia('(hover: hover)').matches && rows.querySelector('li:hover');
+      // A line keeps its hover after a tap, so only a mouse's hover means anything.
+      const pointed = mouse.current && rows.querySelector('li:hover');
       const height = window.innerHeight * 0.4;
       if (!pointed && rows.getBoundingClientRect().top > height) return;
       const row = pointed || Array.from(rows.children).find((r) => r.getBoundingClientRect().bottom > height);
@@ -91,9 +97,9 @@ export default function ProjectIndex() {
                 data-shown={project === shown || undefined}
                 className={css.row}
                 onFocus={() => setActive(project.id)}
-                onPointerMove={() => setActive(project.id)}
+                onPointerMove={(event) => pointAt(project.id, event)}
                 // Lines also pass under a resting pointer while the keyboard scrolls the list.
-                onPointerEnter={() => keyboardIsHere() || setActive(project.id)}
+                onPointerEnter={(event) => keyboardIsHere() || pointAt(project.id, event)}
               >
                 <h3 className={css.title}>
                   <a href={projectPath(project.id)} data-project={project.id} className={css.open}>
