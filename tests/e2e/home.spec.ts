@@ -136,6 +136,24 @@ test.describe('Portfolio', () => {
     await expect(html).toHaveAttribute('data-theme', 'dark');
   });
 
+  test('an unrecognised theme in the address does not stop the theme following the system', async ({
+    page,
+  }) => {
+    const html = page.locator('html');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/?theme=banana');
+    await waitUntilInteractive(page);
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    // Nor does it override a theme the visitor already chose.
+    await page.evaluate(() => localStorage.setItem('theme', 'eye'));
+    await page.goto('/?theme=banana');
+    await waitUntilInteractive(page);
+    await expect(html).toHaveAttribute('data-theme', 'eye');
+  });
+
   test('the dialog steps through the projects on screen', async ({ page }) => {
     const projects = page.getByTestId('section-projects');
     await projects.getByRole('button', { name: 'Games', exact: true }).click();
@@ -372,6 +390,22 @@ test.describe('Portfolio', () => {
     await expect(page.locator('#main')).toBeFocused();
   });
 
+  test('shared links describe the role with its capitals and tint the browser chrome in hex', async ({
+    page,
+  }) => {
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      /Builder and AI engineer/
+    );
+    // oklch() in theme-color is ignored by some browsers, leaving the light tint on a dark page.
+    const themes = page.getByRole('group', { name: 'Colour theme' });
+    await themes.getByTitle('Dark').click();
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      /^#[0-9a-f]{6}$/i
+    );
+  });
+
   test('shared links have a preview image that exists', async ({ page }) => {
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(image).toMatch(/^https:\/\/.+\/assets\/images\/share_preview\.png$/);
@@ -438,6 +472,23 @@ test.describe('Without JavaScript', () => {
       '#projects'
     );
     await expect(page.getByRole('group', { name: 'Colour theme' })).toBeHidden();
+  });
+
+  test('the email link on a missing page leads to the contact section, and the form cannot send', async ({
+    page,
+  }) => {
+    // There is no #contact on the 404 page for a bare fragment to land on.
+    await page.goto('/no-such-page');
+    await expect(page.locator('footer').getByRole('link', { name: 'Email' })).toHaveAttribute(
+      'href',
+      '/#contact'
+    );
+    // Without script the address is never assembled, so sending stays off rather than
+    // submitting the message into the address bar.
+    await page.goto('/');
+    await expect(
+      page.getByTestId('section-contact').getByRole('button', { name: /Send message/ })
+    ).toBeDisabled();
   });
 
   test('the figure still switches profiles and the work is readable', async ({ page }) => {

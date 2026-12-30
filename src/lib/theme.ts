@@ -1,20 +1,28 @@
 export const THEMES = [
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'eye', label: 'Eye care' },
+  { value: 'light', label: 'Light', paper: '#f6f9fc' },
+  { value: 'dark', label: 'Dark', paper: '#0a1019' },
+  { value: 'eye', label: 'Eye care', paper: '#f1e3c9' },
 ] as const;
+// `paper` is that theme's --color-paper (tokens.css) in hex: the browser chrome colour
+// (meta theme-color) is ignored by some browsers when it is written in oklch().
 
 export type Theme = (typeof THEMES)[number]['value'];
 
 const KEY = 'theme';
 export const THEME_EVENT = 'themechange';
 
+function isTheme(value: string | null): value is Theme {
+  return THEMES.some((theme) => theme.value === value);
+}
+
 /**
  * Runs in <head>, before the first paint, so the page never flashes the wrong theme.
  * Order: ?theme= in the address (handy for sharing and testing), the saved choice, the system.
+ * A value that is not a theme counts as absent at each step, so ?theme=banana neither
+ * overrides a saved choice nor stops the page following the system.
  */
-export const themeInitScript = `(function(){var t;try{t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('${KEY}')}catch(e){}
-if(t!=='light'&&t!=='dark'&&t!=='eye'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+export const themeInitScript = `(function(){var v=['light','dark','eye'],t;try{t=new URLSearchParams(location.search).get('theme');if(v.indexOf(t)<0)t=localStorage.getItem('${KEY}')}catch(e){}
+if(v.indexOf(t)<0){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
 document.documentElement.dataset.theme=t})()`;
 
 export function applyTheme(theme: Theme) {
@@ -37,13 +45,12 @@ export function applyTheme(theme: Theme) {
 export function followSystem() {
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
   const onChange = () => {
-    let chosen: string | null = null;
+    if (isTheme(new URLSearchParams(window.location.search).get('theme'))) return;
     try {
-      chosen = new URLSearchParams(window.location.search).get('theme') ?? localStorage.getItem(KEY);
+      if (isTheme(localStorage.getItem(KEY))) return;
     } catch {
       // Storage blocked: nothing was saved, so follow the system.
     }
-    if (chosen) return;
     document.documentElement.dataset.theme = dark.matches ? 'dark' : 'light';
     window.dispatchEvent(new Event(THEME_EVENT));
   };

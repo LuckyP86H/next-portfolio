@@ -4,7 +4,7 @@ import './globals.css';
 import Header from '@components/layout/Header';
 import Footer from '@components/layout/Footer';
 import { site, siteUrl } from '@content/site';
-import { themeInitScript } from '@lib/theme';
+import { THEMES, themeInitScript } from '@lib/theme';
 
 const saira = Saira_Condensed({
   subsets: ['latin'],
@@ -26,7 +26,8 @@ const jetbrains = JetBrains_Mono({
 });
 
 const title = `${site.name} · Let’s rally`;
-const description = `${site.name}: ${site.role.toLowerCase()}. Projects, case studies and a badminton court.`;
+// The role as written: lower-casing it would turn "AI engineer" into "ai engineer".
+const description = `${site.name}: ${site.role}. Projects, case studies and a badminton court.`;
 
 /** Shown when the site is shared. Absolute, because link previews are fetched from outside. */
 const shareImage = {
@@ -44,9 +45,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // The browser chrome colour cannot read a CSS variable; this is the light --color-paper in hex.
+  // The browser chrome colour cannot read a CSS variable, so it starts as the light paper.
   // ThemeSwitch replaces it with the chosen theme's paper.
-  themeColor: '#f6f9fc',
+  themeColor: THEMES[0].paper,
   width: 'device-width',
   initialScale: 1,
 };
