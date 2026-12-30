@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ServeCourt from '@components/sections/ServeCourt';
 import CopyButton from '@components/ui/CopyButton';
 import EmailLink from '@components/ui/EmailLink';
@@ -12,6 +12,10 @@ export default function ContactPanel() {
   const email = useEmail();
   const [message, setMessage] = useState('');
   const [served, setServed] = useState(0);
+  const box = useRef<HTMLTextAreaElement>(null);
+
+  // On a slow connection someone can type before React is here, and it would clear what it did not see.
+  useEffect(() => setMessage(box.current?.value ?? ''), []);
 
   return (
     <section
@@ -46,6 +50,7 @@ export default function ContactPanel() {
             Start your message here, or leave it blank and write in your mail app.
           </label>
           <textarea
+            ref={box}
             id="message"
             rows={4}
             value={message}

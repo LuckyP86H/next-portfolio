@@ -234,6 +234,24 @@ test.describe('Contact', () => {
     }
   });
 
+  test('keeps what was typed before the scripts arrived', async ({ page }) => {
+    let arrive = () => {};
+    const arrived = new Promise<void>((resolve) => (arrive = resolve));
+    await page.route('**/_next/static/chunks/**', async (route) => {
+      await arrived;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    const contact = page.getByTestId('section-contact');
+    await contact.getByRole('textbox').fill('Coffee?');
+    arrive();
+    await expect(contact.getByRole('link', { name: 'Email me' })).toHaveAttribute(
+      'href',
+      'mailto:paulxu155@gmail.com?body=Coffee%3F'
+    );
+    await expect(contact.getByRole('textbox')).toHaveValue('Coffee?');
+  });
+
   test('copies the address and says so', async ({ page }) => {
     // Clipboard permissions differ per browser, so record what the page asks to copy.
     await page.addInitScript(() => {
