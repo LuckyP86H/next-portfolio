@@ -312,8 +312,8 @@ export default function StackQuiz() {
     <article className={css.exhibit}>
       <ExhibitTitle id="trivia-game" small />
       <p className="mt-xs">
-        In 2019 this game froze whenever time ran out. The 2026 rebuild carries on. Sit out the twenty
-        seconds and see.
+        In 2019 this game froze whenever time ran out. The 2026 rebuild carries on.
+        <span className="needs-js"> Sit out the twenty seconds and see.</span>
       </p>
       <div
         ref={field}

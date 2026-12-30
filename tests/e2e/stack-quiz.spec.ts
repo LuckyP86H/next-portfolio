@@ -106,6 +106,10 @@ test.describe('Stack Quiz', () => {
         'Right answer: The default list is created once and shared by every call'
       );
       await expect(quiz(page).getByRole('button')).toHaveCount(0);
+      // Nor does the page ask for anything that cannot be done.
+      for (const invitation of ['Sit out the twenty seconds', 'Write on the cover']) {
+        await expect(page.getByText(invitation)).toBeHidden();
+      }
     });
   });
 });

@@ -63,7 +63,8 @@ export default function Bookstore() {
           listings, it checks the title and the author as well.
         </p>
         <p className="mt-sm max-w-[42ch]">
-          This copy carries the ISBN of Effective Java. Write on the cover and try to get it through.
+          This copy carries the ISBN of Effective Java.
+          <span className="needs-js"> Write on the cover and try to get it through.</span>
         </p>
         <ExhibitLinks id="smart-bookstore" className="mt-sm" />
       </div>

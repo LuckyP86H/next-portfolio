@@ -98,6 +98,17 @@
   }
 }
 
+/* In a grid a heading does not stay on the same sheet as what follows it. */
+@media print {
+  .block {
+    display: block;
+  }
+
+  .block > * + * {
+    margin-top: var(--space-sm);
+  }
+}
+
 /* The headings stand in the column of the summary, and what they head lines up with the picture. */
 @media (min-width: 60rem) {
   .summary,
