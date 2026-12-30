@@ -1,57 +1,53 @@
 # next-portfolio
 
-Paul Xu's portfolio: a single-page, dark-only "Developer Chic" Bento dashboard built with
-Next.js 15 (App Router, static export), React 19, TypeScript, Tailwind CSS and Framer Motion.
-It deploys to GitHub Pages and Cloudflare Workers.
+Paul Xu's portfolio. Pick a badminton shot and a project comes over the net, followed by three case studies, all
+12 projects and a short "about". Light, dark and eye care themes. Next.js static site.
 
-## Quick start
+## Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev   # http://localhost:3000
 ```
 
-## Commands
+## Change the content
 
-| Command             | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | Development server                                              |
-| `npm run build`     | Lint, type-check and export the static site to `./out`          |
-| `npm run lint`      | ESLint (`next/core-web-vitals` + `next/typescript`)             |
-| `npm run typecheck` | `tsc --noEmit`                                                  |
-| `npm test`          | Playwright E2E suite (run `npx playwright install` once first)  |
+Everything visitors read is in `src/content/`.
 
-`./scripts/validate-ci.sh` runs the same test-then-build sequence as CI.
+| To change                           | Edit              |
+| ----------------------------------- | ----------------- |
+| Name, links, location, education    | `site.ts`         |
+| The "About" paragraphs              | `about-me.ts`     |
+| Jobs and conferences                | `experience.ts`   |
+| Skills and where they show          | `skills.ts`       |
+| Projects (strongest first)          | `projects.ts`     |
+| Case studies and their numbers      | `case-studies.ts` |
 
-## Editing content
+After editing a project, set its `verified` date. `npm run projects:check` lists entries whose
+repository has changed since. Case-study numbers come from those repositories too.
 
-Everything a visitor reads lives in `src/content/`:
+## Change the look
 
-- `site.ts`: name, role, company, dates, links and location. The header, hero, profile
-  panel, footer and contact panel all read from it, so update it in one place.
-- `about-me.ts`: the paragraphs in the `about.md` terminal panel.
-- `skills.ts`: skill areas, their tools, and the jobs and projects that show them. Project ids
-  and employer names are checked at build time.
-- `experience.ts`: jobs and conferences for `experience.log`.
-- `projects.ts`: project cards (strongest first; the first six show by default), code snippets and optional images. Each entry summarises its
-  repository's README and records a `verified` date. Run `npm run projects:check` to list
-  entries whose repo's default branch has changed since (add `-- --strict` to exit non-zero). To
-  refresh one, re-read the repo's README, update the entry, then bump `verified`.
+Colours, fonts and sizes are in `src/app/tokens.css`, one block per theme. Add `?theme=light`,
+`dark` or `eye` to the address to preview one.
 
-## Deployment
+## Before you push
 
-Pushing to `main` runs `.github/workflows/deploy.yml`: the Playwright suite must pass, then
-`next build` exports the site and publishes `./out` to GitHub Pages. The `/next-portfolio`
-base path is applied only in production builds, so local development runs at the root.
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npm test      # first time: npx playwright install
+```
 
-The site also deploys to Cloudflare Workers as static assets (`wrangler.jsonc` serves `./out`).
-Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
-`next.config.js` drops the `/next-portfolio` base path when `WORKERS_CI=1` (set by Workers
-Builds); set `NEXT_PUBLIC_BASE_PATH` to override it.
+## Deploy
 
-The link preview uses `public/assets/images/share_preview.png`, which shows the name, role and
-focus areas, so redo it if those change. Its address comes from `NEXT_PUBLIC_SITE_URL`, which
-defaults to whichever host is being built.
+- **GitHub Pages:** push to `main`. Tests run first, then the site is published.
+- **Cloudflare Workers:** build with `npm run build`, deploy with `npx wrangler deploy`.
+
+The site is served under `/next-portfolio` on GitHub Pages and at the root elsewhere. Set
+`NEXT_PUBLIC_BASE_PATH` to override. If your name or tagline changes, redo
+`public/assets/images/share_preview.png`.
 
 ## License
 

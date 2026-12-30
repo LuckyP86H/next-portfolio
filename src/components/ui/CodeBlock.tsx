@@ -1,8 +1,7 @@
 /**
  * Dependency-free syntax highlighter. A single-pass tokenizer classifies comments,
- * strings, numbers, keywords and function calls, then renders them as colored spans.
- * Language-agnostic enough to cover the JS/TS/Python snippets in the Projects grid,
- * while keeping the static bundle lean (no Prism/Shiki).
+ * strings, numbers and keywords, then renders them as spans. Enough for the JS/TS/Python
+ * excerpts in projects.ts while keeping the static bundle lean (no Prism/Shiki).
  */
 
 const KEYWORDS = [
@@ -20,10 +19,15 @@ const PATTERN = new RegExp(
     '("(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|`(?:\\\\.|[^`\\\\])*`)', // 2: string
     '(\\b\\d[\\d_.]*\\b)', // 3: number
     '\\b(' + KEYWORDS.join('|') + ')\\b', // 4: keyword
-    '([A-Za-z_$][\\w$]*)(?=\\s*\\()', // 5: function call
   ].join('|'),
   'g'
 );
+
+const LANGUAGES: Record<string, string> = {
+  javascript: 'JavaScript',
+  typescript: 'TypeScript',
+  python: 'Python',
+};
 
 type Token = { value: string; cls: string };
 
@@ -34,63 +38,39 @@ function tokenize(code: string): Token[] {
   PATTERN.lastIndex = 0;
 
   while ((match = PATTERN.exec(code)) !== null) {
-    if (match.index > last) {
-      tokens.push({ value: code.slice(last, match.index), cls: 'text-chic-fg' });
-    }
-    let cls = 'text-chic-fg';
-    if (match[1]) cls = 'italic text-chic-muted';
-    else if (match[2]) cls = 'text-chic-green';
-    else if (match[3]) cls = 'text-chic-amber';
-    else if (match[4]) cls = 'text-chic-cyan';
-    else if (match[5]) cls = 'text-chic-magenta';
+    if (match.index > last) tokens.push({ value: code.slice(last, match.index), cls: '' });
+    let cls = '';
+    if (match[1]) cls = 'italic text-muted';
+    else if (match[2] || match[3]) cls = 'text-code';
+    else if (match[4]) cls = 'font-medium';
     tokens.push({ value: match[0], cls });
     last = match.index + match[0].length;
   }
-  if (last < code.length) tokens.push({ value: code.slice(last), cls: 'text-chic-fg' });
+  if (last < code.length) tokens.push({ value: code.slice(last), cls: '' });
   return tokens;
 }
 
-type CodeBlockProps = {
-  code: string;
-  filename?: string;
-  language?: string;
-  className?: string;
-};
-
-export default function CodeBlock({ code, filename, language, className = '' }: CodeBlockProps) {
-  const tokens = tokenize(code.replace(/\t/g, '  '));
+export default function CodeBlock({ code, language }: { code: string; language: string }) {
+  const name = LANGUAGES[language] ?? language;
 
   return (
-    <div className={`overflow-hidden rounded border border-chic-border bg-black ${className}`}>
-      {filename && (
-        <div className="flex items-center gap-2 border-b border-chic-border bg-chic-panel px-3 py-1.5">
-          <span className="flex gap-1.5" aria-hidden>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-          </span>
-          <span className="ml-1 truncate text-xs text-chic-muted">{filename}</span>
-          {language && (
-            <span className="ml-auto text-[10px] uppercase tracking-wider text-chic-muted">
-              {language}
-            </span>
-          )}
-        </div>
-      )}
-      {/* Focusable so the arrow keys can scroll long lines. Not without a filename: that variant
-          sits inside a project card, which is itself a button. */}
+    <figure className="min-w-0 border-t-bar border-ink bg-paper">
+      <figcaption className="px-md pt-sm text-sm text-muted">{name} excerpt</figcaption>
+      {/* Focusable so the arrow keys can scroll long lines. */}
       <pre
-        {...(filename ? { tabIndex: 0, role: 'region', 'aria-label': `Code sample: ${filename}` } : {})}
-        className="no-scrollbar overflow-x-auto p-3 text-[12.5px] leading-relaxed"
+        tabIndex={0}
+        role="region"
+        aria-label={`${name} code excerpt`}
+        className="overflow-x-auto p-md font-mono text-sm text-ink-2"
       >
         <code>
-          {tokens.map((token, i) => (
+          {tokenize(code.replace(/\t/g, '  ')).map((token, i) => (
             <span key={i} className={token.cls}>
               {token.value}
             </span>
           ))}
         </code>
       </pre>
-    </div>
+    </figure>
   );
 }

@@ -4,16 +4,15 @@
  */
 export const site = {
   name: 'Paul Xu',
-  role: 'Software Engineer',
-  company: 'ZoomInfo',
-  since: '2026',
+  role: 'Builder and AI engineer',
   education: [
     'MSc Analytics, Computing DS/ML — Georgia Tech',
     'BMath, Computing Statistics — UWaterloo',
   ],
   location: 'Toronto, Canada',
-  focus: 'AI Platform, Data Ingestion',
-  email: 'paulxu155@gmail.com',
+  // Two parts, joined in the browser (lib/useEmail.ts), so the published HTML has no address.
+  emailUser: 'paulxu155',
+  emailHost: 'gmail.com',
   github: 'https://github.com/LuckyP86H',
   linkedin: 'https://linkedin.com/in/paul-xu',
   twitter: 'https://twitter.com/PaulLovesCoding',

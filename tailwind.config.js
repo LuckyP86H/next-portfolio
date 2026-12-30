@@ -1,57 +1,59 @@
 /**
- * Tailwind config — "Developer Chic"
- * High-contrast dark UI: pure-black surfaces, matrix-cyan accent, sharp 1px borders,
- * Fira Code mono applied globally.
+ * Tailwind maps onto the tokens in src/app/tokens.css. Colours, faces, type sizes and radii
+ * are replaced, not extended, so a class outside the design system does not compile.
  */
+const token = (name) => `var(--${name})`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: 'class',
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      paper: token('color-paper'),
+      'paper-2': token('color-paper-2'),
+      sheet: token('color-sheet'),
+      ink: token('color-ink'),
+      'ink-2': token('color-ink-2'),
+      muted: token('color-muted'),
+      rule: token('color-rule'),
+      'rule-2': token('color-rule-2'),
+      accent: token('color-accent'),
+      'accent-2': token('color-accent-2'),
+      'accent-ink': token('color-accent-ink'),
+      court: token('color-court'),
+      'court-ink': token('color-court-ink'),
+      band: token('color-band'),
+      'band-ink': token('color-band-ink'),
+      'band-muted': token('color-band-muted'),
+      code: token('color-code'),
+      error: token('color-error'),
+      focus: token('color-focus'),
+    },
+    fontFamily: {
+      display: token('font-display'),
+      body: token('font-body'),
+      mono: token('font-outlier'),
+    },
+    fontSize: {
+      sm: [token('text-sm'), '1.45'],
+      md: [token('text-md'), '1.55'],
+      lead: [token('text-lead'), '1.45'],
+      title: [token('text-title'), '1.2'],
+      section: [token('text-section'), '1.05'],
+      display: [token('text-display'), '1.02'],
+    },
+    borderRadius: { none: '0', DEFAULT: token('radius') },
+    boxShadow: { none: 'none' },
     extend: {
-      colors: {
-        chic: {
-          black: '#000000',
-          panel: '#0a0a0a',
-          elevated: '#111111',
-          border: '#1f1f1f',
-          cyan: '#00f2ff',
-          'cyan-dim': '#00b8c4',
-          fg: '#e6edf3', // ~16:1 on black
-          muted: '#8b98a6', // ~7:1 on black (WCAG AA for normal text)
-          green: '#39ff14',
-          magenta: '#ff2fb9',
-          amber: '#ffb000',
-        },
-      },
-      fontFamily: {
-        // Fira Code everywhere — technical + content areas share the mono stack.
-        sans: ['var(--font-fira-code)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-        mono: ['var(--font-fira-code)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-      },
-      borderRadius: {
-        // Sharp aesthetic: nothing rounder than a hairline corner.
-        DEFAULT: '2px',
-        md: '3px',
-        lg: '4px',
-      },
-      boxShadow: {
-        glow: '0 0 0 1px rgba(0, 242, 255, 0.35), 0 0 18px -4px rgba(0, 242, 255, 0.45)',
-        'glow-sm': '0 0 0 1px rgba(0, 242, 255, 0.25)',
-      },
-      animation: {
-        blink: 'blink 1.05s steps(2, start) infinite',
-        rise: 'rise 0.4s ease-out backwards',
-      },
-      keyframes: {
-        blink: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0' },
-        },
-        rise: {
-          from: { opacity: '0', transform: 'translateY(14px)' },
-        },
-      },
+      spacing: Object.fromEntries(
+        ['3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'].map((step) => [
+          step,
+          token(`space-${step}`),
+        ])
+      ),
+      borderWidth: { bar: token('rule-bar') },
     },
   },
   plugins: [],

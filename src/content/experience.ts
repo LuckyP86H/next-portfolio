@@ -13,13 +13,12 @@ export interface Job {
 
 export const experience: Job[] = [
   {
-    role: 'Software Engineer',
+    role: 'AI Engineer',
     org: 'ZoomInfo',
     period: '2026 – Present',
     current: true,
-    points: [
-      'Building AI Platform capabilities for next-generation conversation intelligence, including agentic task scheduling and scalable data ingestion and streaming.',
-    ],
+    // Current work is left undescribed on purpose.
+    points: [],
   },
   {
     role: 'Software Engineer',
