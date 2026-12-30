@@ -94,7 +94,7 @@
 
 @media (min-width: 40rem) {
   .runs li {
-    grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 

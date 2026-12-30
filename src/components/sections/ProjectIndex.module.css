@@ -69,11 +69,14 @@
   justify-content: flex-end;
 }
 
-/* Underlined like any link, because on a phone nothing else says that a title can be pressed. */
 .open {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
+}
+
+.row:hover .open {
+  text-decoration-thickness: 4px;
 }
 
 /* The whole line is the link. */
@@ -162,15 +165,6 @@
 
   .preview figure {
     height: 100%;
-  }
-}
-
-/* Here the cursor and the picture say it, and the underline waits for the pointer. */
-@media (hover: hover) {
-  @container index (min-width: 56rem) {
-    .row:not(:hover) .open {
-      text-decoration: none;
-    }
   }
 }
 

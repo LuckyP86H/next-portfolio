@@ -56,13 +56,27 @@ function tokenize(code: string, extension: string) {
   return tokens;
 }
 
+type Tokens = ReturnType<typeof tokenize>;
+
+/** The same tokens, line by line. */
+function inLines(tokens: Tokens) {
+  const lines: Tokens[] = [[]];
+  for (const { value, cls } of tokens) {
+    value.split('\n').forEach((part, i) => {
+      if (i) lines.push([]);
+      lines[lines.length - 1].push({ value: part, cls });
+    });
+  }
+  return lines;
+}
+
 /** The project's lines, under a link to where they are. */
 export default function CodeBlock({ project }: { project: Project }) {
   const { file, lines, text } = project.code;
 
   return (
-    <figure className="min-w-0 border-t-bar border-ink bg-paper">
-      <figcaption className="px-md pt-2xs text-sm">
+    <figure className="min-w-0 border-t-bar border-ink">
+      <figcaption className="pt-2xs text-sm">
         <a
           href={codeUrl(project)}
           target="_blank"
@@ -74,19 +88,29 @@ export default function CodeBlock({ project }: { project: Project }) {
           </span>
         </a>
       </figcaption>
-      {/* Focusable so the arrow keys can scroll long lines. */}
+      {/* Long lines wrap where the column holds most of them. On a phone they are scrolled, and it is
+          focusable so the arrow keys can do that. */}
       <pre
         tabIndex={0}
         role="region"
         aria-label={`Code from ${file}`}
-        className="overflow-x-auto px-md pb-md pt-xs font-mono text-sm text-ink-2"
+        className="overflow-x-auto pt-xs font-mono text-sm text-ink-2 lg:whitespace-pre-wrap"
       >
         <code>
-          {tokenize(text, file.split('.').pop()!).map((token, i) => (
-            <span key={i} className={token.cls}>
-              {token.value}
-            </span>
-          ))}
+          {inLines(tokenize(text, file.split('.').pop()!)).map((line, i, all) => {
+            // The rest of a wrapped line starts two columns further in than the line did.
+            const indent = /^ */.exec(line.map(({ value }) => value).join(''))![0].length + 2;
+            return (
+              <span key={i} className="block" style={{ paddingLeft: `${indent}ch`, textIndent: `-${indent}ch` }}>
+                {line.map((token, j) => (
+                  <span key={j} className={token.cls}>
+                    {token.value}
+                  </span>
+                ))}
+                {i < all.length - 1 && '\n'}
+              </span>
+            );
+          })}
         </code>
       </pre>
     </figure>

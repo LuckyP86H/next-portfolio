@@ -33,18 +33,20 @@
   display: block;
   width: 100%;
   border: 0;
-  border-bottom: var(--rule-bar) dashed transparent;
+  border-bottom: var(--rule-hair) solid;
   background: transparent;
   color: inherit;
   caret-color: currentColor;
 }
 
+/* Three lines tall whatever is written. The letters shrink before a word would break in two. */
 .title {
-  height: 3.42em;
+  --size: clamp(1.75rem, 13cqw, 3rem);
+  height: calc(3.42 * var(--size));
   resize: none;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 13cqw, 3rem);
+  font-size: max(1rem, min(var(--size), 100cqw / var(--longest)));
   font-variation-settings: 'CASL' 1;
   font-weight: 900;
   letter-spacing: -0.045em;
@@ -58,7 +60,7 @@
 
 .title:hover,
 .author:hover {
-  border-bottom-color: currentColor;
+  box-shadow: 0 2px;
 }
 
 .title:focus-visible,

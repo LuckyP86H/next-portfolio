@@ -130,6 +130,9 @@ export default async function ProjectPage({ params }: Props) {
           </div>
           <div className={css.picture}>
             {Pages ? <Pages first /> : <Picture project={project} alt={project.image?.alt ?? ''} />}
+            {project.image?.caption && (
+              <p className="mt-sm text-sm text-court-muted">{project.image.caption}</p>
+            )}
           </div>
           <div className={css.see}>
             <p>

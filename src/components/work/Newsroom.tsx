@@ -1,19 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
 import { basePath } from '@content/site';
+import { pickedEarly } from '@lib/early';
 
-/** One front page, in each language the newsroom publishes in. */
+/** One front page, in each language the newsroom publishes in: news-<id>.webp, and -phone.webp. */
 const PAGES = [
   {
     id: 'both',
     label: 'Both',
-    file: 'news-both',
     alt: 'The front page of 18 December 2026, with every headline and summary in English and, under it, in Chinese.',
   },
-  { id: 'en', label: 'English', file: 'news-fit-to-scrape', alt: 'The same front page in English.' },
-  { id: 'zh', label: '中文', file: 'news-zh', alt: 'The same front page in Chinese.' },
+  { id: 'en', label: 'English', alt: 'The same front page in English.' },
+  { id: 'zh', label: '中文', alt: 'The same front page in Chinese.' },
 ];
 
 /** The front page and a switch for its language. `first`: it is at the top of a page, so load it now. */
@@ -21,27 +21,48 @@ export function FrontPages({ className = '', first }: { className?: string; firs
   const [page, setPage] = useState(PAGES[0]);
   // The other two pictures are fetched once somebody reaches for the switch.
   const [wanted, setWanted] = useState(false);
+  const languages = useRef<HTMLFieldSetElement>(null);
+
+  const pick = (id: string) => {
+    setWanted(true);
+    setPage(PAGES.find((p) => p.id === id)!);
+  };
+  useEffect(() => {
+    const early = pickedEarly(languages.current!);
+    if (early) pick(early);
+  }, []);
 
   return (
     <figure className={`min-w-0 ${className}`}>
       <div className="grid overflow-hidden rounded border-bar border-current">
         {PAGES.filter((p) => p === PAGES[0] || wanted).map((p) => (
-          // eslint-disable-next-line @next/next/no-img-element -- static export has no image server
-          <img
-            key={p.id}
-            src={`${basePath}/assets/images/${p.file}.webp`}
-            alt={p === page ? p.alt : ''}
-            aria-hidden={p !== page || undefined}
-            width={1280}
-            height={800}
-            loading={first ? 'eager' : 'lazy'}
-            className={`h-auto w-full [grid-area:1/1] ${p === page ? 'z-10' : ''}`}
-          />
+          <picture key={p.id} className={`[grid-area:1/1] ${p === page ? 'z-10' : ''}`}>
+            {/* On a phone, the page as a phone shows it. The wide one would be too small to read. */}
+            <source
+              media="(max-width: 40rem)"
+              srcSet={`${basePath}/assets/images/news-${p.id}-phone.webp`}
+              width={780}
+              height={1136}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export has no image server */}
+            <img
+              src={`${basePath}/assets/images/news-${p.id}.webp`}
+              alt={p === page ? p.alt : ''}
+              aria-hidden={p !== page || undefined}
+              width={1280}
+              height={976}
+              loading={first ? 'eager' : 'lazy'}
+              className="h-auto w-full"
+            />
+          </picture>
         ))}
       </div>
       <figcaption className="mt-md flex flex-wrap items-center justify-between gap-md">
-        <span className="text-sm opacity-80">The project’s own pages, filled with sample stories.</span>
+        <span className="text-sm opacity-80">
+          Its front page, which goes by Cicada, filled with sample stories.
+        </span>
         <fieldset
+          ref={languages}
           className="needs-js"
           onPointerEnter={() => setWanted(true)}
           onFocus={() => setWanted(true)}
@@ -53,12 +74,10 @@ export function FrontPages({ className = '', first }: { className?: string; firs
                 <input
                   type="radio"
                   name="front-page"
+                  value={p.id}
                   className="sr-only"
                   checked={p === page}
-                  onChange={() => {
-                    setWanted(true);
-                    setPage(p);
-                  }}
+                  onChange={() => pick(p.id)}
                 />
                 <span lang={p.id === 'zh' ? 'zh-Hans' : undefined}>{p.label}</span>
               </label>

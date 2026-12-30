@@ -24,8 +24,9 @@ export default function Footer() {
             </a>
           </li>
           <li>
-            <a href={site.twitter} target="_blank" rel="noopener noreferrer" className="link target">
-              X (Twitter)
+            {/* One letter in a 44px target: on a wide page it stands at the edge of the column. */}
+            <a href={site.twitter} target="_blank" rel="noopener noreferrer" className="link target sm:justify-end">
+              X
             </a>
           </li>
         </ul>
