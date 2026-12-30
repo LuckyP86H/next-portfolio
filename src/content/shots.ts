@@ -25,7 +25,7 @@ const SHOTS: {
     role: 'AI builder',
     hit: { x: -3.4, y: 1.5, speed: 40, angle: 5 },
     court: 'flat and quick, just over the tape',
-    off: 'what an agent does. My GIF agent gets six steps, then it has to pick.',
+    off: 'giving a model the wheel. My GIF agent gets six steps. If it has not picked by then, plain code does.',
     see: inCategory('AI & Agents'),
   },
   {
@@ -41,7 +41,7 @@ const SHOTS: {
     role: 'Podcast critic',
     hit: { x: -5.2, y: 2.6, speed: 16, angle: 7 },
     court: 'soft, and it dies just past the net',
-    off: 'what new episodes do. I made a podcast and dropped it after three rounds of listening.',
+    off: 'what new episodes do. I made a podcast and paused it after three rounds of listening.',
     see: { href: '#about', label: 'what was wrong with it' },
   },
   {
@@ -57,7 +57,7 @@ const SHOTS: {
     role: 'Game maker',
     hit: { x: -4.4, y: 2.7, speed: 70, angle: -10 },
     court: 'steep and fast, to end it',
-    off: 'what a frozen game is asking for. My quiz froze at zero in 2019, and now it carries on.',
+    off: 'what a frozen game is asking for. In 2019 my quiz froze when time ran out. Now it carries on.',
     see: inCategory('Games'),
   },
 ];
@@ -68,7 +68,7 @@ export const shots = SHOTS.map((shot) => {
   return {
     ...shot,
     flight,
-    speeds: `${flight.speedAt(0)} km/h off the racket, ${flight.speedAt(0.1)} a tenth of a second later`,
+    speeds: `${flight.speedAt(0)}\u00a0km/h off the racket, down to ${flight.speedAt(0.1)} a tenth of a second later`,
   };
 });
 

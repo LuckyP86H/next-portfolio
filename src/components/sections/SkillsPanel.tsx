@@ -5,13 +5,13 @@ import css from './SkillsPanel.module.css';
 /** The tools, scored like a match: one column a project, one block where it uses the tool. */
 export default function SkillsPanel() {
   return (
-    <section id="skills" data-testid="section-skills" className="section !pt-0" aria-labelledby="skills-title">
+    <section id="skills" data-testid="section-skills" className="section" aria-labelledby="skills-title">
       <div className="wrap grid gap-x-lg gap-y-lg lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 id="skills-title">Kit bag</h2>
           <p className="mt-md max-w-[36ch]">A block for every side project that uses it.</p>
           <p className="mt-md max-w-[36ch] text-muted">
-            Also in the bag, though none of these projects needed them: {alsoPacked.join(', ')}.
+            Also in the bag, though none of these projects use them today: {alsoPacked.join(', ')}.
           </p>
         </div>
         <div className="min-w-0 lg:col-span-8">

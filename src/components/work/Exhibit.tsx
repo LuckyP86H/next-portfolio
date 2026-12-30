@@ -10,6 +10,11 @@ export function OnItsOwnPage({ children }: { children: ReactNode }) {
   return <OwnPage.Provider value>{children}</OwnPage.Provider>;
 }
 
+/** Words that the project's own page has already said by the time its exhibit comes. */
+export function OnTheHomePage({ children }: { children: ReactNode }) {
+  return useContext(OwnPage) ? null : children;
+}
+
 /** The name over an exhibit. On the project's own page the name is taken, so it says what this is. */
 export function ExhibitTitle({ id, small }: { id: string; small?: boolean }) {
   if (useContext(OwnPage)) return <h2 className="text-exhibit print:hidden">Try it</h2>;

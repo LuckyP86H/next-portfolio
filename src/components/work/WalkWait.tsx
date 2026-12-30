@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import Button from '@components/ui/Button';
-import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
+import { ExhibitLinks, ExhibitTitle, OnTheHomePage } from '@components/work/Exhibit';
 import { projectById } from '@content/projects';
 import {
   allDraws,
@@ -161,13 +161,18 @@ export default function WalkWait() {
         <div className={css.text}>
           <ExhibitTitle id={project.id} small />
           <p>
-            At a Toronto bus stop, this 2019 team app told you to walk, wait or call a cab. It no longer runs
-            anywhere, so its decision runs here, on minutes you set. It padded the bus time by a random 1 to 25%,
-            so asking twice can change the answer.
+            <OnTheHomePage>
+              At a Toronto bus stop, this 2019 team app told you to walk, wait or call a cab.{' '}
+            </OnTheHomePage>
+            The bus feed it read is gone, so its decision runs here, on minutes you set. It padded the bus time
+            by a random 1 to 25%, so asking twice can change the answer.
           </p>
-          <p className={css.credit}>
-            With {team.slice(0, -1).join(', ')} and {team[team.length - 1]}. Teammates wrote the decision.
-          </p>
+          <OnTheHomePage>
+            <p className={css.credit}>
+              With {team.slice(0, -1).join(', ')} and {team[team.length - 1]}. I did the import of routes and
+              stops, the favourites and the navigation bar. Teammates wrote the decision.
+            </p>
+          </OnTheHomePage>
         </div>
 
         <div role="group" aria-label="The trip, in minutes" className={css.chart}>

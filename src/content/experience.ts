@@ -30,4 +30,4 @@ export const experience: Job[] = [
   },
 ];
 
-export const conferences = 'BazelCon 2025 and MongoDB.local Toronto 2024.';
+export const conferences = 'Went to BazelCon 2025 and MongoDB.local Toronto 2024.';

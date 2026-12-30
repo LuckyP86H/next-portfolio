@@ -51,7 +51,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       href: 'https://github.com/LuckyP86H/learn-what-rhyme-with-salary#observed-results',
     },
     runs: {
-      title: 'Six ways to lose a worker',
+      title: 'Six runs, four ways to stop a worker',
       items: [
         {
           setup: 'Hardened',
@@ -81,7 +81,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           setup: 'Defaults',
           how: 'sigkill',
           task: 'Dropped, because it was acknowledged when it started',
-          job: 'Stuck until a sweep sent it out again, about 85 s',
+          job: 'Stuck until a sweep sent the chunk out again, finished after about 85 s',
         },
         {
           setup: 'Defaults',
@@ -102,7 +102,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
       {
         label: 'About these numbers',
-        text: 'They come from runs on a laptop with Docker. The work is simulated, the timers were shortened for the test, and timings vary from run to run.',
+        text: 'They come from runs on one computer with Docker. The work is simulated, the timers were shortened for the test, and timings vary from run to run.',
       },
     ],
   },

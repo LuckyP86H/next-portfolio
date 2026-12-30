@@ -34,8 +34,8 @@ export interface Project {
   liveUrl?: string;
   /** The lines that keep the promise in `wont`, word for word. A line of three dots marks a cut. */
   code: { file: string; lines: [first: number, last: number]; commit: string; text: string };
-  /** basePath-relative path of a 16:10 screenshot, and what it shows. */
-  image?: { src: string; alt: string };
+  /** basePath-relative path of a 16:10 screenshot, and what it shows. The caption is for what it does not. */
+  image?: { src: string; alt: string; caption?: string };
   /** For a project with no screen: a real line of its output or settings, shown in place of one. */
   excerpt?: { text: string; caption: string };
   /**
@@ -90,7 +90,7 @@ if (!verdict.ok) {
     short: 'Celery',
     description: 'A side project: kill Celery’s worker processes mid-task and see what survives.',
     details:
-      'A side project for learning how Celery behaves when things go wrong, in a repository named after what rhymes with salary. A pretend job is split into chunks that workers process side by side before a last task merges them. The processing is faked with timers and random numbers, because the plumbing is the point. A script kills a worker mid-chunk, once with hardened settings and once with Celery’s defaults, and it all runs on a laptop with Docker Compose.',
+      'I built this to learn how Celery behaves when things go wrong, in a repository named after what rhymes with salary. A pretend job is split into chunks that workers process side by side before a last task merges them. The processing is faked with timers and random numbers, because the plumbing is the point. A script kills a worker mid-chunk, once with hardened settings and once with Celery’s defaults, and it all runs on one computer with Docker Compose.',
     wont: 'redo a chunk that is already done, however often the queue asks.',
     years: [2026, 2026],
     technologies: ['Python', 'Celery', 'RabbitMQ', 'Redis', 'PostgreSQL', 'FastAPI', 'Docker Compose'],
@@ -122,7 +122,7 @@ if claim.outcome is ClaimOutcome.BUSY:
     short: 'Bookstore',
     description: 'Works out when two listings are the same book, in English or Chinese.',
     details:
-      'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included. It treats a printed ISBN as a claim: the title and author must agree with the reference record before anything is linked automatically. One Cloudflare Worker serves both the React site and the ConnectRPC API, with embeddings from Workers AI and data in Supabase Postgres.',
+      'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included. It treats a printed ISBN as a claim. If the title or the author contradicts the reference record, nothing is linked automatically. One Cloudflare Worker serves both the React site and the ConnectRPC API, with embeddings from Workers AI and data in Supabase Postgres.',
     wont: 'take an ISBN’s word for it.',
     years: [2026, 2026],
     technologies: ['TypeScript', 'ConnectRPC', 'pgvector', 'React', 'Cloudflare Workers', 'Supabase', 'Workers AI'],
@@ -159,7 +159,7 @@ export function bandsPass(bands: AgreementBands): boolean {
       'Shoppers browse, search and check out; managers restock and add products; supervisors see profit by department. The cart cookie holds only product IDs and quantities, and the server re-reads prices and stock at every step, so a sale cannot oversell. Checkout works without JavaScript. An LLM concierge turns plain-words requests into validated filters, and a judgment model scores restock urgency and gates deal and purchase-order proposals. Every AI feature has a labelled, deterministic fallback.',
     wont: 'trust a price that comes from your browser.',
     years: [2019, 2026],
-    technologies: ['Astro', 'Cloudflare Workers', 'D1', 'TypeScript', 'Zod', 'Playwright'],
+    technologies: ['Astro', 'Cloudflare Workers', 'D1', 'TypeScript', 'LLM', 'Zod', 'Playwright'],
     tags: ['Web Apps'],
     githubUrl: 'https://github.com/LuckyP86H/bamazon',
     liveUrl: 'https://bamazon.paulxu155.workers.dev/',
@@ -195,8 +195,8 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
     title: 'GifTastic',
     description: 'Paste a message, get the right reaction GIF.',
     details:
-      'A vision agent searches, looks at one frame of each candidate, and picks one to three clips with reasons and alt text, streamed as it works under strict step and image budgets. Mood suggestions come from a small lexicon, with no AI at all. The GIPHY API key stays on the server, results are cached at the edge, and clips play as MP4, about ten times lighter than GIF. The live demo uses bundled clips with the agent switched off.',
-    wont: 'pick a clip it has not looked at.',
+      'A vision agent searches, looks at one frame of each promising clip, and picks one to three with reasons and alt text, streamed as it works under strict step and image budgets. So far it has only run with a scripted stand-in for the model. Mood suggestions come from a small lexicon, with no AI at all. The GIPHY API key stays on the server, results are cached at the edge, and clips play as MP4, about ten times lighter than GIF. The live demo uses bundled clips with the agent switched off.',
+    wont: 'let the model pick a clip it has not looked at. If it runs out of steps, plain code picks instead.',
     years: [2019, 2026],
     technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Vision LLM', 'SSE'],
     tags: ['AI & Agents'],
@@ -204,7 +204,8 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
     liveUrl: 'https://gif-tastic-dynamic.paulxu155.workers.dev/',
     image: {
       src: '/assets/images/giftastic.webp',
-      alt: 'The agent’s three picks for a message, each with a reason. This is the demo mode, with bundled clips.',
+      alt: 'Three picks for a message, each with a reason. Scripted picks and test patterns stand in for the agent’s.',
+      caption: 'Demo mode: scripted picks and test patterns, not the agent.',
     },
     code: {
       file: 'src/lib/server/agent/agent.ts',
@@ -301,7 +302,7 @@ if (state.clicked.includes(cardId)) {
     description: 'Add up four hidden numbers to hit a target exactly.',
     details:
       'Hit the target exactly with four crystals whose values stay hidden until clicked. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run, so the leaderboard only accepts wins the rules allow. Daily boards are seeded by date and checked with a coin-change solver, which also shows the shortest route on the result screen.',
-    wont: 'deal a board you cannot win. In 2019 it did, about once in 18.',
+    wont: 'deal a board you cannot win. In 2019 it sometimes did.',
     years: [2019, 2026],
     technologies: ['React', 'TypeScript', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
@@ -376,8 +377,8 @@ export function publicView(state: RoomState): PublicRoom {
     short: 'WalkWait',
     description: 'Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.',
     details:
-      'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random 1 to 25% and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. Over 20 minutes it said wait, or cab if the buses were bunched up or missing. The README sketches an integral over the waiting time; the code never got that far. I worked on the database models, stop data, sign-in setup and navigation. Teammates wrote the decision itself.',
-    wont: 'pretend the bus is coming. When it might not be, you walk, or take a cab if it is far.',
+      'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random 1 to 25% and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. Over 20 minutes it said wait, or cab if the buses were bunched up or none was due at your stop. The README sketches an integral over the waiting time; the code never got that far. I worked on the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision itself.',
+    wont: 'pretend the bus is coming. With none due at your stop, you walk, or take a cab if it is far.',
     years: [2019, 2019],
     team: ['Sharon Chien', 'Quang Chieu Nguyen', 'Holland Gronau'],
     technologies: ['React', 'Node.js', 'Express', 'MySQL', 'Passport.js', 'Google Distance Matrix API'],
@@ -406,8 +407,8 @@ const travelMode = getTravelMode(walkTimeCondition, busTimeCondition, busBunchCo
     title: 'Stack Quiz',
     description: 'Twenty seconds a question on backend and data tools. What you miss comes back.',
     details:
-      'Five questions, twenty seconds each, from a bank of 46 on Python, queues, Redis, SQL, statistics and LLMs. The rules are a pure TypeScript engine with no Vue in it, so running out of time is an ordinary state change that a test can check without a browser. The date picks the daily five, so everyone gets the same ones without a server. Questions you miss come back later, spaced further apart each time you get them right. The leaderboard shares the engine’s scoring rules and turns away scores nobody could reach.',
-    wont: 'freeze when the clock hits zero. The 2019 one did.',
+      'Five questions, twenty seconds each. The bank holds 46 on nine topics, from Python and queues to statistics and LLMs. The rules are a pure TypeScript engine with no Vue in it, so running out of time is an ordinary state change that a test can check without a browser. The date picks the daily five, so everyone gets the same ones without a server. Questions you miss come back later, spaced further apart each time you get them right. The leaderboard shares the engine’s scoring rules and turns away scores that do not fit the number of right answers.',
+    wont: 'freeze when time runs out. The 2019 one did.',
     years: [2019, 2026],
     technologies: ['Vue 3', 'TypeScript', 'Pinia', 'Hono', 'Cloudflare Workers', 'D1'],
     tags: ['Games'],
@@ -439,7 +440,7 @@ export function tick(quiz: Quiz, elapsedMs: number): Quiz {
     title: 'illHUEminate',
     description: 'Pick a colour from a photo and a Philips Hue bulb across the room turns that colour.',
     details:
-      'A team project from 2019. Give it a picture and a colour-tagging service sent back its palette as swatches. Clicking one converted it to the CIE xy coordinates Hue bulbs understand and sent it to the bulb over the home network, with a slider for brightness. Submitted pictures were kept in Firebase to fill a carousel. The hosted page no longer works, because the services behind it are switched off. I set up the project and its first page. Teammates wrote the colour code.',
+      'A team project from 2019. Give it a picture and a colour-tagging service sent back its palette as swatches. Clicking one converted it to the CIE xy coordinates Hue bulbs understand and sent it to the bulb over the home network, with a slider for brightness. Submitted pictures were kept in Firebase to fill a carousel. It needs a Hue bulb on the same network, so there is no live demo. I set up the project and its first page. Teammates wrote the colour code.',
     wont: 'take RGB for an answer. Bulbs want a point on a chart from 1931.',
     years: [2019, 2019],
     team: ['Phuoc Phan', 'Sarah Sakhi', 'Holland Gronau'],

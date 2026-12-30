@@ -6,7 +6,7 @@ const KINDS: { name: string; tools: string[] }[] = [
   { name: 'TypeScript', tools: ['TypeScript'] },
   { name: 'Cloudflare Workers', tools: ['Cloudflare Workers', 'Durable Objects', 'Workers AI'] },
   { name: 'SQL databases', tools: ['D1', 'PostgreSQL', 'pgvector', 'SQLite', 'MySQL'] },
-  { name: 'Models and agents', tools: ['AI agents', 'MCP', 'Vision LLM', 'Vercel AI SDK', 'Workers AI'] },
+  { name: 'Models and agents', tools: ['AI agents', 'MCP', 'LLM', 'Vision LLM', 'Vercel AI SDK', 'Workers AI'] },
   { name: 'Python', tools: ['Python', 'FastAPI', 'pytest'] },
   { name: 'Queues and workflows', tools: ['Temporal', 'Celery', 'RabbitMQ'] },
   { name: 'Redis', tools: ['Redis'] },

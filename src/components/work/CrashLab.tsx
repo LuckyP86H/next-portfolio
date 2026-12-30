@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Button from '@components/ui/Button';
-import { ExhibitHeading, ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
+import { ExhibitHeading, ExhibitLinks, ExhibitTitle, OnTheHomePage } from '@components/work/Exhibit';
 import { END, runs, START, type Run, type Work } from '@lib/crash';
 import css from './CrashLab.module.css';
 
@@ -88,9 +88,11 @@ export default function CrashLab() {
       <div className="min-w-0 lg:col-span-4">
         <ExhibitTitle id="learning-celery" />
         <p className="mt-md max-w-[42ch]">
-          A side project for learning what Celery, a job queue for Python, does when one of its worker
-          processes dies halfway through. The job is pretend: eight chunks of timers and random numbers. The
-          crashes are real.
+          <OnTheHomePage>
+            A side project for learning what Celery, a job queue for Python, does when one of its worker
+            processes dies halfway through.{' '}
+          </OnTheHomePage>
+          The job is pretend: eight chunks of timers and random numbers. The crashes are real.
         </p>
         <div className={`needs-js mt-lg ${css.controls}`}>
           <Button onClick={() => setNow(0)}>Kill the worker</Button>
@@ -120,9 +122,10 @@ export default function CrashLab() {
           ))}
         </div>
         <figcaption className="mt-lg max-w-[68ch] text-sm text-band-muted">
-          One mark is one heartbeat, a second apart. A, B and C are workers, and the numbers are chunks. The
-          waits of 10 and 85 seconds come from the project’s recorded runs. The length of a chunk is typical,
-          and it varies from run to run.
+          One mark is one heartbeat, a second apart. A, B and C are workers, and the numbers are chunks. A
+          claim runs out after 10 seconds without a heartbeat. The sweep comes by every 10 seconds and looks
+          for a job that has been silent for 30. The length of a chunk is typical, and it varies from run to
+          run.
         </figcaption>
       </figure>
     </div>

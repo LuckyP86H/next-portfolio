@@ -56,7 +56,7 @@ p { position: absolute; left: 64px; top: 190px; margin: 0; font: 600 44px/1.3 te
 svg { position: absolute; left: 0; bottom: 0; }
 </style>
 <h1>Paul Xu</h1>
-<p>Software engineer in Toronto.<br>Twelve side projects, half of them playable.</p>
+<p>Software engineer in Toronto.<br>Twelve side projects, five of them playable.</p>
 <svg width="1200" height="360" viewBox="${view.left} ${view.floor - view.width * 0.3} ${view.width} ${view.width * 0.3}" overflow="visible">
   <path d="M${view.left} 3H${view.left + view.width}" stroke="${ink}" stroke-width="6"/>
   <path d="M0 0V${-cm(COURT.net)}" stroke="${ink}" stroke-width="4"/>

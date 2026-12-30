@@ -16,8 +16,8 @@ export default function Work() {
       <div className="wrap pt-[var(--section-gap)]">
         <h2 id="work-title">Side projects</h2>
         <p className="mt-md max-w-[46ch] text-lead">
-          {capital(spell(projects.length))} of them, and none comes from a job. {capital(spell(rebuilt))} are
-          things I first built in 2019 and went back to rebuild in 2026.
+          {capital(spell(projects.length))} of them, none from a job. {capital(spell(rebuilt))} I first built in
+          2019 and rebuilt in 2026.
         </p>
       </div>
       {/* On paper there is nothing to try, and the list that follows says the rest. */}

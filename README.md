@@ -1,6 +1,6 @@
 # next-portfolio
 
-Paul Xu's portfolio: a badminton rally that introduces Paul, twelve side projects (half of them
+Paul Xu's portfolio: a badminton rally that introduces Paul, twelve side projects (five of them
 playable on the page), a page for each one, and a serve you can try at the end. Light, dark and eye
 care themes. A Next.js static site.
 

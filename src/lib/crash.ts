@@ -3,14 +3,17 @@
  * are counted from the kill. The project's workers send one heartbeat a second while they work, so
  * a stretch of work can be drawn as its heartbeats.
  *
- * Recorded: eight chunks on two workers, the kill at four done, a new worker five seconds later,
- * the ten-second lease, and a sweep at about 85 seconds. How long each chunk takes is not
- * recorded, only its range (five to ten seconds), so those lengths are typical ones.
+ * Recorded: eight chunks on two workers, the kill at four done, a new worker five seconds later
+ * and the ten-second lease. The README gives the second run about 85 seconds, but from the start of
+ * the script and not from the kill. So the sweep stands where that test's settings put it: every
+ * ten seconds it looks for a job that has been silent for thirty, and the other chunks end at
+ * twelve, which makes it 42 to 52. How long a chunk takes is known only as a range (five to ten
+ * seconds), so those lengths are typical ones.
  */
 export const START = -9;
-export const END = 95;
+export const END = 58;
 export const LEASE = 10;
-export const SWEEP = 85;
+export const SWEEP = 45;
 
 export type Work = { chunk: number; worker: 0 | 1 | 2; from: number; to: number };
 
@@ -31,8 +34,6 @@ export type Run = {
   log: { at: number; when: string; text: string }[];
   /** Heartbeats the lease waits for in vain. */
   missed: number;
-  /** When the job is finished. */
-  done: number;
 };
 
 export const runs: Run[] = [
@@ -40,7 +41,6 @@ export const runs: Run[] = [
     name: 'Hardened settings',
     work: [...both, { chunk: 5, worker: 2, from: 11, to: 18 }],
     missed: LEASE,
-    done: 18,
     log: [
       { at: 0, when: '0 s', text: 'Worker A dies. It never said chunk 5 was done, so the queue still has it.' },
       { at: LEASE, when: '10 s', text: 'Ten heartbeats missed. A’s claim runs out and another worker takes the chunk.' },
@@ -49,13 +49,12 @@ export const runs: Run[] = [
   },
   {
     name: 'Celery’s defaults',
-    work: [...both, { chunk: 5, worker: 1, from: SWEEP, to: 92 }],
+    work: [...both, { chunk: 5, worker: 1, from: SWEEP, to: 52 }],
     missed: 0,
-    done: 92,
     log: [
       { at: 0, when: '0 s', text: 'Worker A dies. The queue forgot chunk 5 the moment A started it.' },
       { at: 13, when: 'Then', text: 'The other chunks finish. The job waits for chunk 5, and nothing in Celery notices.' },
-      { at: SWEEP, when: 'About 85 s', text: 'A clean-up sweep finds the stuck job and sends chunk 5 out again.' },
+      { at: SWEEP, when: 'About 45 s', text: 'A clean-up sweep finds the stuck job and sends chunk 5 out again.' },
     ],
   },
 ];
