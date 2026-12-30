@@ -5,10 +5,7 @@ import Newsroom from '@components/work/Newsroom';
 import StackQuiz from '@components/work/StackQuiz';
 import WalkWait from '@components/work/WalkWait';
 import { projects } from '@content/projects';
-
-const COUNTS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const spell = (n: number) => COUNTS[n] ?? String(n);
-const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
+import { capital, spell } from '@lib/words';
 
 /** Six of the side projects, each with something to look at or play with. */
 export default function Work() {
@@ -36,10 +33,10 @@ export default function Work() {
       </div>
       <div className="bg-paper-2">
         <div className="wrap section grid gap-2xl lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-7">
+          <div className="min-w-0 lg:col-span-6 xl:col-span-7">
             <StackQuiz />
           </div>
-          <div className="min-w-0 lg:col-span-5">
+          <div className="min-w-0 lg:col-span-6 xl:col-span-5">
             <HueBulb />
           </div>
           <div className="min-w-0 lg:col-span-12">

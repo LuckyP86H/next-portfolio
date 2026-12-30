@@ -1,0 +1,306 @@
+.exhibit {
+  container-type: inline-size;
+}
+
+.field {
+  position: relative;
+  margin-block: var(--space-md) var(--space-2xs);
+}
+
+.play {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: var(--space-sm);
+  padding: var(--space-md) var(--space-sm) 0;
+}
+
+/* Twenty slabs stand on the floor line, one for every second. The number stands on the slabs, so it
+   comes down one with each that goes. */
+.clock {
+  --digits: 2rem;
+  container-type: size;
+  position: relative;
+}
+
+.clock > * {
+  --pitch: calc((100cqh - 0.7 * var(--digits) - var(--space-xs)) / 20);
+  position: absolute;
+  left: 0;
+}
+
+/* Whole pixels keep the gaps between the slabs even. */
+@supports (width: round(down, 1px, 1px)) {
+  .clock > * {
+    --pitch: round(down, (100cqh - 0.7 * var(--digits) - var(--space-xs)) / 20, 1px);
+  }
+}
+
+.clock > i {
+  bottom: calc(var(--i) * var(--pitch) + 3px);
+  width: 100%;
+  height: calc(var(--pitch) - 3px);
+  background: var(--color-accent);
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    opacity var(--dur-short) var(--ease-out);
+  /* A new question builds the stack again from the floor up. */
+  transition-delay: calc(var(--i) * 10ms);
+}
+
+.clock > .out {
+  opacity: 0;
+  transform: translateX(-20%);
+  transition-delay: 0s;
+}
+
+.waiting > i {
+  border: 1px solid var(--color-court-ink);
+  background: none;
+}
+
+/* The seconds left over when you answered. They are what the points for speed are made of. */
+.stopped > i:not(.out) {
+  background: var(--color-court-ink);
+}
+
+/* The box is exactly as tall as the digits, so they stand on the slab and not above it. */
+.seconds {
+  bottom: var(--space-xs);
+  font: 900 var(--digits) / 0.7 var(--font-display);
+  font-variation-settings: 'CASL' 1;
+  letter-spacing: -0.045em;
+  transform: translateY(calc(var(--left) * var(--pitch) * -1));
+  transform-origin: 0 100%;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.seconds b {
+  display: inline-block;
+  font-weight: inherit;
+  transform-origin: 0 100%;
+}
+
+.low .seconds {
+  color: var(--color-accent);
+  transform: translateY(calc(var(--left) * var(--pitch) * -1)) scale(1.75);
+}
+
+.low .seconds b {
+  animation: thump 260ms var(--ease-out);
+}
+
+@keyframes thump {
+  from {
+    transform: scale(1.25);
+  }
+}
+
+.cards {
+  display: grid;
+  min-width: 0;
+  padding-bottom: var(--space-md);
+}
+
+.cards > *,
+.room > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.room {
+  display: grid;
+  visibility: hidden;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+}
+
+.lead {
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* The longest word of code, with its comma, then fits beside the stack on a 320px phone. */
+.lead code {
+  font-size: 0.9em;
+}
+
+.word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.prices {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.prices li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  line-height: 1.3;
+}
+
+.prices b {
+  font-family: var(--font-mono);
+  font-variation-settings: 'MONO' 1;
+  text-align: right;
+}
+
+.rows,
+.sheet {
+  border: var(--rule-bar) solid var(--color-court-ink);
+}
+
+.rows > li + li {
+  border-top: var(--rule-bar) solid var(--color-court-ink);
+}
+
+.row {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  line-height: 1.3;
+  text-align: left;
+}
+
+button.row:hover {
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+button.row:active {
+  transform: translateY(1px);
+}
+
+button.row[aria-disabled='true'] {
+  background: none;
+  cursor: default;
+  transform: none;
+}
+
+.right {
+  background: var(--color-court-ink);
+  color: var(--color-court);
+}
+
+.mark {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.total {
+  font: 900 var(--text-section) / 1.08 var(--font-display);
+  font-variation-settings: 'CASL' 1;
+  letter-spacing: -0.045em;
+}
+
+/* Six boxes, like the grid the game gives you to share: points, a cross, or nothing at all. */
+.sheet {
+  display: grid;
+  max-width: 24rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.sheet li {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  font: 700 var(--text-sm) / 1 var(--font-mono);
+  font-variation-settings: 'MONO' 1;
+}
+
+.sheet li + li {
+  border-left: var(--rule-bar) solid var(--color-court-ink);
+}
+
+.sheet .right + .right {
+  border-left-color: var(--color-court);
+}
+
+.floor {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm) var(--space-md);
+  border-top: var(--rule-court) solid var(--color-court-ink);
+  background: var(--color-court-2);
+  line-height: 1.4;
+}
+
+.say {
+  display: grid;
+}
+
+.say > * {
+  grid-area: 1 / 1;
+  text-wrap: balance;
+}
+
+.unseen {
+  visibility: hidden;
+}
+
+.action {
+  min-height: 48px;
+}
+
+@container (min-width: 30rem) {
+  .play {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    column-gap: var(--space-lg);
+    padding-inline: var(--space-md);
+  }
+
+  .clock {
+    --digits: 3.5rem;
+  }
+
+  .floor {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .say {
+    align-items: center;
+  }
+
+  .action {
+    min-width: 11rem;
+    text-align: right;
+  }
+}
+
+@media (forced-colors: active) {
+  .clock > i {
+    border: 1px solid CanvasText;
+  }
+
+  .clock:not(.waiting) > i {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  /* Otherwise the plate behind forced text covers the slab under the number. */
+  .clock .seconds {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .right {
+    outline: 4px solid Highlight;
+    outline-offset: -4px;
+  }
+}
