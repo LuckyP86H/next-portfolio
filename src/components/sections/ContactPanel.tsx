@@ -51,7 +51,10 @@ export default function ContactPanel() {
     }
     const subject = encodeURIComponent(`Portfolio message from ${form.name.trim()}`);
     const body = encodeURIComponent(`${form.message.trim()}\n\n${form.name.trim()} <${form.email.trim()}>`);
-    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    // Assembled again here, in case the form is sent before useEmail's effect has run:
+    // a mailto with nobody on it would open an empty message.
+    const recipient = email || [site.emailUser, site.emailHost].join('@');
+    window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
     setStatus('sent');
     window.setTimeout(() => setStatus('idle'), 4000);
   };
@@ -143,7 +146,9 @@ export default function ContactPanel() {
             'Message',
             <textarea id="message" name="message" rows={5} onChange={handleChange} {...shared('message')} />
           )}
-          <Button type="submit" className="w-full">
+          {/* Off until the address is assembled: before that (or without script) a submit
+              would put the message in the address bar instead of a mail app. */}
+          <Button type="submit" className="w-full" disabled={!email}>
             {status === 'sent' ? 'Opening your mail app…' : 'Send message'}
           </Button>
           <p className="text-sm text-muted">Opens in your default mail app.</p>
