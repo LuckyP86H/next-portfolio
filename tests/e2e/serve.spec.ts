@@ -43,7 +43,8 @@ test.describe('The serve at the end of the page', () => {
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 90, y + 60, { steps: 4 });
-    await expect(call.last()).toHaveText(/km\/h at 34°$/);
+    // Safari reports the pointer in whole pixels, which moves the angle by up to a degree.
+    await expect(call.last()).toHaveText(/km\/h at 3[345]°$/);
     await page.mouse.move(x, y, { steps: 4 });
     await page.mouse.up();
     await expect(page.getByText('Pull the racket back and let go.')).toBeVisible();

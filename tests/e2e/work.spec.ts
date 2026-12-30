@@ -12,8 +12,9 @@ test('the newsroom shows its front page in each language', async ({ page }) => {
 });
 
 test('the Celery crash replays and comes back to the whole picture', async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: 0 });
   await open(page);
+  await page.clock.pauseAt(3_600_000); // or it runs on by itself between two steps
   const work = page.getByTestId('section-work');
   const rescue = work.getByText('A clean-up sweep finds the stuck job');
   await work.getByRole('button', { name: 'Kill the worker' }).click();
