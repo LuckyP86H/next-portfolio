@@ -1,103 +1,152 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
-import ProjectDialog from '@components/sections/ProjectDialog';
-import { projects, projectCategories, projectHash } from '@content/projects';
-import { basePath } from '@content/site';
-import { useSelectedProject } from '@lib/useSelectedProject';
+import { useEffect, useRef, useState } from 'react';
+import Picture from '@components/ui/Picture';
+import Wont from '@components/ui/Wont';
+import { projectCategories, projectPath, projects, yearsOf } from '@content/projects';
+import { capital, spell } from '@lib/words';
+import css from './ProjectIndex.module.css';
 
-/** Every project, strongest first. The whole entry opens the details. */
+/** Short enough for the five filters to share one line on a phone. */
+const LABELS: Record<string, string> = { 'AI & Agents': 'AI', 'Backend & Systems': 'Backend', 'Web Apps': 'Web' };
+const labelOf = (category: string) => LABELS[category] ?? category;
+
+/**
+ * Every project, strongest first, as lines to scan. The whole line leads to the project's page. On
+ * a wide screen one picture stands beside the list and shows the line that is being looked at.
+ */
 export default function ProjectIndex() {
   const [filter, setFilter] = useState('All');
-  const { selected, show, close } = useSelectedProject();
+  const [active, setActive] = useState(projects[0].id);
+  const list = useRef<HTMLUListElement>(null);
+
   const matching = filter === 'All' ? projects : projects.filter((p) => p.tags.includes(filter));
-  // Previous and next walk the list on screen, or all of them for a project outside the filter.
-  const order = selected && matching.includes(selected) ? matching : projects;
+  const shown = matching.find((p) => p.id === active) ?? matching[0];
+
+  const keyboardIsHere = () => !!list.current?.querySelector(':focus-visible');
+
+  // The picture also follows the scroll, for a touch screen and for a mouse that rests elsewhere: it
+  // shows the line under the pointer, or else the one just above the middle of the screen.
+  useEffect(() => {
+    let frame = 0;
+    const follow = () => {
+      frame = 0;
+      const rows = list.current;
+      if (!rows || rows.querySelector(':focus-visible')) return;
+      // A tapped line keeps its hover on a touch screen, so there it means nothing.
+      const pointed = window.matchMedia('(hover: hover)').matches && rows.querySelector('li:hover');
+      const height = window.innerHeight * 0.4;
+      if (!pointed && rows.getBoundingClientRect().top > height) return;
+      const row = pointed || Array.from(rows.children).find((r) => r.getBoundingClientRect().bottom > height);
+      if (row instanceof HTMLElement && row.dataset.id) setActive(row.dataset.id);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(follow);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    schedule(); // Back and reload can start in the middle of the list.
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+    };
+  }, []);
 
   return (
-    <section id="projects" data-testid="section-projects" className="section" aria-labelledby="projects-title">
-      <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-lg">
-          <h2 id="projects-title">All {projects.length} projects</h2>
-          <div className="flex flex-wrap gap-xs" role="group" aria-label="Filter projects by category">
+    <section
+      id="projects"
+      data-testid="section-projects"
+      className="on-court section"
+      aria-labelledby="projects-title"
+    >
+      <div className={`wrap ${css.index}`}>
+        <div className={css.head}>
+          <h2 id="projects-title">
+            {matching.length === projects.length
+              ? `All ${spell(projects.length)}`
+              : `${capital(spell(matching.length))} of ${spell(projects.length)}`}
+          </h2>
+          <div role="group" aria-label="Filter the projects" className={`needs-js segmented ${css.filter}`}>
             {projectCategories.map((category) => (
               <button
                 key={category}
                 type="button"
                 onClick={() => setFilter(category)}
                 aria-pressed={filter === category}
-                className={`min-h-[44px] rounded border-bar px-md font-display uppercase ${
-                  filter === category
-                    ? 'border-accent bg-accent text-accent-ink'
-                    : 'border-ink text-ink hover:bg-paper-2'
-                }`}
               >
-                {category}
+                {labelOf(category)}
               </button>
             ))}
           </div>
+          <p role="status" className="sr-only">
+            {labelOf(filter)}: {matching.length} projects.
+          </p>
         </div>
 
-        <ul className="mt-xl grid gap-x-lg gap-y-xl sm:grid-cols-2 xl:grid-cols-3">
-          {matching.map((project) => (
-            <li key={project.id} className="entry relative">
-              {project.image && (
-                <div className="relative aspect-[5/2] overflow-hidden rounded bg-court">
-                  <Image
-                    src={`${basePath}${project.image.src}`}
-                    alt=""
-                    fill
-                    sizes="(max-width: 40rem) 100vw, (max-width: 60rem) 50vw, 420px"
-                    className="cover object-cover"
-                  />
-                </div>
-              )}
-              <h3 className="mt-md">
-                <button
-                  type="button"
-                  data-project={project.id}
-                  onClick={() => {
-                    window.location.hash = projectHash(project.id);
-                  }}
-                  aria-label={`Open details for ${project.title}${project.liveUrl ? ' (live demo)' : ''}`}
-                  className="min-h-[44px] text-left uppercase after:absolute after:inset-0"
-                >
-                  {project.title}
-                </button>
-              </h3>
-              <p className="mt-xs">{project.description}</p>
-              {/* Above the entry's stretched button, so these stay their own links. */}
-              <div className="relative z-10 mt-auto flex gap-lg self-start pt-sm text-sm">
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link target"
-                  aria-label={`Repository for ${project.title}`}
-                >
-                  Repository
-                </a>
-                {project.liveUrl && (
+        <div className={css.body}>
+          <ul ref={list} className={css.list}>
+            {matching.map((project) => (
+              <li
+                key={project.id}
+                data-id={project.id}
+                data-shown={project === shown || undefined}
+                className={css.row}
+                onFocus={() => setActive(project.id)}
+                onPointerMove={() => setActive(project.id)}
+                // Lines also pass under a resting pointer while the keyboard scrolls the list.
+                onPointerEnter={() => keyboardIsHere() || setActive(project.id)}
+              >
+                <h3 className={css.title}>
+                  <a href={projectPath(project.id)} data-project={project.id} className={css.open}>
+                    {project.title}
+                    <i aria-hidden className={css.cursor} />
+                  </a>
+                </h3>
+                <p className={css.what}>{project.description}</p>
+                <Wont project={project} className={css.wont} />
+                <p className={css.years}>{yearsOf(project)}</p>
+                {/* Above the stretched link, so these stay links of their own. */}
+                <div className={css.links}>
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link target"
+                      aria-label={`Live demo of ${project.title}`}
+                    >
+                      Live demo
+                    </a>
+                  )}
                   <a
-                    href={project.liveUrl}
+                    href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="link target"
-                    aria-label={`Live demo of ${project.title}`}
+                    aria-label={`Code of ${project.title}`}
                   >
-                    Live demo
+                    Code
                   </a>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+                </div>
+              </li>
+            ))}
+          </ul>
 
-      {selected && (
-        <ProjectDialog project={selected} order={order} onShow={show} onClose={close} />
-      )}
+          {/* For the eye only: the same picture is described on the project's page. */}
+          <div aria-hidden className={css.preview}>
+            {projects.map((project) => (
+              <a
+                key={project.id}
+                href={projectPath(project.id)}
+                tabIndex={-1}
+                data-shown={project === shown || undefined}
+              >
+                {/* Lazy, or a phone would fetch every picture and show none. */}
+                <Picture project={project} alt="" loading="lazy" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * More detail for the lead projects, shown in their dialogs and keyed to the ids in projects.ts.
+ * More detail for the lead projects, shown on their own pages and keyed to the ids in projects.ts.
  *
  * Every line here comes from the project's own repository (the `source` link), not from this
  * site. Numbers are results that repository records; keep the caveat next to them.

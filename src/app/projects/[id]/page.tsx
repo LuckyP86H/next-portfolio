@@ -7,8 +7,9 @@ import Picture from '@components/ui/Picture';
 import Wont from '@components/ui/Wont';
 import { OnItsOwnPage } from '@components/work/Exhibit';
 import { caseStudies, type CaseStudy } from '@content/case-studies';
-import { projectById, projectPath, projects, yearsOf } from '@content/projects';
+import { projectById, projectPath, projects, promiseOf, yearsOf } from '@content/projects';
 import { basePath, home, site, siteUrl } from '@content/site';
+import { spell } from '@lib/words';
 import css from './page.module.css';
 
 type Props = { params: Promise<{ id: string }> };
@@ -17,7 +18,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => projects.map(({ id }) => ({ id }));
 
 /** Stands in for the screenshot of a project whose screenshot can be switched. */
-const PICTURES: Record<string, ComponentType> = {
+const PICTURES: Record<string, ComponentType<{ first?: boolean }>> = {
   'news-fit-to-scrape': dynamic(() => import('@components/work/Newsroom').then((m) => m.FrontPages)),
 };
 
@@ -25,7 +26,9 @@ const PICTURES: Record<string, ComponentType> = {
 const EXHIBITS: Record<string, { Exhibit: ComponentType; field: string }> = {
   'learning-celery': { Exhibit: dynamic(() => import('@components/work/CrashLab')), field: 'on-band' },
   'smart-bookstore': { Exhibit: dynamic(() => import('@components/work/Bookstore')), field: '' },
+  'trivia-game': { Exhibit: dynamic(() => import('@components/work/StackQuiz')), field: '' },
   walkwaitapp: { Exhibit: dynamic(() => import('@components/work/WalkWait')), field: 'bg-paper-2' },
+  'ill-hue-minate': { Exhibit: dynamic(() => import('@components/work/HueBulb')), field: 'bg-paper-2' },
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -126,7 +129,7 @@ export default async function ProjectPage({ params }: Props) {
             <Wont project={project} />
           </div>
           <div className={css.picture}>
-            {Pages ? <Pages /> : <Picture project={project} alt={project.image?.alt ?? ''} />}
+            {Pages ? <Pages first /> : <Picture project={project} alt={project.image?.alt ?? ''} />}
           </div>
           <div className={css.see}>
             <p>
@@ -145,7 +148,8 @@ export default async function ProjectPage({ params }: Props) {
 
       {Exhibit && (
         <div className={field}>
-          <div className="wrap section">
+          {/* On a field of its own it needs room below. On the page's paper, what follows brings it. */}
+          <div className={`wrap section ${field ? '' : '!pb-0'}`}>
             <OnItsOwnPage>
               <Exhibit />
             </OnItsOwnPage>
@@ -153,7 +157,7 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       )}
 
-      <div className={`wrap section ${css.blocks}`}>
+      <div className="wrap section">
         <Block title="How it works">
           <p>{project.details}</p>
         </Block>
@@ -161,8 +165,8 @@ export default async function ProjectPage({ params }: Props) {
         <Block title="Built with">
           <p>{project.technologies.join(', ')}</p>
         </Block>
-        <Block title="From the code">
-          <CodeBlock code={project.snippet} language={project.language} />
+        <Block title={`Why it won’t ${promiseOf(project)}`}>
+          <CodeBlock project={project} />
         </Block>
       </div>
 
@@ -173,7 +177,7 @@ export default async function ProjectPage({ params }: Props) {
             {next.description}
           </a>
           <Button href={`${basePath}/#projects`} variant="quiet">
-            All twelve
+            All {spell(projects.length)}
           </Button>
         </div>
       </nav>

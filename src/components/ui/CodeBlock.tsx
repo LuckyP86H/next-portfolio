@@ -1,70 +1,81 @@
+import { codeUrl, type Project } from '@content/projects';
+
 /**
  * Dependency-free syntax highlighter. A single-pass tokenizer classifies comments,
- * strings, numbers and keywords, then renders them as spans. Enough for the JS/TS/Python
- * excerpts in projects.ts while keeping the static bundle lean (no Prism/Shiki).
+ * strings, numbers and keywords, then renders them as spans. Enough for the excerpts
+ * in projects.ts while keeping the static bundle lean (no Prism/Shiki).
  */
 
-const KEYWORDS = [
-  'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'import',
-  'from', 'export', 'default', 'class', 'new', 'await', 'async', 'public', 'private',
-  'protected', 'static', 'void', 'int', 'long', 'double', 'boolean', 'true', 'false',
-  'null', 'undefined', 'def', 'self', 'extends', 'implements', 'interface', 'type',
-  'enum', 'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally', 'throw',
-  'in', 'of', 'do', 'package', 'final', 'this', 'super', 'yield', 'with', 'as', 'record',
-];
+type Grammar = { comment: RegExp; string: RegExp; words: string };
 
-const PATTERN = new RegExp(
-  [
-    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)', // 1: comment
-    '("(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|`(?:\\\\.|[^`\\\\])*`)', // 2: string
-    '(\\b\\d[\\d_.]*\\b)', // 3: number
-    '\\b(' + KEYWORDS.join('|') + ')\\b', // 4: keyword
-  ].join('|'),
-  'g'
-);
-
-const LANGUAGES: Record<string, string> = {
-  javascript: 'JavaScript',
-  typescript: 'TypeScript',
-  python: 'Python',
+const SCRIPT = {
+  comment: /\/\/.*|\/\*[\s\S]*?\*\//,
+  string: /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/,
+  words:
+    'as async await break case catch class const continue default do else enum export extends false finally for from function if implements import in interface let new null of return static switch this throw true try type undefined var void while yield',
 };
 
-type Token = { value: string; cls: string };
+/** By file extension. A comment in one language is a colour or a plain name in another. */
+const GRAMMARS: Record<string, Grammar> = {
+  js: SCRIPT,
+  ts: SCRIPT,
+  py: {
+    comment: /#.*/,
+    string: /"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/,
+    words:
+      'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None not or pass raise return self True try while with yield',
+  },
+};
 
-function tokenize(code: string): Token[] {
-  const tokens: Token[] = [];
+const NUMBER = /\b0x[\da-fA-F]+\b|\b\d[\d_]*(?:\.\d+)?\b/;
+/** `Array.from` is a name, not the keyword. */
+const PROPERTY = /\.\w+/;
+
+/** Splits code into spans. Whichever token starts first wins, so a # inside a string stays a string. */
+function tokenize(code: string, extension: string) {
+  const tokens: { value: string; cls: string }[] = [];
+  const grammar = GRAMMARS[extension];
+  // A language with no grammar is shown plain rather than coloured by another one's rules.
+  if (!grammar) return [{ value: code, cls: '' }];
+
+  const pattern = new RegExp(
+    `(${grammar.comment.source})|(${grammar.string.source}|${NUMBER.source})|${PROPERTY.source}|\\b(${grammar.words
+      .split(' ')
+      .join('|')})\\b`,
+    'g'
+  );
   let last = 0;
   let match: RegExpExecArray | null;
-  PATTERN.lastIndex = 0;
-
-  while ((match = PATTERN.exec(code)) !== null) {
+  while ((match = pattern.exec(code)) !== null) {
+    const [value, comment, literal, word] = match;
     if (match.index > last) tokens.push({ value: code.slice(last, match.index), cls: '' });
-    let cls = '';
-    if (match[1]) cls = 'italic text-muted';
-    else if (match[2] || match[3]) cls = 'text-code';
-    else if (match[4]) cls = 'font-medium';
-    tokens.push({ value: match[0], cls });
-    last = match.index + match[0].length;
+    tokens.push({ value, cls: comment ? 'text-muted' : literal ? 'text-code' : word ? 'font-semibold text-ink' : '' });
+    last = match.index + value.length;
   }
   if (last < code.length) tokens.push({ value: code.slice(last), cls: '' });
   return tokens;
 }
 
-export default function CodeBlock({ code, language }: { code: string; language: string }) {
-  const name = LANGUAGES[language] ?? language;
+/** The project's lines, under a link to where they are. */
+export default function CodeBlock({ project }: { project: Project }) {
+  const { file, lines, text } = project.code;
 
   return (
     <figure className="min-w-0 border-t-bar border-ink bg-paper">
-      <figcaption className="px-md pt-sm text-sm text-muted">{name} excerpt</figcaption>
+      <figcaption className="px-md pt-2xs text-sm">
+        <a href={codeUrl(project)} target="_blank" rel="noopener noreferrer" className="link target">
+          {file}, lines {lines[0]} to {lines[1]}
+        </a>
+      </figcaption>
       {/* Focusable so the arrow keys can scroll long lines. */}
       <pre
         tabIndex={0}
         role="region"
-        aria-label={`${name} code excerpt`}
-        className="overflow-x-auto p-md font-mono text-sm text-ink-2"
+        aria-label={`Code from ${file}`}
+        className="overflow-x-auto px-md pb-md pt-xs font-mono text-sm text-ink-2"
       >
         <code>
-          {tokenize(code.replace(/\t/g, '  ')).map((token, i) => (
+          {tokenize(text, file.split('.').pop()!).map((token, i) => (
             <span key={i} className={token.cls}>
               {token.value}
             </span>

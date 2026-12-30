@@ -1,7 +1,8 @@
 # next-portfolio
 
 Paul Xu's portfolio: a badminton rally that introduces Paul, twelve side projects (half of them
-playable on the page) and a page for each one. Light, dark and eye care themes. A Next.js static site.
+playable on the page), a page for each one, and a serve you can try at the end. Light, dark and eye
+care themes. A Next.js static site.
 
 There is a version for terminals too:
 
@@ -29,10 +30,13 @@ is in `src/components/work/`.
 | Jobs and conferences                     | `experience.ts`   |
 | Projects, strongest first                | `projects.ts`     |
 | More detail for a project's own page     | `case-studies.ts` |
+| The Stack Quiz questions                 | `quiz.ts`         |
 | The rows of the kit bag                  | `skills.ts`       |
 
 A new entry in `projects.ts` gets its own page, a place in the list and a column in the kit bag. Then:
 
+- Finish the sentence "It won't" in `wont`, and copy the lines that make it true into `code`, word for
+  word, with their file and commit.
 - Check the entry against the project's repository and set its `verified` date.
   `npm run projects:check` lists entries whose repository has changed since.
 - Run `node scripts/share-image.cjs` to draw the picture shown when its link is shared.

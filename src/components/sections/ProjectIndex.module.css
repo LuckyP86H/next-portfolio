@@ -1,0 +1,198 @@
+.index {
+  container: index / inline-size;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-md) var(--space-lg);
+}
+
+.filter {
+  flex-wrap: wrap;
+}
+
+.filter button {
+  flex: 1 1 auto;
+}
+
+.body {
+  margin-top: var(--space-lg);
+}
+
+/* Two lines or twelve, the list keeps a screen of its own, so filtering never pulls the next
+   section up under the buttons. */
+.list {
+  container: list / inline-size;
+  min-height: min(100svh - var(--header-height), 44rem);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template: 'title title' auto 'what what' auto 'wont wont' auto 'years links' auto / 1fr auto;
+  align-items: baseline;
+  padding-block: var(--space-md) var(--space-xs);
+}
+
+.title {
+  grid-area: title;
+}
+
+.what {
+  grid-area: what;
+  margin-top: var(--space-2xs);
+  color: var(--color-court-muted);
+}
+
+.wont {
+  grid-area: wont;
+  margin-top: var(--space-2xs);
+  font-weight: 500;
+}
+
+.years {
+  grid-area: years;
+  color: var(--color-court-muted);
+  font-size: var(--text-sm);
+}
+
+.links {
+  position: relative;
+  display: flex;
+  grid-area: links;
+  gap: var(--space-lg);
+  font-size: var(--text-sm);
+}
+
+/* The words end on the edge of the column, and the rest of the target lies to their left. */
+.links a {
+  justify-content: flex-end;
+}
+
+/* Underlined like any link, because on a phone nothing else says that a title can be pressed. */
+.open {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* The whole line is the link. */
+.open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.cursor,
+.preview {
+  display: none;
+}
+
+@container index (max-width: 21rem) {
+  .filter {
+    font-size: var(--text-sm);
+  }
+
+  .filter button {
+    padding-inline: var(--space-xs);
+  }
+}
+
+@container index (min-width: 44rem) {
+  .head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}
+
+/* The years stand in the margin, so all the limits start on an edge of their own. */
+@container list (min-width: 34rem) {
+  .row {
+    grid-template: 'title title links' auto 'what what what' auto 'years wont wont' auto / 9rem minmax(0, 1fr) auto;
+    padding-bottom: var(--space-md);
+  }
+
+  /* 44px tall on a line of 29px: the rest reaches into the padding. */
+  .links {
+    margin-block: calc(-1 * var(--space-xs));
+  }
+}
+
+@container index (min-width: 56rem) {
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-2xl);
+  }
+
+  /* The opening's block cursor, on the line whose picture is up. It takes no room of its own. */
+  .cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 0.82em;
+    margin: 0 -0.7em -0.1em 0.2em;
+    background: var(--color-accent);
+    visibility: hidden;
+  }
+
+  .row[data-shown] .cursor {
+    visibility: visible;
+  }
+
+  .preview {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-lg));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, (100svh - var(--header-height) - 2 * var(--space-lg)) * 1.6);
+    align-self: start;
+    margin-top: var(--space-md);
+  }
+
+  .preview a {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  /* The name lets the picture travel to its place on the project's page (globals.css). */
+  .preview a[data-shown] {
+    visibility: visible;
+    view-transition-name: picture;
+  }
+
+  .preview figure {
+    height: 100%;
+  }
+}
+
+/* Here the cursor and the picture say it, and the underline waits for the pointer. */
+@media (hover: hover) {
+  @container index (min-width: 56rem) {
+    .row:not(:hover) .open {
+      text-decoration: none;
+    }
+  }
+}
+
+/* Without scripts it cannot follow, so it stays beside the first line, whose picture it is. */
+@media (scripting: none) {
+  .preview {
+    position: static;
+  }
+}
+
+@media (forced-colors: active) {
+  .cursor {
+    background: Highlight;
+  }
+}
+
+@media print {
+  .list {
+    min-height: 0;
+  }
+
+  .preview {
+    display: none;
+  }
+}

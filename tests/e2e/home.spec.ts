@@ -110,7 +110,7 @@ test.describe('The opening', () => {
     await type('theme dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await type('open letter guess');
-    await expect(page.getByRole('dialog', { name: 'Letter Guess' })).toBeVisible();
+    await expect(page).toHaveURL(/\/projects\/letter-guess$/);
   });
 
   test('keeps its buttons in place on a phone', async ({ page }) => {

@@ -9,7 +9,7 @@ import { basePath } from './site';
  * against the repo. `npm run projects:check` compares that date with the last
  * change to each repo's default branch and lists the entries that have gone stale.
  *
- * Each project carries a representative `snippet` for its page, plus an optional `image`: a
+ * Each project makes a promise (`wont`) and shows the `code` that keeps it. An optional `image` is a
  * screenshot of the real thing, never artwork. `liveUrl` is only for a site that works; some
  * projects run locally or are no longer deployed.
  */
@@ -32,8 +32,8 @@ export interface Project {
   tags: string[];
   githubUrl: string;
   liveUrl?: string;
-  language: string;
-  snippet: string;
+  /** The lines that keep the promise in `wont`, word for word. A line of three dots marks a cut. */
+  code: { file: string; lines: [first: number, last: number]; commit: string; text: string };
   /** basePath-relative path of a 16:10 screenshot, and what it shows. */
   image?: { src: string; alt: string };
   /** For a project with no screen: a real line of its output or settings, shown in place of one. */
@@ -59,26 +59,29 @@ export const projects: Project[] = [
     technologies: ['TypeScript', 'Temporal', 'Next.js', 'Vercel AI SDK', 'SQLite', 'Cloudflare Workers'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/News-That-Is-Fit-to-Scrape',
-    language: 'typescript',
     image: {
       src: '/assets/images/news-fit-to-scrape.webp',
       alt: 'A daily edition with a lead story, two more headlines and a button to play the podcast. The stories shown are samples.',
     },
-    snippet: `if ((input.approval ?? 'auto') === 'required') {
-  state.stage = 'awaiting-approval';
-  const decided = await condition(
-    () => decision !== undefined,
-    parseApprovalTimeoutMs(input.approvalTimeout ?? DEFAULT_APPROVAL_TIMEOUT),
-  );
-  if (!decided && decision === undefined) {
-    // Timeout rule: nobody decided, so auto-publish.
-    decision = 'approved';
+    code: {
+      file: 'apps/worker/src/workflows/index.ts',
+      lines: [154, 174],
+      commit: '03c97045be44256eb0aceb2454dffaaa129858ed',
+      text: `await llm.summarizeStory({ storyId: input.storyId, promptVersion });
+let verdict = await llm.checkSummary({ storyId: input.storyId, promptVersion });
+if (!verdict.ok) {
+  const feedback = verdict.problems.map((p) => \`- \${p}\`).join('\\n');
+  await llm.summarizeStory({ storyId: input.storyId, promptVersion, feedback });
+  verdict = await llm.checkSummary({ storyId: input.storyId, promptVersion });
+  if (!verdict.ok) {
+    // ...
+    throw ApplicationFailure.nonRetryable(
+      \`story \${input.storyId}: summary failed the fact check twice: \${verdict.problems.join('; ')}\`,
+      'SummaryCheckFailed',
+    );
   }
-  // ...a rejected edition stops here
-}
-
-state.stage = 'publishing';
-await io.publishEdition({ editionDate }); // does nothing if this date is already published`,
+}`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -93,25 +96,24 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     technologies: ['Python', 'Celery', 'RabbitMQ', 'Redis', 'PostgreSQL', 'FastAPI', 'Docker Compose'],
     tags: ['Backend & Systems'],
     githubUrl: 'https://github.com/LuckyP86H/learn-what-rhyme-with-salary',
-    language: 'python',
     excerpt: {
       text: '# "default" is *exactly* what Celery ships with; it is here so you can watch it fail.',
       caption: 'A comment in its config file.',
     },
-    snippet: `RELIABILITY_PROFILES: dict[str, dict[str, Any]] = {
-    "hardened": {
-        "task_acks_late": True,
-        "task_reject_on_worker_lost": True,
-        "worker_prefetch_multiplier": 1,
-        "worker_cancel_long_running_tasks_on_connection_loss": True,
+    code: {
+      file: 'app/tasks/pipeline.py',
+      lines: [95, 103],
+      commit: '6f1d4ce8178df33811b3be28783872dc3eef082d',
+      text: `claim = repo.claim_chunk(chunk_id, actor, redelivered=redelivered)
+
+if claim.outcome is ClaimOutcome.ALREADY_DONE:
+    # Idempotency in action: a redelivery (or a police re-dispatch) for finished work.
+    log.info("chunk already completed; skipping", extra=_ctx(claim))
+    return claim.result or {}
+if claim.outcome is ClaimOutcome.BUSY:
+    # Someone else holds a live lease. Do NOT return a result (the chord would count this as done).
+    raise self.retry(countdown=settings.lease_retry_seconds)`,
     },
-    "default": {
-        "task_acks_late": False,
-        "task_reject_on_worker_lost": False,
-        "worker_prefetch_multiplier": 4,
-        "worker_cancel_long_running_tasks_on_connection_loss": False,
-    },
-}`,
     verified: '2026-12-29',
   },
   {
@@ -126,20 +128,27 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     technologies: ['TypeScript', 'ConnectRPC', 'pgvector', 'React', 'Cloudflare Workers', 'Supabase', 'Workers AI'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/smart-bookstore',
-    language: 'typescript',
     image: {
       src: '/assets/images/smart-bookstore.webp',
       alt: 'The shop page: books with prices and stock, filters on the left and a cart on the right.',
     },
-    snippet: `// Full-width digits fold to ASCII and traditional Chinese to simplified,
-// so the same title always normalises to the same key.
-export function normalizeForAgreement(text: string): string {
-  return toSimplified(text.normalize("NFKC"))
-    .toLowerCase()
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
-    .replace(/\\s+/g, " ")
-    .trim();
+    code: {
+      file: 'worker/src/identity/agreement.ts',
+      lines: [3, 132],
+      commit: 'c3d5f924e356fb46fd218e23761aa3a18de6cb0e',
+      text: `// An ISBN printed on a listing is a CLAIM, not a fact: the seller can
+// type an honest book's ISBN onto a different book (PR 2's fixtures
+// plant exactly that — "Design Patterns" carrying Effective Java's
+// ISBN). So after the isbn_index join names the edition the ISBN
+// belongs to, the listing's own title/author must AGREE with that
+// edition's reference metadata before anything auto-links. Disagreement
+// demotes the listing to Path B with the mismatch recorded as evidence.
+// ...
+/** Auto-link only when neither signal contradicts the ISBN's claim. */
+export function bandsPass(bands: AgreementBands): boolean {
+  return bands.title !== "mismatch" && bands.author !== "mismatch";
 }`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -154,12 +163,15 @@ export function normalizeForAgreement(text: string): string {
     tags: ['Web Apps'],
     githubUrl: 'https://github.com/LuckyP86H/bamazon',
     liveUrl: 'https://bamazon.paulxu155.workers.dev/',
-    language: 'typescript',
     image: {
       src: '/assets/images/bamazon.webp',
       alt: 'A product grid with prices, stock levels and one item sold out.',
     },
-    snippet: `/** Prices a cart from the current catalogue. Quantities above the live stock are kept but flagged. */
+    code: {
+      file: 'src/lib/cart-lines.ts',
+      lines: [44, 59],
+      commit: 'e367fead94c1c95fe290fed73cf5b7c0af7623bc',
+      text: `/** Prices a cart from the current catalogue. Quantities above the live stock are kept but flagged. */
 export function priceCart(items: CartItems, products: PricedProduct[]): PricedCart {
   const byId = new Map(products.map((product) => [product.id, product]));
   const lines: CartLine[] = [];
@@ -175,6 +187,7 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
   const totalCents = lines.reduce((sum, line) => sum + line.lineCents, 0);
   return { lines, unavailable, totalCents };
 }`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -189,22 +202,24 @@ export function priceCart(items: CartItems, products: PricedProduct[]): PricedCa
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/Gif-Tastic-Dynamic',
     liveUrl: 'https://gif-tastic-dynamic.paulxu155.workers.dev/',
-    language: 'typescript',
     image: {
       src: '/assets/images/giftastic.webp',
       alt: 'The agent’s three picks for a message, each with a reason. This is the demo mode, with bundled clips.',
     },
-    snippet: `export const LIMITS = { steps: 6, searches: 3, images: 12, perLook: 6, picks: 3 } as const;
-
-// The loop: ask the model what to do, run the tool it picked, show it the
-// result, repeat. Every tool call is checked, so a confused model gets an
-// explanation instead of breaking anything.
-export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]> {
-  for (let step = 0; step < LIMITS.steps; step++) {
-    const reply = await deps.model.next(SYSTEM, turns, TOOLS);
-    // ...validate, run the tool, feed the result back
-  }
+    code: {
+      file: 'src/lib/server/agent/agent.ts',
+      lines: [183, 196],
+      commit: '91fc8828b63d8bd84ca6e1d7f81725b23745279e',
+      text: `if (call.name === "choose") {
+  const args = schemas.choose.safeParse(call.args);
+  if (!args.success) return fail("choose needs 1-3 picks, each with id, why and alt.");
+  const unseen = args.data.picks.filter((p) => !looked.has(p.id));
+  if (unseen.length)
+    return fail(\`Look at a clip before choosing it: \${unseen.map((p) => p.id).join(", ")}.\`);
+  // ...
+  return { picks };
 }`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -213,27 +228,37 @@ export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]
     description: 'Lets Claude file and search notes in your own Obsidian vault.',
     details:
       'Claude does the thinking and Weft does the deterministic part. It scrubs secrets, emails and phone numbers from every note it writes and every snippet it returns, files new notes in an inbox folder, and searches the vault. It also suggests links by ranking existing notes on the rare words they share, in Chinese as well as English. It makes no network calls, holds no API keys, and never edits or deletes an existing note.',
-    wont: 'touch the network, or a note you already wrote.',
+    wont: 'overwrite a note. It does not touch the network either.',
     years: [2026, 2026],
     technologies: ['Python', 'MCP', 'uv', 'pytest'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/Weft',
-    language: 'python',
     excerpt: {
       text: 'Ping [REDACTED:email] or [REDACTED:phone]. [REDACTED:credential]',
       caption: 'One line of a note, after Weft has been through it.',
     },
-    snippet: `@mcp.tool(name="weft_scrub")
-def weft_scrub(text: str) -> dict[str, Any]:
-    """Redact secrets, email addresses and phone numbers from \`\`text\`\`.
+    code: {
+      file: 'src/weft/vault.py',
+      lines: [79, 95],
+      commit: '38cb5d885573db9e270729b71b550de578017f86',
+      text: `def create_unique(self, directory: str, filename: str, content: str) -> Path:
+    """Create \`\`filename\`\` in \`\`directory\`\` without ever overwriting a file.
 
-    The report never contains the removed text itself.
+    On a name collision, \`\`-2\`\`, \`\`-3\`\`, ... is appended to the stem.
+    Creation uses exclusive mode, so two writers cannot pick the same name.
     """
-    result = scrub(text)
-    return {
-        "scrubbed_text": result.scrubbed_text,
-        "redactions": [asdict(r) for r in result.redactions],
-    }`,
+    target_dir = self.resolve(directory)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for name in self._candidate_names(filename):
+        path = target_dir / name
+        try:
+            with path.open("x", encoding="utf-8") as handle:
+                handle.write(content)
+        except FileExistsError:
+            continue
+        return path
+    raise VaultError(f"Could not find a free name for {filename}")`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -247,23 +272,26 @@ def weft_scrub(text: str) -> dict[str, Any]:
     technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Redis', 'AI agents'],
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/clicky-game',
-    language: 'typescript',
     image: {
       src: '/assets/images/clickster.webp',
       alt: 'Twelve cartoon animal cards, with a score of 5 out of 12.',
     },
-    snippet: `export function applyClick(state: RunState, cardId: string, now: number): RunState {
-	if (state.status !== 'playing') return state;
-
-	const total = state.order.length;
-	const clicks = state.clicks + 1;
-
-	// The core guard: a repeat click busts the run.
-	if (state.clicked.includes(cardId)) {
-		return { ...state, clicks, status: 'bust' };
-	}
-	// ...otherwise score it and reshuffle the board.
+    code: {
+      file: 'src/lib/engine.ts',
+      lines: [65, 75],
+      commit: 'b8a972d52cb42ae73258a7da786d5efe2fd117a6',
+      text: `// The core guard: a repeat click busts the run.
+if (state.clicked.includes(cardId)) {
+  const event: GameEvent = {
+    type: 'bust',
+    cardId,
+    score: state.score,
+    streak: state.score,
+    remaining: total - state.clicked.length
+  };
+  return { ...state, clicks, status: 'bust', lastEvent: event };
 }`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -279,19 +307,34 @@ def weft_scrub(text: str) -> dict[str, Any]:
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Crystal-Collector',
     liveUrl: 'https://crystal-collector.paulxu155.workers.dev/',
-    language: 'typescript',
     image: {
       src: '/assets/images/crystal-collector.webp',
       alt: 'A board with a target of 33, a score of 18 and four crystals, two of them still hidden.',
     },
-    snippet: `/** mulberry32: small, fast, and bit-for-bit identical on every JavaScript engine. */
-export function createRng(seed: number): Rng {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    // ...mix and scale to [0, 1)
-  };
+    code: {
+      file: 'shared/engine.ts',
+      lines: [129, 147],
+      commit: 'd8c2c63fc4cf1020af06809eca3c44ec8f680ce8',
+      text: `/**
+ * Draws boards until one is winnable and not tediously long. The original game
+ * could deal boards with no winning route at all (for example target 19 with
+ * four 12s); rejecting them here removes that whole class of unfair round.
+ */
+export function generatePuzzle(rng: Rng): Puzzle {
+  for (;;) {
+    const target = randomInt(rng, TARGET_MIN, TARGET_MAX);
+    const a = drawDistinctValue(rng, []);
+    const b = drawDistinctValue(rng, [a]);
+    const c = drawDistinctValue(rng, [a, b]);
+    const d = drawDistinctValue(rng, [a, b, c]);
+    const values: CrystalValues = [a, b, c, d];
+    const solution = solve(values, target);
+    if (solution && solution.clicks <= MAX_MIN_CLICKS) {
+      return { target, values, minClicks: solution.clicks };
+    }
+  }
 }`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -307,21 +350,24 @@ export function createRng(seed: number): Rng {
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Letter-Guess-Game',
     liveUrl: 'https://letter-guess-game.paulxu155.workers.dev/',
-    language: 'typescript',
     image: {
       src: '/assets/images/letter-guess.webp',
       alt: 'A solo game with three wrong guesses and two lives left.',
     },
-    snippet: `// The same letter for everyone on a given UTC day. FNV-1a over the date
-// string keeps it deterministic without storing anything.
-export function dailyLetter(day: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < day.length; i++) {
-    hash ^= day.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return ALPHABET.charAt(hash % ALPHABET.length);
+    code: {
+      file: 'src/shared/room.ts',
+      lines: [44, 84],
+      commit: '4b8008b87bfdb5b68b6098a2c47d3293b145f56d',
+      text: `// What every client may see. The secret is included only once the round is over.
+// ...
+export function publicView(state: RoomState): PublicRoom {
+  const over = state.phase === "round_over" || state.phase === "match_over";
+  return {
+    // ...
+    revealed: over ? state.secret : null,
+  };
 }`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -331,24 +377,28 @@ export function dailyLetter(day: string): string {
     description: 'Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.',
     details:
       'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random 1 to 25% and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. Over 20 minutes it said wait, or cab if the buses were bunched up or missing. The README sketches an integral over the waiting time; the code never got that far. I worked on the database models, stop data, sign-in setup and navigation. Teammates wrote the decision itself.',
-    wont: 'pretend the bus is coming. When it might not be, the answer is a cab.',
+    wont: 'pretend the bus is coming. When it might not be, you walk, or take a cab if it is far.',
     years: [2019, 2019],
     team: ['Sharon Chien', 'Quang Chieu Nguyen', 'Holland Gronau'],
     technologies: ['React', 'Node.js', 'Express', 'MySQL', 'Passport.js', 'Google Distance Matrix API'],
     tags: ['Backend & Systems'],
     githubUrl: 'https://github.com/walk-wait/WalkWaitApp',
-    language: 'javascript',
     image: {
       src: '/assets/images/walkwaitapp.webp',
       alt: 'Three phone screens from 2019: one says walk, one says wait, one says cab.',
     },
-    snippet: `//Conditions array if/else for walk or wait determination
+    code: {
+      file: 'controllers/appController.js',
+      lines: [86, 92],
+      commit: '521b4fa9ac3d1ddc94029842d9cab8ee4564747f',
+      text: `//Conditions array if/else for walk or wait determination
 const walkTimeCondition = walkData < 20;
 const busTimeCondition = busData.eta >= walkData;
 const busBunchCondition = busData.bunch;
 const noBusCondition = busData.eta === 999999 || busData.nextBus === 999999
 // returns string 'walk', 'wait', 'cab'
 const travelMode = getTravelMode(walkTimeCondition, busTimeCondition, busBunchCondition, noBusCondition)`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -363,12 +413,15 @@ const travelMode = getTravelMode(walkTimeCondition, busTimeCondition, busBunchCo
     tags: ['Games'],
     githubUrl: 'https://github.com/LuckyP86H/Trivia-Game',
     liveUrl: 'https://trivia-game.paulxu155.workers.dev/',
-    language: 'typescript',
     image: {
       src: '/assets/images/stack-quiz.webp',
       alt: 'A question about the chi-square test with four answers and 16 seconds left.',
     },
-    snippet: `/**
+    code: {
+      file: 'src/engine/quiz.ts',
+      lines: [94, 103],
+      commit: 'dfdcf347b332c0332abcdf828975dc1d3f272a1a',
+      text: `/**
  * Time passed. When the clock reaches zero the question counts as unanswered and moves to
  * feedback. (The 2019 version never advanced at this point, so the game froze.)
  */
@@ -378,6 +431,7 @@ export function tick(quiz: Quiz, elapsedMs: number): Quiz {
   const next = { ...quiz, remainingMs };
   return remainingMs === 0 ? record(next, null) : next;
 }`,
+    },
     verified: '2026-12-29',
   },
   {
@@ -385,25 +439,29 @@ export function tick(quiz: Quiz, elapsedMs: number): Quiz {
     title: 'illHUEminate',
     description: 'Pick a colour from a photo and a Philips Hue bulb across the room turns that colour.',
     details:
-      'A team project from 2019. Give it a picture and a colour-tagging service sent back its palette as swatches. Clicking one converted it to the CIE xy coordinates Hue bulbs understand and sent it to the bulb over the home network, with a slider for brightness. Submitted pictures were kept in Firebase to fill a carousel. The hosted page no longer works, because the services behind it are switched off.',
+      'A team project from 2019. Give it a picture and a colour-tagging service sent back its palette as swatches. Clicking one converted it to the CIE xy coordinates Hue bulbs understand and sent it to the bulb over the home network, with a slider for brightness. Submitted pictures were kept in Firebase to fill a carousel. The hosted page no longer works, because the services behind it are switched off. I set up the project and its first page. Teammates wrote the colour code.',
     wont: 'take RGB for an answer. Bulbs want a point on a chart from 1931.',
     years: [2019, 2019],
     team: ['Phuoc Phan', 'Sarah Sakhi', 'Holland Gronau'],
     technologies: ['JavaScript', 'jQuery', 'Bootstrap', 'Firebase', 'Philips Hue API'],
     tags: ['Web Apps'],
     githubUrl: 'https://github.com/LuckyP86H/illHUEminate',
-    language: 'javascript',
     image: {
       src: '/assets/images/illhueminate.webp',
       alt: 'The 2019 page: a rainbow title, a box for an image address and a brightness slider.',
     },
-    snippet: `red = red > 0.04045 ? Math.pow((red + 0.055) / (1.0 + 0.055), 2.4) : red / 12.92;
+    code: {
+      file: 'assets/js/phue.js',
+      lines: [146, 152],
+      commit: '715354f46a591857388a6703ad3ac9f56bf22234',
+      text: `red = red > 0.04045 ? Math.pow((red + 0.055) / (1.0 + 0.055), 2.4) : red / 12.92;
 green = green > 0.04045 ? Math.pow((green + 0.055) / (1.0 + 0.055), 2.4) : green / 12.92;
 blue = blue > 0.04045 ? Math.pow((blue + 0.055) / (1.0 + 0.055), 2.4) : blue / 12.92;
 
 var X = red * 0.649926 + green * 0.103455 + blue * 0.197109;
 var Y = red * 0.234327 + green * 0.743075 + blue * 0.022598;
 var Z = red * 0.0 + green * 0.053077 + blue * 1.035763;`,
+    },
     verified: '2026-12-29',
   },
 ];
@@ -422,8 +480,12 @@ export function projectById(id: string) {
 export const yearsOf = ({ years: [first, latest] }: Project) =>
   first === latest ? String(first) : `${first}, rebuilt ${latest}`;
 
-/** URL hash that opens a project's dialog. */
-export const projectHash = (id: string) => `#project-${id}`;
+/** What it won't do, without the remark after it: "overwrite a note". */
+export const promiseOf = ({ wont }: Project) => wont.split('.')[0];
+
+/** The project's `code` on GitHub, at the commit it was copied from, so the lines stay the same. */
+export const codeUrl = ({ githubUrl, code: { commit, file, lines } }: Project) =>
+  `${githubUrl}/blob/${commit}/${file}#L${lines[0]}-L${lines[1]}`;
 
 /**
  * Category filter buttons. "All" first, then categories describing what a project

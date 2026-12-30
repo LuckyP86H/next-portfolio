@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { projects } from '../../src/content/projects';
+import { codeUrl, projects, promiseOf } from '../../src/content/projects';
 import { open } from './ready';
 
 const HOME = 'https://next-portfolio.paulxu155.workers.dev';
@@ -20,6 +20,17 @@ test('every project has a page, a description of its own and a picture for shari
     expect(html, id).not.toMatch(/@gmail|mailto:/);
   }
   expect(titles.size).toBe(projects.length);
+});
+
+test('a promise is followed by the lines of code that keep it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const project of projects) {
+    await page.goto(`/projects/${project.id}`);
+    await expect(page.getByRole('heading', { name: `Why it won’t ${promiseOf(project)}` })).toBeVisible();
+    const code = page.getByRole('region', { name: `Code from ${project.code.file}` });
+    expect(await code.textContent(), project.id).toBe(project.code.text);
+    await expect(page.getByRole('link', { name: project.code.file })).toHaveAttribute('href', codeUrl(project));
+  }
 });
 
 test('search engines are told about every page', async ({ request }) => {
