@@ -1,7 +1,13 @@
 # next-portfolio
 
-Paul Xu's portfolio. Pick a badminton shot and a project comes over the net, followed by three case studies, all
-12 projects and a short "about". Light, dark and eye care themes. Next.js static site.
+Paul Xu's portfolio: a badminton rally that introduces Paul, twelve side projects (half of them
+playable on the page) and a page for each one. Light, dark and eye care themes. A Next.js static site.
+
+There is a version for terminals too:
+
+```bash
+curl https://next-portfolio.paulxu155.workers.dev/paul.txt
+```
 
 ## Run it
 
@@ -12,19 +18,24 @@ npm run dev   # http://localhost:3000
 
 ## Change the content
 
-Everything visitors read is in `src/content/`.
+Everything visitors read is in `src/content/`, apart from the text beside the playable projects, which
+is in `src/components/work/`.
 
-| To change                           | Edit              |
-| ----------------------------------- | ----------------- |
-| Name, links, location, education    | `site.ts`         |
-| The "About" paragraphs              | `about-me.ts`     |
-| Jobs and conferences                | `experience.ts`   |
-| Skills and where they show          | `skills.ts`       |
-| Projects (strongest first)          | `projects.ts`     |
-| Case studies and their numbers      | `case-studies.ts` |
+| To change                                | Edit              |
+| ---------------------------------------- | ----------------- |
+| Name, links, education                   | `site.ts`         |
+| The five shots and the roles they reveal | `shots.ts`        |
+| The "About" paragraphs and habits        | `about-me.ts`     |
+| Jobs and conferences                     | `experience.ts`   |
+| Projects, strongest first                | `projects.ts`     |
+| More detail for a project's own page     | `case-studies.ts` |
+| The rows of the kit bag                  | `skills.ts`       |
 
-After editing a project, set its `verified` date. `npm run projects:check` lists entries whose
-repository has changed since. Case-study numbers come from those repositories too.
+A new entry in `projects.ts` gets its own page, a place in the list and a column in the kit bag. Then:
+
+- Check the entry against the project's repository and set its `verified` date.
+  `npm run projects:check` lists entries whose repository has changed since.
+- Run `node scripts/share-image.cjs` to draw the picture shown when its link is shared.
 
 ## Change the look
 
@@ -46,8 +57,7 @@ npm test      # first time: npx playwright install
 - **Cloudflare Workers:** build with `npm run build`, deploy with `npx wrangler deploy`.
 
 The site is served under `/next-portfolio` on GitHub Pages and at the root elsewhere. Set
-`NEXT_PUBLIC_BASE_PATH` to override. If your name or tagline changes, redo
-`public/assets/images/share_preview.png`.
+`NEXT_PUBLIC_BASE_PATH` to override. On a new domain, change `home` in `site.ts` as well.
 
 ## License
 

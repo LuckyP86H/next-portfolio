@@ -25,6 +25,7 @@ const PICTURES: Record<string, ComponentType> = {
 const EXHIBITS: Record<string, { Exhibit: ComponentType; field: string }> = {
   'learning-celery': { Exhibit: dynamic(() => import('@components/work/CrashLab')), field: 'on-band' },
   'smart-bookstore': { Exhibit: dynamic(() => import('@components/work/Bookstore')), field: '' },
+  walkwaitapp: { Exhibit: dynamic(() => import('@components/work/WalkWait')), field: 'bg-paper-2' },
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

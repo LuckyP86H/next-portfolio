@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { projects } from '../../src/content/projects';
 
 const PUBLIC = 'https://next-portfolio.paulxu155.workers.dev/';
 
@@ -48,4 +49,18 @@ test('on paper the page drops its controls', async ({ page }) => {
   await expect(page.getByTestId('court')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Day job' })).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
+test('a terminal gets the whole site as plain text', async ({ page, request }) => {
+  const response = await request.get('/paul.txt');
+  expect(response.headers()['content-type']).toContain('text/plain');
+  const text = await response.text();
+  for (const { title } of projects) expect(text).toContain(title);
+  expect(text).toContain('Toronto');
+  // Nothing wider than a small terminal, apart from addresses, and still no email address.
+  const wide = text.split('\n').filter((line) => line.length > 72 && !line.includes('https://'));
+  expect(wide).toEqual([]);
+  expect(text).not.toMatch(/@gmail/);
+  await page.goto('/');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Plain text' })).toBeVisible();
 });

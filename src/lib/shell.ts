@@ -1,5 +1,6 @@
 import { projects } from '@content/projects';
 import { shots } from '@content/shots';
+import { home } from '@content/site';
 import { THEMES, type Theme } from '@lib/theme';
 
 /** What a typed line asks the page to do. */
@@ -12,7 +13,7 @@ export type Command =
   | { do: 'email' };
 
 const HELP =
-  'drive, clear, drop, kill, smash: hit it. ls: every project. open <project>. theme <light, dark or eye>. email. whoami.';
+  'drive, clear, drop, kill, smash: hit it. ls: every project. open <project>. theme <light, dark or eye>. email. whoami. curl.';
 
 /** Letters and digits only, so "Letter Guess", "letter-guess" and "letterguess" all match. */
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -53,6 +54,8 @@ export function read(line: string): Command | null {
     case 'email':
     case 'mail':
       return { do: 'email' };
+    case 'curl':
+      return { do: 'say', text: `From a real terminal, curl ${home}/paul.txt prints all of this as plain text.` };
     case 'rhyme':
       return plain(argument) === 'salary'
         ? { do: 'open', id: 'learning-celery' }

@@ -9,8 +9,8 @@ type NativeButtonProps = CommonProps & ButtonHTMLAttributes<HTMLButtonElement> &
 type AnchorProps = CommonProps & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
 
 /**
- * Single-page portfolio: internal navigation is hash-based and assets are basePath-prefixed
- * by callers, so a plain anchor is always correct — no next/link needed.
+ * A button, or a link that looks like one. Every page is a static file, so a plain link is enough:
+ * callers add the base path, and the browser brings its own cache, history and view transitions.
  */
 export default function Button(props: NativeButtonProps | AnchorProps) {
   if (props.href !== undefined) {

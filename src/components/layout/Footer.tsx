@@ -1,4 +1,4 @@
-import { site } from '@content/site';
+import { basePath, site } from '@content/site';
 
 /**
  * Server component on purpose: the year is baked in at build time, so there is nothing to
@@ -15,6 +15,12 @@ export default function Footer() {
           <li>
             <a href={site.source} target="_blank" rel="noopener noreferrer" className="link target">
               Code for this site
+            </a>
+          </li>
+          <li>
+            {/* For terminals: curl <address>/paul.txt */}
+            <a href={`${basePath}/paul.txt`} className="link target">
+              Plain text
             </a>
           </li>
           <li>

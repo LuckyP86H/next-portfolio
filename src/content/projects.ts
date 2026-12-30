@@ -147,7 +147,7 @@ export function normalizeForAgreement(text: string): string {
     title: 'Bamazon',
     description: 'A shop with a cart, a stockroom and a page that shows the profit.',
     details:
-      'Shoppers browse, search and check out; managers restock and add products; supervisors see profit by department. The cart cookie holds only product IDs and quantities, and the server re-reads prices and stock at every step, so a sale cannot oversell. Checkout works without JavaScript. An LLM concierge turns plain-words requests into validated filters, and a judgment model scores restock urgency and gates deal and purchase-order proposals. Every AI feature has a labeled, deterministic fallback.',
+      'Shoppers browse, search and check out; managers restock and add products; supervisors see profit by department. The cart cookie holds only product IDs and quantities, and the server re-reads prices and stock at every step, so a sale cannot oversell. Checkout works without JavaScript. An LLM concierge turns plain-words requests into validated filters, and a judgment model scores restock urgency and gates deal and purchase-order proposals. Every AI feature has a labelled, deterministic fallback.',
     wont: 'trust a price that comes from your browser.',
     years: [2019, 2026],
     technologies: ['Astro', 'Cloudflare Workers', 'D1', 'TypeScript', 'Zod', 'Playwright'],
@@ -241,7 +241,7 @@ def weft_scrub(text: str) -> dict[str, Any]:
     title: 'Clickster',
     description: 'Click every card once. The board reshuffles after each click.',
     details:
-      'Click every card exactly once: each click reshuffles the board, and a repeat click ends the run. Play Classic, Timed or Daily, where everyone gets the same deck. A curator agent builds a deck from any theme by searching Openverse, with a judgment model gating each card. An AI host reacts to streaks and busts, and scores live in Redis sorted sets. Without API keys, everything falls back to a labeled demo mode.',
+      'Click every card exactly once: each click reshuffles the board, and a repeat click ends the run. Play Classic, Timed or Daily, where everyone gets the same deck. A curator agent builds a deck from any theme by searching Openverse, with a judgment model gating each card. An AI host reacts to streaks and busts, and scores live in Redis sorted sets. Without API keys, everything falls back to a labelled demo mode.',
     wont: 'forgive a second click.',
     years: [2019, 2026],
     technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Redis', 'AI agents'],
@@ -330,7 +330,7 @@ export function dailyLetter(day: string): string {
     short: 'WalkWait',
     description: 'Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.',
     details:
-      'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random few percent and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. Over 20 minutes it said wait, or cab if the buses were bunched up or missing. The README sketches an integral over the waiting time; the code never got that far. Paul worked on the database models, stop data, sign-in setup and navigation. Teammates wrote the decision itself.',
+      'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random 1 to 25% and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. Over 20 minutes it said wait, or cab if the buses were bunched up or missing. The README sketches an integral over the waiting time; the code never got that far. I worked on the database models, stop data, sign-in setup and navigation. Teammates wrote the decision itself.',
     wont: 'pretend the bus is coming. When it might not be, the answer is a cab.',
     years: [2019, 2019],
     team: ['Sharon Chien', 'Quang Chieu Nguyen', 'Holland Gronau'],
