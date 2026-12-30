@@ -7,7 +7,7 @@ import css from './ServeCourt.module.css';
 
 const SLOWEST = 5;
 const HARDEST = 45;
-/** Closer to the shuttle than this, in pixels, the racket is not pulled back. */
+/** Less than this, in pixels, does not pull the racket back. A press may slip that far. */
 const LOOSE = 14;
 /** How far back the racket goes for the hardest hit, in pixels, where there is room for it. */
 const REACH = 180;
@@ -33,7 +33,15 @@ export default function ServeCourt({ served }: { served: number }) {
   const [say, setSay] = useState<'hint' | 'aim' | 'call'>('hint');
   const trace = useRef<SVGPathElement>(null);
   const court = useRef<SVGSVGElement>(null);
-  const grabbed = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  /** While the racket is held: its middle, where it was pressed, and the aim of the latest move,
+      which the state above is one drawing behind. */
+  const grabbed = useRef<{
+    x: number;
+    y: number;
+    press: { x: number; y: number };
+    moved: boolean;
+    aim: Aim | null;
+  } | null>(null);
 
   const hit = (with_: Aim) => {
     setPull(null);
@@ -63,7 +71,8 @@ export default function ServeCourt({ served }: { served: number }) {
       const flash = Math.floor((Math.max(0, now - start) / 1000) * FLASHES) + 1;
       path.setAttribute('d', marks.slice(0, flash).join(''));
       if (flash < marks.length) frame = requestAnimationFrame(step);
-      else setSay('call');
+      // Pulled back again already: the numbers of the next serve stay up.
+      else if (!grabbed.current) setSay('call');
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
@@ -73,28 +82,38 @@ export default function ServeCourt({ served }: { served: number }) {
     if (event.button) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const box = event.currentTarget.getBoundingClientRect();
-    grabbed.current = { x: box.x + box.width / 2, y: box.y + box.height / 2, moved: false };
+    grabbed.current = {
+      x: box.x + box.width / 2,
+      y: box.y + box.height / 2,
+      press: { x: event.clientX, y: event.clientY },
+      moved: false,
+      aim: null,
+    };
   };
 
   const drag = (event: PointerEvent) => {
     const from = grabbed.current;
     if (!from) return;
-    const [back, down] = [from.x - event.clientX, event.clientY - from.y];
+    const { clientX: x, clientY: y } = event;
+    if (!from.moved && Math.hypot(x - from.press.x, y - from.press.y) < LOOSE) return;
+    from.moved = true;
+    const [back, down] = [from.x - x, y - from.y];
     const far = Math.hypot(back, down);
     if (far < LOOSE) {
+      from.aim = null;
       setPull(null);
       setSay(shot.count ? 'call' : 'hint');
       return;
     }
-    from.moved = true;
     const width = court.current!.getBoundingClientRect().width;
     const reach = Math.min(REACH, width * 0.24);
     const held = Math.min(far, reach);
-    setPull((held * 1440) / width);
-    setAim({
+    from.aim = {
       speed: Math.round(SLOWEST + (HARDEST - SLOWEST) * (held / reach)),
       angle: Math.round(between(-20, (Math.atan2(down, back) * 180) / Math.PI, 85)),
-    });
+    };
+    setPull((held * 1440) / width);
+    setAim(from.aim);
     setSay('aim');
   };
 
@@ -102,7 +121,7 @@ export default function ServeCourt({ served }: { served: number }) {
     const from = grabbed.current;
     grabbed.current = null;
     // Pulled back and brought home again: thought better of it. Just pressed: hit it as it is.
-    if (from && (pull !== null || !from.moved)) hit(aim);
+    if (from && (from.aim || !from.moved)) hit(from.aim ?? aim);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -125,7 +144,7 @@ export default function ServeCourt({ served }: { served: number }) {
       <div className="wrap">
         <p id="serve-hint" className={`needs-js ${css.say} ${say === 'hint' ? '' : css.gone}`}>
           Pull the racket back and let go.
-          <span className={css.keys}> Or aim with the arrow keys and press Enter.</span>
+          <span className={css.keys}> Or tab to it, aim with the arrow keys and press Enter.</span>
         </p>
         {/* Silent while the racket is held, when the numbers change with every move. */}
         <p role="status" aria-live={pull === null ? 'polite' : 'off'} className={css.say}>

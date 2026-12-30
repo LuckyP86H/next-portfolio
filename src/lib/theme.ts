@@ -25,7 +25,24 @@ export const themeInitScript = `(function(){var v=['light','dark','eye'],t;try{t
 if(v.indexOf(t)<0){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
 document.documentElement.dataset.theme=t})()`;
 
+/** The choice made on this page. It counts where storage is blocked and nothing can be saved. */
+let picked: Theme | undefined;
+
+/** The same order as in the script above. */
+function wanted(): Theme {
+  const asked = new URLSearchParams(window.location.search).get('theme');
+  if (isTheme(asked)) return asked;
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (isTheme(saved)) return saved;
+  } catch {
+    // Storage blocked: go by this page alone.
+  }
+  return picked ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+
 export function applyTheme(theme: Theme) {
+  picked = theme;
   document.documentElement.dataset.theme = theme;
   try {
     localStorage.setItem(KEY, theme);
@@ -41,21 +58,27 @@ export function applyTheme(theme: Theme) {
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 
-/** Until the visitor picks a theme, follow the system when it changes. Returns a cleanup. */
-export function followSystem() {
+/**
+ * Follows the system until the visitor picks a theme, and then follows that choice wherever it is
+ * made: in another tab, or on the next page, before Back brings this one back as it was left.
+ * Returns a cleanup.
+ */
+export function followTheme() {
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
-  const onChange = () => {
-    if (isTheme(new URLSearchParams(window.location.search).get('theme'))) return;
-    try {
-      if (isTheme(localStorage.getItem(KEY))) return;
-    } catch {
-      // Storage blocked: nothing was saved, so follow the system.
-    }
-    document.documentElement.dataset.theme = dark.matches ? 'dark' : 'light';
+  const update = () => {
+    const theme = wanted();
+    if (theme === document.documentElement.dataset.theme) return;
+    document.documentElement.dataset.theme = theme;
     window.dispatchEvent(new Event(THEME_EVENT));
   };
-  dark.addEventListener('change', onChange);
+  dark.addEventListener('change', update);
+  window.addEventListener('storage', update);
+  window.addEventListener('pageshow', update);
   // The system may have changed between the first paint and now.
-  onChange();
-  return () => dark.removeEventListener('change', onChange);
+  update();
+  return () => {
+    dark.removeEventListener('change', update);
+    window.removeEventListener('storage', update);
+    window.removeEventListener('pageshow', update);
+  };
 }

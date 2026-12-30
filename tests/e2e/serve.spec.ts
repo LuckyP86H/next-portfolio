@@ -36,6 +36,41 @@ test.describe('The serve at the end of the page', () => {
     await expect(call.last()).toHaveText('Under the net, which is a fault.');
   });
 
+  test('flies by the last aim, even when it comes in the same breath as the release', async ({ page }) => {
+    const { racket, call } = await court(page);
+    const box = (await racket.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await racket.evaluate((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      const fire = (type: string, back: number, down: number) =>
+        button.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            clientX: x + width / 2 - back,
+            clientY: y + height / 2 + down,
+          })
+        );
+      fire('pointermove', 150, 100);
+      fire('pointermove', 18, 0);
+      fire('pointerup', 18, 0);
+    });
+    await expect(call.last()).toHaveText('Under the net, which is a fault.');
+    await page.mouse.up();
+  });
+
+  test('is a plain press when the pointer slips a little', async ({ page }) => {
+    const { racket, call } = await court(page);
+    const box = (await racket.boundingBox())!;
+    // Well off the middle of the racket, where a pull would be measured from.
+    const [x, y] = [box.x + box.width / 2 + 16, box.y + box.height / 2 + 16];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 3, y + 2);
+    await page.mouse.up();
+    await expect(call.last()).toHaveText('In, 96 cm inside the back line. I owe you a return.');
+  });
+
   test('is not hit when the racket is brought home again', async ({ page }) => {
     const { racket, call } = await court(page);
     const box = (await racket.boundingBox())!;

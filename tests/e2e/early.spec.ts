@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+import { openEarly } from './ready';
+
+// On a slow connection the page can be read and used well before its scripts are there.
+test.describe('Before the scripts arrive', () => {
+  test('what is picked and typed is kept, and Enter does not reload the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const arrive = await openEarly(page);
+    const contact = page.getByTestId('section-contact');
+    const work = page.getByTestId('section-work');
+    const prompt = page.getByRole('textbox', { name: 'Type a shot or a command' });
+
+    await contact.getByRole('textbox').fill('Coffee?');
+    await page.getByRole('group', { name: 'Colour theme' }).getByTitle('Dark').click();
+    await work.getByRole('group', { name: 'Language of the front page' }).getByText('中文').click();
+    await prompt.fill('smash');
+    await prompt.press('Enter');
+    await arrive();
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(work.getByRole('img', { name: 'The same front page in Chinese.' })).toBeVisible();
+    await expect(contact.getByRole('textbox')).toHaveValue('Coffee?');
+    await expect(contact.getByRole('link', { name: 'Email me' })).toHaveAttribute(
+      'href',
+      'mailto:paulxu155@gmail.com?body=Coffee%3F'
+    );
+    await expect(prompt).toHaveValue('smash');
+    await prompt.press('Enter');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Paul Xu Game maker');
+  });
+
+  test('nobody writes on the book in vain', async ({ page }) => {
+    const arrive = await openEarly(page);
+    const title = page.getByRole('textbox', { name: 'Title on the cover' });
+    const author = page.getByRole('textbox', { name: 'Author on the cover' });
+    await expect(title).toHaveValue('Design Patterns');
+    await expect(title).not.toBeEditable();
+    await expect(author).not.toBeEditable();
+    await arrive();
+    await expect(title).toBeEditable();
+    await expect(author).toBeEditable();
+  });
+});

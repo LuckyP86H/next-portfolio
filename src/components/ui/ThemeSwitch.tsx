@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Eye, Moon, Sun } from 'lucide-react';
-import { applyTheme, followSystem, THEMES, THEME_EVENT } from '@lib/theme';
+import { pickedEarly } from '@lib/early';
+import { applyTheme, followTheme, THEMES, THEME_EVENT, type Theme } from '@lib/theme';
 
 const ICONS = { light: Sun, dark: Moon, eye: Eye };
 
@@ -11,6 +12,7 @@ export default function ThemeSwitch() {
   const name = useId();
   // Unknown until mounted: the server cannot know the visitor's theme.
   const [theme, setTheme] = useState<string>();
+  const box = useRef<HTMLFieldSetElement>(null);
 
   useEffect(() => {
     const sync = () => {
@@ -20,9 +22,11 @@ export default function ThemeSwitch() {
       const court = THEMES.find((t) => t.value === root.dataset.theme)?.court;
       if (court) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', court);
     };
+    const early = pickedEarly(box.current!);
+    if (early) applyTheme(early as Theme);
     sync();
     window.addEventListener(THEME_EVENT, sync);
-    const stopFollowing = followSystem();
+    const stopFollowing = followTheme();
     return () => {
       window.removeEventListener(THEME_EVENT, sync);
       stopFollowing();
@@ -30,7 +34,7 @@ export default function ThemeSwitch() {
   }, []);
 
   return (
-    <fieldset className="segmented">
+    <fieldset ref={box} className="segmented">
       <legend className="sr-only">Colour theme</legend>
       {THEMES.map(({ value, label }) => {
         const Icon = ICONS[value];
@@ -39,6 +43,7 @@ export default function ThemeSwitch() {
             <input
               type="radio"
               name={name}
+              autoComplete="off"
               value={value}
               checked={theme === value}
               onChange={() => applyTheme(value)}

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
+import { ExhibitLinks, ExhibitTitle, OnTheHomePage } from '@components/work/Exhibit';
+import { pickedEarly } from '@lib/early';
 import { distance, inkOn, LCT001, LOCUS, message, PHOTOS, place, reach, type Point } from '@lib/hue';
 import css from './HueBulb.module.css';
 
@@ -24,9 +25,9 @@ const at = ({ x, y }: Point) => ({ '--x': x.toFixed(4), '--y': y.toFixed(4) }) a
 function verdict(point: Point, reached: Point) {
   const gap = distance(point, reached);
   if (!point.y) return 'Black has no place on the chart, so the code sends two zeros.';
-  if (gap === 0) return 'Inside the triangle, so an LCT001 bulb can show it.';
-  if (gap < 0.01) return 'On the edge of the triangle, as far as an LCT001 bulb can go.';
-  return 'An LCT001 bulb stops at the triangle. The code could move this to the ring, but is never told the model.';
+  if (gap === 0) return 'Inside the triangle, so the bulb can show it.';
+  if (gap < 0.01) return 'On the edge of the triangle, as far as the bulb can go.';
+  return 'The bulb can only show colours inside the triangle. The ring is the nearest one.';
 }
 
 /**
@@ -42,12 +43,9 @@ export default function HueBulb() {
 
   // A colour picked before the script arrives is known to the browser but not yet to React.
   useEffect(() => {
-    const early = [...controls.current!.querySelectorAll('input')].find((input) =>
-      input.type === 'color'
-        ? input.value !== input.defaultValue
-        : input.checked && !input.defaultChecked
-    );
-    if (early) setHex(early.value);
+    const well = controls.current!.querySelector<HTMLInputElement>('input[type="color"]')!;
+    const early = well.value !== well.defaultValue ? well.value : pickedEarly(controls.current!);
+    if (early) setHex(early);
   }, []);
 
   const pick = (next: string) => {
@@ -71,8 +69,10 @@ export default function HueBulb() {
         <div>
           <ExhibitTitle id="ill-hue-minate" small />
           <p className="mt-xs">
-            Pick a colour from a photo and a Philips Hue bulb across the room turned that colour. There
-            is no bulb here, so the wall will have to do.
+            <OnTheHomePage>
+              Pick a colour from a photo and a Philips Hue bulb across the room turned that colour.{' '}
+            </OnTheHomePage>
+            There is no bulb here, so the wall will have to do.
           </p>
         </div>
 
@@ -160,10 +160,15 @@ export default function HueBulb() {
           </div>
         </fieldset>
 
-        <div className={css.credit}>
-          <p>With Phuoc Phan, Sarah Sakhi and Holland Gronau, in 2019. Teammates wrote the colour code.</p>
-          <ExhibitLinks id="ill-hue-minate" />
-        </div>
+        <OnTheHomePage>
+          <div className={css.credit}>
+            <p>
+              With Phuoc Phan, Sarah Sakhi and Holland Gronau, in 2019. I set up the project and its first
+              page. Teammates wrote the colour code.
+            </p>
+            <ExhibitLinks id="ill-hue-minate" />
+          </div>
+        </OnTheHomePage>
 
         <p role="status" className="sr-only">
           {said}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState, type CSSProperties } from 'react';
 import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
 import { barcode, BARCODE_WIDTH, matchAuthor, matchTitle, type Match } from '@lib/isbn';
 import css from './Bookstore.module.css';
@@ -20,10 +20,11 @@ const WORDS: Record<Match, string> = {
   exact: 'the same',
   partial: 'the same in part',
   mismatch: 'different',
-  unknown: 'nothing to compare',
+  unknown: 'blank',
 };
 
-function explain(title: Match, author: Match) {
+function explain(title: Match, author: Match, untitled: boolean) {
+  if (untitled) return author === 'unknown' ? 'Nothing is written on the cover.' : 'There is no title to check.';
   if (title === 'mismatch' && author === 'mismatch') return 'Neither the title nor the author fits this ISBN.';
   if (title === 'mismatch') return 'The author fits, but the title is another book’s.';
   if (author === 'mismatch') return 'The title fits, but somebody else wrote it.';
@@ -31,14 +32,27 @@ function explain(title: Match, author: Match) {
   return 'Close enough for the rule. If it is another book, you got one past it.';
 }
 
+/** The longest word in ems. Full-width letters take nearly one each, and Chinese can wrap anywhere. */
+const longestWord = (title: string) =>
+  Math.max(
+    1,
+    ...title
+      .split(/[\s\u2e80-\u9fff]/)
+      .map((word) => [...word].reduce((width, letter) => width + (/[\uff01-\uff5e]/.test(letter) ? 0.97 : 0.57), 0))
+  );
+
 /** A book with somebody else's ISBN on it, and the shop's real check running on what the cover says. */
 export default function Bookstore() {
   const [title, setTitle] = useState(TRIES[0].title);
   const [author, setAuthor] = useState(TRIES[0].author);
   const id = useId();
+  // Until the check runs there is no use in writing, and React would wipe the title off again.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   const matches = { title: matchTitle(title, RECORD.title), author: matchAuthor(author, RECORD.author) };
   const linked = matches.title !== 'mismatch' && matches.author !== 'mismatch';
+  const untitled = !title.trim();
 
   return (
     <div className="grid gap-x-lg gap-y-xl lg:grid-cols-12">
@@ -62,10 +76,15 @@ export default function Bookstore() {
           <textarea
             id={`${id}title`}
             className={css.title}
+            style={{ '--longest': longestWord(title).toFixed(2) } as CSSProperties}
             rows={3}
             maxLength={40}
             value={title}
+            readOnly={!ready}
+            autoComplete="off"
             spellCheck={false}
+            // The title is one line that wraps. A new line can still be pasted.
+            onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
             onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
           />
           <label htmlFor={`${id}author`} className="sr-only">
@@ -77,6 +96,7 @@ export default function Bookstore() {
             className={css.author}
             maxLength={28}
             value={author}
+            readOnly={!ready}
             autoComplete="off"
             spellCheck={false}
             onChange={(e) => setAuthor(e.target.value)}
@@ -101,7 +121,7 @@ export default function Bookstore() {
                   <dd className="text-muted">
                     {field === 'title' ? 'The title' : 'The author'} on the cover:{' '}
                     <span className={matches[field] === 'mismatch' ? 'text-error' : 'text-ink'}>
-                      {WORDS[matches[field]]}
+                      {WORDS[field === 'title' && untitled ? 'unknown' : matches[field]]}
                     </span>
                   </dd>
                 </div>
@@ -111,7 +131,7 @@ export default function Bookstore() {
               <p className={`font-display text-exhibit ${linked ? '' : 'text-error'}`}>
                 {linked ? 'Linked' : 'Held back'}
               </p>
-              <p className="mt-2xs">{explain(matches.title, matches.author)}</p>
+              <p className="mt-2xs">{explain(matches.title, matches.author, untitled)}</p>
             </div>
           </div>
           <div role="group" aria-label="Covers to try" className="needs-js mt-md flex flex-wrap gap-xs">

@@ -23,7 +23,7 @@ test.describe('The page', () => {
     for (const { title } of projects) await expect(jobs).not.toContainText(title);
     await expect(jobs).toContainText('ZoomInfo');
     await expect(page.locator('#work')).not.toContainText(/ZoomInfo|Clari/);
-    await expect(page.getByTestId('section-work')).toContainText('none comes from a job');
+    await expect(page.getByTestId('section-work')).toContainText('none from a job');
   });
 
   test('gives away no email address and no work details in its source', async ({ page }) => {
@@ -108,6 +108,15 @@ test.describe('The opening', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Paul Xu Game maker');
     await type('dorp');
     await expect(answer).toContainText('dorp: no such shot or command');
+    await type('ai'); // two letters of WalkWaitApp
+    await expect(answer).toContainText('ai: no such shot or command');
+    await type('open');
+    await expect(answer).toHaveText('Open which one? ls lists them.');
+    await type('curl');
+    await expect(answer.getByRole('button', { name: 'Copy the command' })).toBeVisible();
+    await type('theme ?');
+    await expect(answer).toHaveText('theme light, theme dark or theme eye');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await type('theme dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await type('open letter guess');
@@ -149,6 +158,17 @@ test.describe('Themes', () => {
     await themes.getByRole('radio', { name: 'Eye care' }).focus();
     await page.keyboard.press('ArrowLeft');
     await expect(html).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('catch up on a page that Back brings back as it was left', async ({ page }) => {
+    await open(page);
+    // Playwright turns the browser's own cache of left pages off, so this plays its part.
+    await page.evaluate(() => {
+      localStorage.setItem('theme', 'eye');
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'eye');
+    await expect(page.getByRole('radio', { name: 'Eye care' })).toBeChecked();
   });
 
   test('ignore a name in the address that is not a theme', async ({ page }) => {
@@ -234,22 +254,15 @@ test.describe('Contact', () => {
     }
   });
 
-  test('keeps what was typed before the scripts arrived', async ({ page }) => {
-    let arrive = () => {};
-    const arrived = new Promise<void>((resolve) => (arrive = resolve));
-    await page.route('**/_next/static/chunks/**', async (route) => {
-      await arrived;
-      await route.continue();
-    });
-    await page.goto('/', { waitUntil: 'commit' });
+  test('takes a message that ends in half an emoji', async ({ page }) => {
+    await open(page);
     const contact = page.getByTestId('section-contact');
-    await contact.getByRole('textbox').fill('Coffee?');
-    arrive();
-    await expect(contact.getByRole('link', { name: 'Email me' })).toHaveAttribute(
-      'href',
-      'mailto:paulxu155@gmail.com?body=Coffee%3F'
-    );
-    await expect(contact.getByRole('textbox')).toHaveValue('Coffee?');
+    // Some keyboards send the two halves one after the other, and half of one cannot go in a link.
+    await contact.getByRole('textbox').evaluate((box: HTMLTextAreaElement) => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(box, 'Hi\ud83d');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(contact.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /body=Hi$/);
   });
 
   test('copies the address and says so', async ({ page }) => {

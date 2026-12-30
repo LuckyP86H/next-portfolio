@@ -79,6 +79,10 @@ test('links to the old project windows still arrive', async ({ page }) => {
   await page.goto('/#project-weft');
   await expect(page).toHaveURL(/\/projects\/weft$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Weft' })).toBeVisible();
+  // This one went by another id then.
+  await page.goto('/#project-celery-call-pipeline');
+  await expect(page).toHaveURL(/\/projects\/learning-celery$/);
+  await expect(page.getByRole('link', { name: 'Paul Xu, home page' })).toBeVisible();
 });
 
 for (const width of [320, 390, 768]) {
@@ -99,7 +103,7 @@ test.describe('Without JavaScript', () => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Details of Learning Celery by breaking it' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learning Celery by breaking it');
-    await expect(page.getByText('Six ways to lose a worker')).toBeVisible();
+    await expect(page.getByText('Six runs, four ways to stop a worker')).toBeVisible();
     await expect(page.getByText('Worker A dies. The queue forgot chunk 5')).toBeVisible();
   });
 });

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openEarly } from './ready';
 
 const exhibit = (page: Page) => page.getByRole('article').filter({ hasText: 'illHUEminate' });
 const swatch = (page: Page, name: string) => exhibit(page).getByRole('radio', { name, exact: true });
@@ -29,20 +30,14 @@ test.describe('illHUEminate', () => {
     await exhibit(page).getByLabel('Any colour').fill('#00ff00');
 
     await expect(exhibit(page)).toContainText('"xy": [0.1150, 0.8260]');
-    await expect(exhibit(page)).toContainText('An LCT001 bulb stops at the triangle.');
+    await expect(exhibit(page)).toContainText('The bulb can only show colours inside the triangle.');
     await expect(exhibit(page).getByRole('radio', { checked: true })).toHaveCount(0);
   });
 
   test('a swatch picked before the script arrives still turns the wall', async ({ page }) => {
-    let arrive = () => {};
-    const arrived = new Promise<void>((resolve) => (arrive = resolve));
-    await page.route('**/_next/static/chunks/**', async (route) => {
-      await arrived;
-      await route.continue();
-    });
-    await page.goto('/', { waitUntil: 'commit' });
+    const arrive = await openEarly(page);
     await swatch(page, 'Sunset behind palms, colour 2 of 6, #a0245d').check();
-    arrive();
+    await arrive();
 
     await expect(exhibit(page).getByTestId('wall')).toHaveCSS('background-color', 'rgb(160, 36, 93)');
   });

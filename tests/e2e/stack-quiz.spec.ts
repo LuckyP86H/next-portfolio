@@ -30,7 +30,11 @@ test.describe('Stack Quiz', () => {
     await expect(next).toBeFocused();
     await next.press('Enter');
     await expect(game).toContainText('Question 2 of 6. 150 points.');
-    await expect(game.getByRole('list', { name: 'Answers' }).getByRole('button')).toHaveCount(4);
+    const answers = game.getByRole('list', { name: 'Answers' }).getByRole('button');
+    await expect(answers).toHaveCount(4);
+    // The second half of a double click on that button can land on an answer nobody has read yet.
+    await answers.first().dispatchEvent('click', { detail: 2 });
+    await expect(answers).toHaveCount(4);
   });
 
   test('stops with a second left when time runs out, then carries on', async ({ page }) => {
@@ -52,7 +56,7 @@ test.describe('Stack Quiz', () => {
     await expect(next).toBeFocused();
     await expect(clock).toHaveText('Seconds left: 0');
     await expect(game.getByRole('status')).toContainText(
-      'The 2019 game stopped here. One second left, for good. No answer, no points.'
+      'The 2019 game froze here, with the 1 still showing. No answer, no points.'
     );
   });
 
@@ -80,8 +84,10 @@ test.describe('Stack Quiz', () => {
       await expect(game).toContainText(`Question ${number} of 6.`);
       await page.keyboard.press('1');
       await expect(game.getByRole('list', { name: 'Answers' })).toBeHidden();
-      await page.keyboard.press('Enter');
+      if (number < 6) await page.keyboard.press('Enter');
     }
+    // The second click finds "Play again" under it, and must not wipe the total off the board.
+    await game.getByRole('button', { name: 'See the total' }).dblclick();
     await expect(game.getByRole('status')).toHaveText(
       /^\d+ points\. \d right, \d wrong, 0 out of time\.$/
     );

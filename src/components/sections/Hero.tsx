@@ -10,11 +10,12 @@ import {
   type FormEvent,
 } from 'react';
 import Button from '@components/ui/Button';
+import CopyButton from '@components/ui/CopyButton';
 import EmailLink from '@components/ui/EmailLink';
 import Shuttle from '@components/ui/Shuttle';
 import { projectById, projectPath, projects, type Project } from '@content/projects';
 import { shots, type RallyShot } from '@content/shots';
-import { site } from '@content/site';
+import { home, site } from '@content/site';
 import { cm, COURT, FLASHES, mark, mirror, strobe, type Point, type Side } from '@lib/flight';
 import { read } from '@lib/shell';
 import { applyTheme } from '@lib/theme';
@@ -23,7 +24,7 @@ import { capital } from '@lib/words';
 import css from './Hero.module.css';
 
 type Hit = { shot: number; from: Side };
-type Output = { kind: 'shot' } | { kind: 'list' } | { kind: 'text'; text: string };
+type Output = { kind: 'shot' } | { kind: 'list' } | { kind: 'curl' } | { kind: 'text'; text: string };
 
 /** Marks for each shot from each side, one string per flash. */
 const MARKS = shots.map((shot) => {
@@ -188,7 +189,8 @@ export default function Hero() {
         return play(command.shot);
       case 'open':
         window.location.assign(projectPath(command.id));
-        return setOutput({ kind: 'text', text: 'Opening it.' });
+        // Still true for someone who comes Back and finds it here.
+        return setOutput({ kind: 'text', text: `${projectById(command.id).title} has a page of its own.` });
       case 'theme':
         applyTheme(command.theme);
         return setOutput({ kind: 'text', text: 'Lights changed.' });
@@ -197,6 +199,8 @@ export default function Hero() {
         return setOutput({ kind: 'text', text: 'Opening your mail app.' });
       case 'list':
         return setOutput({ kind: 'list' });
+      case 'curl':
+        return setOutput({ kind: 'curl' });
       case 'say':
         return setOutput({ kind: 'text', text: command.text });
     }
@@ -222,7 +226,11 @@ export default function Hero() {
               </span>
             </h1>
             <p className={css.intro}>
-              I write software and play badminton. Drive, clear, drop, kill and smash mean something in both.
+              I’m a{' '}
+              <a href="#experience" className="link">
+                software engineer
+              </a>{' '}
+              in Toronto and I play badminton. Drive, clear, drop, kill and smash mean something in both.
             </p>
           </div>
 
@@ -319,6 +327,12 @@ export default function Hero() {
                 <p>
                   <ProjectLinks list={projects} />.
                 </p>
+              )}
+              {output.kind === 'curl' && (
+                <div className="flex flex-wrap items-center gap-md">
+                  <p>In a real terminal, curl prints this page as plain text.</p>
+                  <CopyButton value={`curl ${home}/paul.txt`} label="Copy the command" done="Copied" />
+                </div>
               )}
               {output.kind === 'text' && <p>{output.text}</p>}
             </div>

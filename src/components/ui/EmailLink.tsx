@@ -13,7 +13,9 @@ type Props = { className?: string; body?: string; onClick?: () => void; children
  */
 export default function EmailLink({ className, body = '', onClick, children }: Props) {
   const email = useEmail();
-  const query = body.trim() && `?body=${encodeURIComponent(body.trim())}`;
+  // Some keyboards send an emoji in two halves, and encodeURIComponent throws at one half.
+  const text = body.trim().replace(/\p{Cs}/gu, '');
+  const query = text && `?body=${encodeURIComponent(text)}`;
   return (
     <a href={email ? `mailto:${email}${query}` : `${basePath}/#contact`} onClick={onClick} className={className}>
       {children}

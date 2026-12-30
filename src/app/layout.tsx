@@ -25,15 +25,18 @@ const text = localFont({
 
 const title = `${site.name}, software engineer in Toronto`;
 const description =
-  'Paul Xu works on conversational AI in Toronto. Twelve side projects, half of them playable, and a badminton court.';
+  'Paul Xu works on conversational AI in Toronto. Twelve side projects, five of them playable, and a badminton court.';
 
 /** Shown when the site is shared. Absolute, because link previews are fetched from outside. */
 const shareImage = {
   url: `${siteUrl}/assets/images/share_preview.png`,
   width: 1200,
   height: 630,
-  alt: `${site.name}, software engineer in Toronto. A shuttlecock photographed in strobe as a smash clears a badminton net.`,
+  alt: `${site.name}, software engineer in Toronto. A drawing of a smash: the shuttlecock, as if in strobe, clearing a badminton net.`,
 };
+
+/** Without this, Enter at the prompt would reload the page while its scripts are still on the way. */
+const holdForms = `addEventListener('submit',function(e){e.preventDefault()},true)`;
 
 const canonical = `${home}/`;
 
@@ -70,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${themeInitScript};${holdForms}` }} />
       </head>
       <body className="flex min-h-screen flex-col antialiased">
         <a

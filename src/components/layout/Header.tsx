@@ -93,7 +93,7 @@ export default function Header() {
           <a
             href={`${home}#top`}
             className="target mr-auto whitespace-nowrap font-display text-lead font-extrabold tracking-tight"
-            aria-label={`${site.name}, back to top`}
+            aria-label={`${site.name}, ${front ? 'back to top' : 'home page'}`}
           >
             {site.name}
           </a>
@@ -121,7 +121,7 @@ export default function Header() {
             ref={toggle}
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="needs-js inline-flex h-11 w-11 items-center justify-center rounded border-bar border-current md:hidden"
+            className="needs-js inline-flex h-12 w-12 items-center justify-center rounded border-bar border-current md:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}

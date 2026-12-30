@@ -8,6 +8,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -37,8 +38,11 @@ const LOW = 5;
  */
 const WAIT_MS = 3000;
 const SILENCE_MS = 1200;
-const STOPPED = 'The 2019 game stopped here. One second left, for good.';
+const STOPPED = 'The 2019 game froze here, with the 1 still showing.';
 const FULL_GAME = 'The full game has 40 more. What you miss comes back.';
+
+/** The second click of a double click lands on whatever the first one brought up, unread. */
+const isSecond = (event: MouseEvent) => event.detail > 1;
 
 /** Brings the whole exhibit on screen, or its top where the screen is too short for all of it. */
 function show(field: HTMLElement) {
@@ -112,7 +116,7 @@ function Choices({ choices, dead, onPick }: {
         <li key={choice}>
           <button
             type="button"
-            onClick={() => onPick?.(i)}
+            onClick={(event) => !isSecond(event) && onPick?.(i)}
             aria-keyshortcuts={String(i + 1)}
             aria-disabled={dead || undefined}
             className={css.row}
@@ -307,9 +311,9 @@ export default function StackQuiz() {
   return (
     <article className={css.exhibit}>
       <ExhibitTitle id="trivia-game" small />
-      <p className="mt-2xs">
-        In 2019 this game froze whenever its clock hit zero. The 2026 rebuild carries on. Let the clock
-        run out and see.
+      <p className="mt-xs">
+        In 2019 this game froze whenever time ran out. The 2026 rebuild carries on. Sit out the twenty
+        seconds and see.
       </p>
       <div
         ref={field}
@@ -423,7 +427,7 @@ export default function StackQuiz() {
               <button
                 ref={action}
                 type="button"
-                onClick={waiting ? start : advance}
+                onClick={(event) => !isSecond(event) && (waiting ? start : advance)()}
                 className="btn btn-primary"
               >
                 {label}

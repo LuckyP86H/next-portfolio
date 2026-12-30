@@ -1,6 +1,5 @@
 import { projects } from '@content/projects';
 import { shots } from '@content/shots';
-import { home } from '@content/site';
 import { THEMES, type Theme } from '@lib/theme';
 
 /** What a typed line asks the page to do. */
@@ -10,21 +9,22 @@ export type Command =
   | { do: 'list' }
   | { do: 'open'; id: string }
   | { do: 'theme'; theme: Theme }
-  | { do: 'email' };
+  | { do: 'email' }
+  | { do: 'curl' };
 
 const HELP =
-  'drive, clear, drop, kill, smash: hit it. ls: every project. open <project>. theme <light, dark or eye>. email. whoami. curl.';
+  'Shots: drive, clear, drop, kill, smash. Also: ls, open weft, theme dark, whoami, email, curl.';
 
 /** Letters and digits only, so "Letter Guess", "letter-guess" and "letterguess" all match. */
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 function findProject(name: string) {
   const wanted = plain(name);
-  if (!wanted) return undefined;
   const names = projects.map((p) => ({ id: p.id, keys: [plain(p.title), plain(p.id)] }));
   return (
     names.find((n) => n.keys.includes(wanted)) ??
-    names.find((n) => n.keys.some((key) => key.includes(wanted)))
+    // Part of a name will do, but one or two letters are in too many of them.
+    (wanted.length > 2 ? names.find((n) => n.keys.some((key) => key.includes(wanted))) : undefined)
   );
 }
 
@@ -50,12 +50,13 @@ export function read(line: string): Command | null {
     case 'dir':
       return { do: 'list' };
     case 'whoami':
-      return { do: 'say', text: 'Paul Xu, Toronto. Works on conversational AI. Everything filed under side projects is a hobby.' };
+      return { do: 'say', text: 'Paul Xu, Toronto. Works on conversational AI. None of the side projects comes from a job.' };
     case 'email':
     case 'mail':
+    case 'contact':
       return { do: 'email' };
     case 'curl':
-      return { do: 'say', text: `From a real terminal, curl ${home}/paul.txt prints all of this as plain text.` };
+      return { do: 'curl' };
     case 'rhyme':
       return plain(argument) === 'salary'
         ? { do: 'open', id: 'learning-celery' }
@@ -63,7 +64,8 @@ export function read(line: string): Command | null {
     case 'sudo':
       return { do: 'say', text: 'Not on this court. The umpire has root.' };
     case 'theme': {
-      const theme = THEMES.find((t) => plain(t.label).startsWith(plain(argument)) && argument);
+      const name = plain(argument);
+      const theme = name ? THEMES.find((t) => plain(t.label).startsWith(name)) : undefined;
       return theme
         ? { do: 'theme', theme: theme.value }
         : { do: 'say', text: 'theme light, theme dark or theme eye' };
@@ -71,6 +73,7 @@ export function read(line: string): Command | null {
     case 'open':
     case 'cd':
     case 'cat': {
+      if (!argument) return { do: 'say', text: 'Open which one? ls lists them.' };
       const project = findProject(argument);
       return project
         ? { do: 'open', id: project.id }
