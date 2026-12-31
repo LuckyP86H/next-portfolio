@@ -17,7 +17,7 @@ export function useSelectedProject() {
   useEffect(() => {
     const sync = () => {
       // The Celery project had another name until the end of 2026. Links from then still open it.
-      if (window.location.hash.startsWith('#project-celery-')) {
+      if (window.location.hash === '#project-celery-call-pipeline') {
         window.history.replaceState(null, '', projectHash('learning-celery'));
       }
       setHash(window.location.hash);

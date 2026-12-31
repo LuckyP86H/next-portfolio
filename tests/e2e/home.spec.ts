@@ -229,10 +229,25 @@ test.describe('Portfolio', () => {
   });
 
   test('a link to the old name of the Celery project still opens it', async ({ page }) => {
+    // Leave the page first: a hash-only change would not test a fresh load.
     await page.goto('about:blank');
     await page.goto('/#project-celery-call-pipeline');
     await expect(page.getByRole('dialog', { name: 'Learning Celery by breaking it' })).toBeVisible();
     await expect(page).toHaveURL(/#project-learning-celery$/);
+    // Closing lands on the project's row, as with a link to the current name.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page).toHaveURL(/#projects$/);
+    const row = page.getByRole('button', { name: 'Open details for Learning Celery by breaking it' });
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+  });
+
+  test('a hash that merely starts like the old Celery name opens nothing', async ({ page }) => {
+    await page.goto('about:blank');
+    await page.goto('/#project-celery-anything-else');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page).toHaveURL(/#project-celery-anything-else$/);
   });
 
   test('opening a project while the page loads keeps your place', async ({ page }) => {
