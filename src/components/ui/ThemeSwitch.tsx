@@ -1,30 +1,45 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
-import { Eye, Moon, Sun } from 'lucide-react';
-import { applyTheme, followSystem, THEMES, THEME_EVENT } from '@lib/theme';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Eye, Monitor, Moon, Sun } from 'lucide-react';
+import { pickedEarly } from '@lib/early';
+import { useMark } from '@lib/motion';
+import { applyTheme, chosen, followTheme, THEMES, THEME_EVENT, type Choice } from '@lib/theme';
 
-const ICONS = { light: Sun, dark: Moon, eye: Eye };
+const CHOICES = [
+  { value: 'system', label: 'System', Icon: Monitor },
+  { value: 'light', label: 'Light', Icon: Sun },
+  { value: 'dark', label: 'Dark', Icon: Moon },
+  { value: 'eye', label: 'Eye care', Icon: Eye },
+] as const;
 
-/** Light, dark or eye care. Native radios, so arrow keys work without extra code. */
+/** As the system is set, light, dark or eye care. Native radios, so arrow keys work without extra code. */
 export default function ThemeSwitch() {
   const name = useId();
-  // Unknown until mounted: the server cannot know the visitor's theme.
-  const [theme, setTheme] = useState<string>();
+  // Unknown until mounted: the server cannot know what the visitor chose.
+  const [choice, setChoice] = useState<Choice>();
+  const box = useRef<HTMLFieldSetElement>(null);
+  useMark(box, 'input:checked + span');
+
+  const pick = (value: Choice) => {
+    // The lights take a moment (lib/theme.ts), and the switch should not.
+    setChoice(value);
+    applyTheme(value);
+  };
 
   useEffect(() => {
     const sync = () => {
       const root = document.documentElement;
-      setTheme(root.dataset.theme);
-      // The browser's own chrome takes the theme's paper colour, in hex (see lib/theme.ts).
-      const paper = THEMES.find((t) => t.value === root.dataset.theme)?.paper;
-      if (paper) {
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper);
-      }
+      setChoice(chosen());
+      // The browser's own chrome continues the header, in hex (see lib/theme.ts).
+      const court = THEMES.find((t) => t.value === root.dataset.theme)?.court;
+      if (court) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', court);
     };
-    sync();
+    const early = pickedEarly(box.current!);
+    if (early) pick(early as Choice);
+    else sync();
     window.addEventListener(THEME_EVENT, sync);
-    const stopFollowing = followSystem();
+    const stopFollowing = followTheme();
     return () => {
       window.removeEventListener(THEME_EVENT, sync);
       stopFollowing();
@@ -32,27 +47,25 @@ export default function ThemeSwitch() {
   }, []);
 
   return (
-    <fieldset className="themes">
+    <fieldset ref={box} className="segmented">
       <legend className="sr-only">Colour theme</legend>
-      {THEMES.map(({ value, label }) => {
-        const Icon = ICONS[value];
-        return (
+      {CHOICES.map(({ value, label, Icon }) => (
           <label key={value} title={label}>
             <input
               type="radio"
               name={name}
+              autoComplete="off"
               value={value}
-              checked={theme === value}
-              onChange={() => applyTheme(value)}
+              checked={choice === value}
+              onChange={() => pick(value)}
               className="sr-only"
             />
             <span>
-              <Icon className="h-4 w-4" aria-hidden />
-              <span className="sr-only xl:not-sr-only">{label}</span>
+              <Icon className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+              <span className="sr-only">{label}</span>
             </span>
           </label>
-        );
-      })}
+      ))}
     </fieldset>
   );
 }

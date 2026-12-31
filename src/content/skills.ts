@@ -1,49 +1,21 @@
-/**
- * Skills, organised by what they are used for. There are no self-scored levels: each area
- * points at examples, either a job or projects a visitor can open. An example shows the area;
- * it does not claim that every tool listed was used there.
- *
- * `projects` holds ids from projects.ts and `work` holds employer names from
- * experience.ts. One that does not exist fails the build (see SkillsPanel), so a renamed
- * or removed project or job cannot leave a dead link here.
- */
-export interface SkillArea {
-  name: string;
-  tools: string[];
-  /** Employers from experience.ts with work in this area. */
-  work?: string[];
-  /** Project ids that show it, strongest first. */
-  projects?: string[];
-}
+import kinds from '@content/kit.json';
+import { projects } from '@content/projects';
 
-export const skillAreas: SkillArea[] = [
-  {
-    name: 'AI & Agents',
-    tools: ['Tool-calling agents', 'MCP', 'RAG', 'Embeddings', 'LLM evaluation gates'],
-    work: ['ZoomInfo'],
-    projects: ['news-fit-to-scrape', 'giftastic', 'weft'],
-  },
-  {
-    name: 'Backend & Workflows',
-    tools: ['Java', 'Spring Boot', 'Python', 'FastAPI', 'ConnectRPC', 'Temporal', 'Celery', 'RabbitMQ'],
-    work: ['Clari'],
-    projects: ['celery-call-pipeline', 'news-fit-to-scrape'],
-  },
-  {
-    name: 'Data',
-    tools: ['SQL', 'PostgreSQL', 'pgvector', 'MongoDB', 'DynamoDB', 'Redis'],
-    work: ['Clari'],
-    projects: ['smart-bookstore', 'celery-call-pipeline'],
-  },
-  {
-    name: 'Full-stack Web',
-    tools: ['TypeScript', 'React', 'Next.js', 'SvelteKit', 'Astro', 'Cloudflare Workers'],
-    projects: ['bamazon', 'news-fit-to-scrape', 'giftastic', 'letter-guess', 'crystal-collector'],
-  },
-  {
-    name: 'Build & Infrastructure',
-    tools: ['Bazel', 'Gradle', 'Docker', 'Kubernetes', 'GitHub Actions', 'AWS'],
-    work: ['Clari'],
-    projects: ['celery-call-pipeline'],
-  },
-];
+/**
+ * Which projects use each kind of tool, most used first. It is counted from the `technologies` in
+ * projects.json, so nobody has to give themselves a score, and a new project fills its own column.
+ */
+export const kitBag = kinds
+  .map(({ name, tools }) => ({
+    name,
+    // A kind that is one tool does not need to be named twice.
+    tools: tools.filter((tool) => tool !== name && projects.some((p) => p.technologies.includes(tool))),
+    used: projects.map((p) => p.technologies.some((tool) => tools.includes(tool))),
+  }))
+  .filter(({ used }) => used.includes(true))
+  .sort((a, b) => b.used.filter(Boolean).length - a.used.filter(Boolean).length);
+
+/** The rest of the bag: tools that no side project has needed so far. */
+export const alsoPacked = ['Java', 'Spring Boot', 'MongoDB', 'DynamoDB', 'Bazel', 'Gradle', 'Kubernetes', 'AWS'].filter(
+  (tool) => !projects.some((p) => p.technologies.includes(tool))
+);

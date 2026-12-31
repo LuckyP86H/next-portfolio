@@ -1,103 +1,138 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
-import ProjectDialog from '@components/sections/ProjectDialog';
-import { projects, projectCategories, projectHash } from '@content/projects';
-import { basePath } from '@content/site';
-import { useSelectedProject } from '@lib/useSelectedProject';
+import { useRef, useState } from 'react';
+import Cover from '@components/ui/Cover';
+import Wont from '@components/ui/Wont';
+import { exhibitAnchor, exhibits } from '@content/exhibits';
+import { codeOf, projectCategories, projectPath, projects } from '@content/projects';
+import { demoOf } from '@lib/github';
+import { useGlide, useMark } from '@lib/motion';
+import { useRepos } from '@lib/useRepos';
+import { capital, spell } from '@lib/words';
+import css from './ProjectIndex.module.css';
 
-/** Every project, strongest first. The whole entry opens the details. */
+/** Short enough for the five filters to share one line on a phone. */
+const LABELS: Record<string, string> = { 'AI & Agents': 'AI', 'Backend & Systems': 'Backend', 'Web Apps': 'Web' };
+const labelOf = (category: string) => LABELS[category] ?? category;
+
+const inCategory = (category: string) =>
+  category === 'All' ? projects : projects.filter((p) => p.category === category);
+
+const verbs = new Map<string, string>(exhibits.map(({ id, verb }) => [id, verb]));
+
+/** Every project, strongest first, under its cover. The whole entry leads to the project's page. */
 export default function ProjectIndex() {
   const [filter, setFilter] = useState('All');
-  const { selected, show, close } = useSelectedProject();
-  const matching = filter === 'All' ? projects : projects.filter((p) => p.tags.includes(filter));
-  // Previous and next walk the list on screen, or all of them for a project outside the filter.
-  const order = selected && matching.includes(selected) ? matching : projects;
+  const [picked, setPicked] = useState('');
+  const buttons = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const matching = inCategory(filter);
+  const repos = useRepos();
+
+  useMark(buttons, '[aria-pressed="true"]');
+  const hold = useGlide(list);
 
   return (
-    <section id="projects" data-testid="section-projects" className="section" aria-labelledby="projects-title">
-      <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-lg">
-          <h2 id="projects-title">All {projects.length} projects</h2>
-          <div className="flex flex-wrap gap-xs" role="group" aria-label="Filter projects by category">
+    <section id="projects" data-testid="section-projects" className="section" aria-labelledby="work-title">
+      <div className={`wrap ${css.index}`}>
+        <div className={css.head}>
+          <div>
+            <h2 id="work-title">Side projects</h2>
+            <p className="mt-md max-w-[46ch] text-lead">
+              {capital(spell(projects.length))} of them, built off the clock. None comes from a job.
+            </p>
+          </div>
+          <div
+            ref={buttons}
+            role="group"
+            aria-label="Filter the projects"
+            className={`needs-js segmented ${css.filter}`}
+          >
             {projectCategories.map((category) => (
               <button
                 key={category}
                 type="button"
-                onClick={() => setFilter(category)}
+                onClick={() => {
+                  if (category === filter) return;
+                  hold();
+                  setFilter(category);
+                }}
                 aria-pressed={filter === category}
-                className={`min-h-[44px] rounded border-bar px-md font-display uppercase ${
-                  filter === category
-                    ? 'border-accent bg-accent text-accent-ink'
-                    : 'border-ink text-ink hover:bg-paper-2'
-                }`}
               >
-                {category}
+                {labelOf(category)}
+                <span aria-hidden className={css.count}>
+                  {inCategory(category).length}
+                </span>
               </button>
             ))}
           </div>
+          <p role="status" className="sr-only">
+            {labelOf(filter)}: {matching.length} projects.
+          </p>
         </div>
 
-        <ul className="mt-xl grid gap-x-lg gap-y-xl sm:grid-cols-2 xl:grid-cols-3">
-          {matching.map((project) => (
-            <li key={project.id} className="entry">
-              {project.image && (
-                <div className="relative aspect-[5/2] overflow-hidden rounded bg-court">
-                  <Image
-                    src={`${basePath}${project.image}`}
-                    alt=""
-                    fill
-                    sizes="(max-width: 40rem) 100vw, (max-width: 60rem) 50vw, 420px"
-                    className="cover object-cover"
-                  />
+        <ul ref={list} className={css.list}>
+          {matching.map((project) => {
+            const verb = verbs.get(project.id);
+            const demo = demoOf(project, repos);
+            return (
+              <li key={project.id} data-picked={project.id === picked || undefined} className={css.entry}>
+                {/* In a box of its own: Firefox sizes a subgrid row by a loaded cover's own
+                    400px height, not by the height it is shown at, and the list grows by a
+                    screenful as the covers arrive. */}
+                <div className={css.coverBox}>
+                  <Cover id={project.id} className={css.cover} />
                 </div>
-              )}
-              <h3 className="mt-md">
-                <button
-                  type="button"
-                  data-project={project.id}
-                  onClick={() => {
-                    window.location.hash = projectHash(project.id);
-                  }}
-                  aria-label={`Open details for ${project.title}${project.liveUrl ? ' (live demo)' : ''}`}
-                  className="min-h-[44px] text-left uppercase after:absolute after:inset-0"
-                >
-                  {project.title}
-                </button>
-              </h3>
-              <p className="mt-xs">{project.description}</p>
-              {/* Above the entry's stretched button, so these stay their own links. */}
-              <div className="relative z-10 mt-auto flex gap-lg self-start pt-sm text-sm">
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link target"
-                  aria-label={`Repository for ${project.title}`}
-                >
-                  Repository
-                </a>
-                {project.liveUrl && (
+                <h3 className={css.title}>
                   <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link target"
-                    aria-label={`Live demo of ${project.title}`}
+                    href={projectPath(project.id)}
+                    data-project={project.id}
+                    className={css.open}
+                    onClick={() => setPicked(project.id)}
                   >
-                    Live demo
+                    {project.title}
+                    <i aria-hidden className={css.cursor} />
                   </a>
-                )}
-              </div>
-            </li>
-          ))}
+                </h3>
+                <p className={css.what}>{project.description}</p>
+                <Wont project={project} className={css.wont} />
+                {/* Above the stretched link, so these stay links of their own. */}
+                <div className={css.links}>
+                    {verb && (
+                      <a
+                        href={`#${exhibitAnchor(project.id)}`}
+                        className={`needs-js target ${css.try}`}
+                        aria-label={`${capital(verb)} it: ${project.title}, further down this page`}
+                      >
+                        <span>{capital(verb)} it</span>
+                      </a>
+                    )}
+                    {demo && (
+                      <a
+                        href={demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link target"
+                        aria-label={`Live demo of ${project.title}`}
+                      >
+                        Live demo
+                      </a>
+                    )}
+                    <a
+                      href={codeOf(project)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link target"
+                      aria-label={`Code of ${project.title}`}
+                    >
+                      Code
+                    </a>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </div>
-
-      {selected && (
-        <ProjectDialog project={selected} order={order} onShow={show} onClose={close} />
-      )}
     </section>
   );
 }

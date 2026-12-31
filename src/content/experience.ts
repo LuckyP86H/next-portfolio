@@ -1,49 +1,33 @@
 /**
- * Jobs (most recent first) and conferences for the "Experience" panel. Keep each entry to a
- * few short points; the panel is a log, not a résumé.
+ * Jobs, most recent first. This is the public record and nothing more: no teams, products or
+ * internals. Side projects live in projects.json and are never mentioned here.
  */
-
 export interface Job {
-  role: string;
   org: string;
+  role: string;
   period: string;
-  current?: boolean;
-  points: string[];
+  about: string;
 }
 
 export const experience: Job[] = [
   {
-    role: 'AI Engineer',
     org: 'ZoomInfo',
-    period: '2026 – Present',
-    current: true,
-    // Current work is left undescribed on purpose.
-    points: [],
+    role: 'AI Engineer',
+    period: '2026 to now',
+    // Current work is named and left undescribed, on purpose.
+    about: 'Conversational AI. The details stay at work.',
   },
   {
-    role: 'Software Engineer',
     org: 'Clari',
-    period: '2022 – 2026',
-    points: [
-      // Service Foundations
-      'Built a reusable, self-service template for creating new backend services end-to-end.',
-      'Delivered feature flags as a platform service with server-side SDK integration, a DynamoDB segment cache, event-driven webhooks, and code-reference tooling to track flag usage.',
-      // Developer Experience
-      'Set up Bazel distributed builds and a custom Java toolchain for a large core monolith.',
-      "Built a Bazel remote cache as part of the team's build-velocity work.",
-    ],
+    role: 'Software Engineer',
+    period: '2022 to 2026',
+    about:
+      'My users were other engineers. On one team I built the groundwork that new microservices start from. On another I went after the time everyone spends waiting for a build.',
   },
 ];
 
-export const conferences: { name: string; year: string; note: string }[] = [
-  {
-    name: 'BazelCon',
-    year: '2025',
-    note: 'Large-scale build systems and practices across the Bazel ecosystem.',
-  },
-  {
-    name: 'MongoDB.local Toronto',
-    year: '2024',
-    note: 'Atlas Vector Search and multi-cloud architecture patterns.',
-  },
+/** Events, under the heading "From the stands". A name and a link are all they need. */
+export const events = [
+  { name: 'BazelCon', href: 'https://events.linuxfoundation.org/archive/2025/bazelcon/' },
+  { name: 'MongoDB.local Toronto', href: 'https://www.mongodb.com/events/mongodb-local/toronto' },
 ];

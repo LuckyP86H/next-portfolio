@@ -1,0 +1,229 @@
+.index {
+  container: index / inline-size;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.filter {
+  flex-wrap: wrap;
+}
+
+.filter button {
+  flex: 1 1 auto;
+}
+
+/* How many there are, which is known before anything is pressed. */
+.count {
+  display: none;
+  margin-left: 0.4em;
+  font-weight: 400;
+}
+
+/* Two projects or twenty, the list keeps a screen of its own, so filtering never pulls the next
+   section up under the buttons. */
+.list {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+  min-height: min(100svh - var(--header-height), 44rem);
+  margin-top: var(--space-xl);
+}
+
+/* Every project is the same tile: cover, name, what it does, what it won't do, ways in. The words
+   follow on from each other, and the ways in stand on one line right across a row. */
+.entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px var(--space-xs);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius);
+  background: var(--color-sheet);
+}
+
+.entry:has(.open:hover) {
+  border-color: var(--color-rule-2);
+}
+
+/* Over the border, so the cover meets the edge of the tile. */
+.coverBox {
+  position: relative;
+  margin: calc(-1 * var(--rule-hair)) calc(-20px - var(--rule-hair)) 0;
+  aspect-ratio: 3 / 1;
+}
+
+.coverBox img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* The name lets the cover travel to its place on the project's page (globals.css). */
+.entry[data-picked] .cover {
+  view-transition-name: cover;
+}
+
+.title {
+  margin-top: 20px;
+}
+
+.open:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* The whole tile is the link, so the ring of the focus goes around all of it. */
+.open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  content: '';
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The opening's block cursor, on the title being looked at. It takes no room of its own. */
+.cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.82em;
+  margin: 0 -0.7em -0.1em 0.2em;
+  background: var(--color-accent);
+  visibility: hidden;
+}
+
+.open:is(:hover, :focus-visible) .cursor {
+  visibility: visible;
+}
+
+.what {
+  margin-top: var(--space-xs);
+  color: var(--color-muted);
+}
+
+.wont {
+  margin-top: var(--space-xs);
+}
+
+.links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-md);
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  font: 500 var(--text-sm) / 1.2 var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+/* A yellow square is what is in play: here, the projects that can be tried on this page. */
+.try {
+  gap: var(--space-xs);
+}
+
+.try::before {
+  width: 0.7em;
+  height: 0.7em;
+  background: var(--color-accent);
+  outline: 1px solid var(--color-accent-ink);
+  outline-offset: -1px;
+  content: '';
+}
+
+.try span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.try:hover span {
+  text-decoration-thickness: 3px;
+}
+
+@container index (max-width: 21rem) {
+  .filter {
+    font-size: var(--text-sm);
+  }
+
+  .filter button {
+    padding-inline: var(--space-xs);
+  }
+}
+
+@container index (min-width: 25rem) {
+  .count {
+    display: inline;
+  }
+}
+
+@container index (min-width: 44rem) {
+  .head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container index (min-width: 64rem) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .cursor {
+    background: Highlight;
+  }
+}
+
+/* On paper a link is only worth its address, and twelve dark covers are only worth their ink. */
+@media print {
+  .list {
+    display: block;
+    min-height: 0;
+  }
+
+  .entry {
+    display: block;
+    padding: 0 0 var(--space-md);
+    border: 0;
+  }
+
+  .coverBox {
+    display: none;
+  }
+
+  .title {
+    margin-top: 0;
+  }
+
+  .links {
+    display: block;
+  }
+
+  .links a {
+    display: block;
+    min-height: 0;
+    font-size: 0;
+    text-decoration: none;
+  }
+
+  .links a::after {
+    content: attr(href);
+    font-size: var(--text-sm);
+  }
+}

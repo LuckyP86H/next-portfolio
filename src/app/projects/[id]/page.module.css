@@ -1,0 +1,163 @@
+.summary {
+  display: grid;
+  gap: var(--space-lg);
+  padding-block: var(--space-xl) var(--space-2xl);
+}
+
+.lead {
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+.lead p + p {
+  margin-top: var(--space-sm);
+}
+
+/* The cover the project has in the list on the front page, or at the foot of another project's page.
+   It moves here when it is picked. There can only be one of the name, so this one gives it up when
+   the next project's cover is the one to go. */
+.cover,
+.next [data-picked] img {
+  view-transition-name: cover;
+}
+
+article:has([data-picked]) .cover {
+  view-transition-name: none;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+/* What there is to know at a glance, set like the head of a data sheet. */
+.facts {
+  display: grid;
+  align-content: start;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-md);
+  padding-block: var(--space-xs);
+  border-top: var(--rule-hair) solid color-mix(in oklab, currentColor 28%, transparent);
+}
+
+.facts dt {
+  color: var(--color-court-muted);
+}
+
+.how .facts dt {
+  color: var(--color-muted);
+}
+
+.facts dd {
+  font-family: var(--font-mono);
+}
+
+.how {
+  display: grid;
+  gap: var(--space-md) var(--space-lg);
+}
+
+.picture {
+  margin-top: var(--space-lg);
+}
+
+.next {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-lg);
+  padding-block: var(--space-xl);
+}
+
+.next a:first-child {
+  display: grid;
+  gap: var(--space-2xs) var(--space-lg);
+}
+
+.next img {
+  margin-bottom: var(--space-sm);
+}
+
+.next span {
+  font: 500 var(--text-exhibit) / 1.12 var(--font-body);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+.next a:hover span {
+  text-decoration-thickness: 2px;
+}
+
+.next a:hover img {
+  outline: var(--rule-court) solid var(--color-accent);
+}
+
+@media print {
+  .cover {
+    display: none;
+  }
+}
+
+/* The headings stand in the column of the summary, and what they head lines up with the cover: four
+   columns and eight, where the front page and the exhibits have twelve. */
+@media (min-width: 60rem) {
+  .summary,
+  .how {
+    grid-template-columns: calc((100% - 2 * var(--space-lg)) / 3) minmax(0, 1fr);
+    column-gap: var(--space-lg);
+  }
+
+  .summary {
+    grid-template-rows: auto auto 1fr;
+    padding-block: var(--space-2xl);
+  }
+
+  .summary h1 {
+    grid-column: 1 / -1;
+    margin-bottom: var(--space-md);
+  }
+
+  /* The words may run on beside the facts. */
+  .lead {
+    grid-row: 2 / 4;
+  }
+
+  .facts,
+  .picture {
+    grid-column: 2;
+  }
+
+  .next {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Its cover takes the column of the headings. */
+  .next a:first-child {
+    flex: 1;
+    grid-template-columns: calc((100cqi - 2 * var(--space-lg)) / 3) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .next img {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  .next span {
+    align-self: end;
+  }
+}

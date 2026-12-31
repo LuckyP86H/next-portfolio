@@ -1,48 +1,36 @@
-import { Headphones, Utensils } from 'lucide-react';
-import Shuttle from '@components/ui/Shuttle';
-import { aboutMeParagraphs } from '@content/about-me';
-import { site } from '@content/site';
+import { aboutMeParagraphs, habits } from '@content/about-me';
+import { projectById, projectPath } from '@content/projects';
 
 export default function About() {
   return (
-    <section id="about" data-testid="section-about" className="section" aria-labelledby="about-title">
-      <div className="wrap grid gap-2xl lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-6">
-          <h2 id="about-title">About</h2>
-          {/* Badminton, food, podcasts: the pictures repeat the second paragraph, so they are
-              hidden from screen readers. */}
-          <div className="offclock mt-xl flex items-end gap-xl" aria-hidden>
-            <Shuttle className="h-16 w-16" />
-            <Utensils className="h-14 w-14" strokeWidth={1.5} />
-            <span className="flex items-end gap-sm">
-              <Headphones className="h-14 w-14" strokeWidth={1.5} />
-              <span className="levels">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-            </span>
-          </div>
-          <div className="mt-lg space-y-md text-lead">
-            {aboutMeParagraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
+    <section id="about" data-testid="section-about" className="section bg-paper-2" aria-labelledby="about-title">
+      <div className="wrap grid gap-x-lg gap-y-lg lg:grid-cols-12">
+        <h2 id="about-title" className="lg:col-span-4">
+          About
+        </h2>
+        <div className="max-w-[46ch] space-y-lg text-title leading-normal lg:col-span-8">
+          {aboutMeParagraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
 
-        <dl id="profile" className="min-w-0 self-end border-t-bar border-rule-2 lg:col-span-6">
-          <div className="grid gap-x-md border-b border-rule py-md sm:grid-cols-[8rem_minmax(0,1fr)]">
-            <dt className="text-sm text-muted">Education</dt>
-            <dd>
-              <ul className="space-y-xs">
-                {site.education.map((degree) => (
-                  <li key={degree}>{degree}</li>
+        <h3 className="mt-xl lg:col-span-4">Habits, and where they show</h3>
+        <ul className="space-y-lg lg:col-span-8 lg:mt-xl">
+          {habits.map(({ habit, seen }) => (
+            <li key={habit} className="grid gap-x-lg lg:grid-cols-8">
+              <p className="max-w-[32ch] text-lead font-medium lg:col-span-4">{habit}</p>
+              <ul className="flex flex-wrap content-start gap-x-md lg:col-span-4 lg:-mt-2xs">
+                {seen.map((id) => (
+                  <li key={id}>
+                    <a href={projectPath(id)} className="link inline-block py-2xs text-muted hover:text-ink">
+                      {projectById(id).title}
+                    </a>
+                  </li>
                 ))}
               </ul>
-            </dd>
-          </div>
-        </dl>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -1,46 +1,52 @@
-import { conferences, experience } from '@content/experience';
+import type { ReactNode } from 'react';
+import { events, experience } from '@content/experience';
 
-/** Jobs side by side, newest first, then conferences as a dated list. */
+function Row({ name, note, children }: { name: string; note?: ReactNode; children: ReactNode }) {
+  return (
+    <li className="grid gap-x-lg gap-y-sm border-t border-rule py-lg lg:grid-cols-12">
+      <div className="lg:col-span-4">
+        <h3>{name}</h3>
+        {note}
+      </div>
+      <div className="max-w-[46ch] text-title leading-normal lg:col-span-8">{children}</div>
+    </li>
+  );
+}
+
+/** Jobs, on the other side of the net from the side projects. Nothing here links across. */
 export default function ExperiencePanel() {
   return (
     <section id="experience" data-testid="section-experience" className="section" aria-labelledby="experience-title">
       <div className="wrap">
-        <h2 id="experience-title">Experience</h2>
-        <ol className="mt-xl grid gap-x-lg gap-y-2xl lg:grid-cols-2">
-          {experience.map((job) => (
-            <li key={job.org} className="min-w-0 border-t-bar border-rule-2 pt-md">
-              <p
-                className={`inline-block rounded px-xs py-2xs font-mono text-sm tabular-nums ${
-                  job.current ? 'bg-accent text-accent-ink' : 'bg-paper-2 text-ink'
-                }`}
-              >
-                {job.period}
-              </p>
-              <h3 className="mt-md">{job.org}</h3>
-              <p className="text-muted">{job.role}</p>
-              {job.points.length > 0 && (
-                <ul className="mt-md">
-                  {job.points.map((point) => (
-                    <li key={point} className="max-w-[65ch] border-t border-rule py-sm">
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
+        <h2 id="experience-title">On the clock</h2>
+        <ol className="mt-xl">
+          {experience.map(({ org, role, period, about }) => (
+            <Row
+              key={org}
+              name={org}
+              note={
+                <p className="mt-2xs font-mono text-sm text-muted">
+                  {role}
+                  <br />
+                  {period}
+                </p>
+              }
+            >
+              <p>{about}</p>
+            </Row>
           ))}
+          <Row name="From the stands">
+            <ul className="flex flex-wrap gap-x-lg">
+              {events.map(({ name, href }) => (
+                <li key={name}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="link target">
+                    {name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Row>
         </ol>
-
-        <h3 className="mt-2xl">Conferences</h3>
-        <ul className="mt-md border-t-bar border-rule-2">
-          {conferences.map((event) => (
-            <li key={event.name} className="grid gap-x-md border-b border-rule py-md lg:grid-cols-12">
-              <span className="font-mono text-sm tabular-nums text-muted lg:col-span-2">{event.year}</span>
-              <span className="font-medium lg:col-span-3">{event.name}</span>
-              <span className="lg:col-span-7">{event.note}</span>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

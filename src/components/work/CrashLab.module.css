@@ -1,0 +1,178 @@
+.charts {
+  --label: 1.5rem;
+  container-type: inline-size;
+  position: relative;
+}
+
+.name {
+  line-height: 1.3;
+}
+
+.name b {
+  margin-right: var(--space-xs);
+  font-weight: 700;
+}
+
+/* On a phone it has a line of its own, however short it gets, so that nothing moves below it. */
+.does {
+  display: block;
+  width: fit-content;
+  color: var(--color-accent);
+  transform-origin: 0 100%;
+}
+
+/* Both runs share one scale, so the wait in the second one is as long as it looks. */
+.lanes {
+  position: relative;
+  height: 7.5rem;
+  margin: var(--space-xs) 0 2.75rem var(--label);
+}
+
+.beats {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.beats path {
+  fill: none;
+  stroke: var(--color-band-ink);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.beats .ahead {
+  opacity: 0.22;
+}
+
+.beats .killed,
+.beats .missed,
+.beats .kill {
+  stroke: var(--color-accent);
+}
+
+/* A heartbeat that was waited for and never came. */
+.beats .missed {
+  stroke-dasharray: 2 3;
+  stroke-width: 1.5;
+}
+
+.beats .kill {
+  stroke-width: 1;
+}
+
+/* Time goes by evenly, so this is the one thing here that moves at a constant speed. */
+.now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: var(--rule-bar);
+  background: var(--color-accent);
+  transform: translateX(calc(var(--at) * (100cqw - var(--label))));
+  transition: transform 100ms linear;
+}
+
+/* The line that carries the clock reaches down to it, past the times that are written there. */
+.now:has(.clock) {
+  bottom: -1.375rem;
+}
+
+.clock {
+  position: absolute;
+  top: calc(100% + var(--space-2xs));
+  left: 50%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.worker {
+  position: absolute;
+  left: calc(-1 * var(--label));
+  color: var(--color-band-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.worker s {
+  display: inline-block;
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+}
+
+.label,
+.killedLabel,
+.time {
+  position: absolute;
+  color: var(--color-band-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.killedLabel {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.time {
+  top: calc(100% + var(--space-2xs));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.logs {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-xs);
+}
+
+.logs :is(h3, h4) {
+  font: 700 var(--text-md) / 1.3 var(--font-body);
+  letter-spacing: 0;
+}
+
+.log > div {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  column-gap: var(--space-sm);
+  margin-top: var(--space-xs);
+  line-height: 1.45;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+.log > div[data-ahead] {
+  opacity: 0.25;
+}
+
+.log dt {
+  font-weight: 600;
+}
+
+@container (min-width: 30rem) {
+  .does {
+    display: inline-block;
+  }
+}
+
+@media (min-width: 48rem) {
+  .logs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* At rest the figure already shows how both runs ended, so there is nothing to play. */
+@media (prefers-reduced-motion: reduce) {
+  .controls {
+    display: none !important;
+  }
+}
+
+@media (max-width: 40rem) {
+  .beats path {
+    stroke-width: 1.75;
+  }
+}

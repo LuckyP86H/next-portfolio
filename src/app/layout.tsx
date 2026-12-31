@@ -1,53 +1,69 @@
 import type { Metadata, Viewport } from 'next';
-import { Albert_Sans, JetBrains_Mono, Saira_Condensed } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
+import './print.css';
 import Header from '@components/layout/Header';
 import Footer from '@components/layout/Footer';
-import { site, siteUrl } from '@content/site';
+import { exhibits } from '@content/exhibits';
+import { projects } from '@content/projects';
+import { home, site, siteUrl } from '@content/site';
 import { THEMES, themeInitScript } from '@lib/theme';
+import { capital, spell } from '@lib/words';
 
-const saira = Saira_Condensed({
-  subsets: ['latin'],
-  weight: ['800'],
-  variable: '--font-saira',
+// The sans is what is said, and the mono is what a machine would print.
+const mono = localFont({
+  src: '../fonts/jetbrains-mono.woff2',
+  weight: '100 800',
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+  adjustFontFallback: false,
+});
+
+const sans = localFont({
+  src: '../fonts/ibm-plex-sans.woff2',
+  weight: '100 700',
+  variable: '--font-plex-sans',
   display: 'swap',
 });
 
-const albert = Albert_Sans({
-  subsets: ['latin'],
-  variable: '--font-albert',
-  display: 'swap',
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains',
-  display: 'swap',
-});
-
-const title = `${site.name} · Let’s rally`;
-// The role as written: lower-casing it would turn "AI engineer" into "ai engineer".
-const description = `${site.name}: ${site.role}. Projects, case studies and a badminton court.`;
+const title = `${site.name}, ${site.role} in Toronto`;
+const description =
+  `${site.name} is an ${site.role} in Toronto. ${capital(spell(projects.length))} side projects, ` +
+  `${spell(exhibits.length)} of them to try on the page, and a badminton court.`;
 
 /** Shown when the site is shared. Absolute, because link previews are fetched from outside. */
 const shareImage = {
   url: `${siteUrl}/assets/images/share_preview.png`,
   width: 1200,
   height: 630,
-  alt: title,
+  alt: `${site.name}, ${site.role}. A drawing of a smash: the shuttlecock, as if in strobe, clearing a badminton net.`,
+};
+
+/** Without this, Enter at the prompt would reload the page while its scripts are still on the way. */
+const holdForms = `addEventListener('submit',function(e){e.preventDefault()},true)`;
+
+const canonical = `${home}/`;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: canonical,
+  sameAs: [site.github, site.linkedin],
 };
 
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, type: 'website', url: `${siteUrl}/`, images: [shareImage] },
+  alternates: { canonical },
+  openGraph: { title, description, type: 'website', url: canonical, images: [shareImage] },
   twitter: { card: 'summary_large_image', images: [shareImage] },
 };
 
 export const viewport: Viewport = {
-  // The browser chrome colour cannot read a CSS variable, so it starts as the light paper.
-  // ThemeSwitch replaces it with the chosen theme's paper.
-  themeColor: THEMES[0].paper,
+  // The browser chrome colour cannot read a CSS variable, so it starts as the light court green.
+  // ThemeSwitch replaces it with the chosen theme's.
+  themeColor: THEMES[0].court,
   width: 'device-width',
   initialScale: 1,
 };
@@ -57,11 +73,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The theme script sets data-theme before React loads, hence the suppressed warning.
     <html
       lang="en"
-      className={`${saira.variable} ${albert.variable} ${jetbrains.variable}`}
+      className={`${mono.variable} ${sans.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${themeInitScript};${holdForms}` }} />
       </head>
       <body className="flex min-h-screen flex-col antialiased">
         <a
@@ -75,6 +91,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }}
+        />
       </body>
     </html>
   );

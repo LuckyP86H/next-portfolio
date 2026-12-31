@@ -1,0 +1,23 @@
+[
+  { "name": "Web frameworks", "tools": ["React", "Next.js", "SvelteKit", "SolidJS", "Vue 3", "Astro"] },
+  { "name": "TypeScript", "tools": ["TypeScript"] },
+  { "name": "Cloudflare Workers", "tools": ["Cloudflare Workers", "Durable Objects", "Workers AI"] },
+  { "name": "SQL databases", "tools": ["D1", "PostgreSQL", "pgvector", "SQLite", "MySQL"] },
+  {
+    "name": "LLMs and agentic systems",
+    "tools": [
+      "Agent loop",
+      "Tool calling",
+      "MCP",
+      "Structured output",
+      "Vision LLM",
+      "RAG",
+      "Vercel AI SDK",
+      "Workers AI",
+      "Claude API"
+    ]
+  },
+  { "name": "Python", "tools": ["Python", "FastAPI", "pytest"] },
+  { "name": "Queues and workflows", "tools": ["Temporal", "Celery", "RabbitMQ", "Kafka"] },
+  { "name": "Redis", "tools": ["Redis"] }
+]

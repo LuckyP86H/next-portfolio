@@ -55,6 +55,9 @@ jobs:
 
       - name: Build with Next.js
         run: npm run build
+        env:
+          # Read-only here. It raises GitHub's rate limit for scripts/sync-github.mjs.
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

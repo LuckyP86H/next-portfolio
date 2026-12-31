@@ -1,0 +1,374 @@
+/* The court is drawn to scale from the side. --m is one metre on this screen, and everything on
+   the court is placed in metres: --x from the net, --y from the floor. */
+.hero {
+  display: grid;
+  min-height: calc(100svh - var(--header-height));
+  grid-template-rows: 1fr auto;
+}
+
+.hall {
+  container-type: inline-size;
+  position: relative;
+  min-width: 0;
+}
+
+.scene {
+  --m: calc(100cqw / 14.4);
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.copy {
+  padding: var(--space-lg) var(--gutter) 0;
+}
+
+.headline {
+  /* 17 letters and the cursor fill a phone's width. */
+  font-size: min(calc((100cqw - 2 * var(--gutter)) / 10.2), 4rem);
+  line-height: 1.06;
+}
+
+/* In the mono, so that every letter has a column of its own to be rewritten in. */
+.role {
+  font-family: var(--font-mono);
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+}
+
+/* A block cursor. While the shuttle is in the air, it marks the column being rewritten. */
+.cursor {
+  position: absolute;
+  bottom: 0.18em;
+  left: 0;
+  width: 0.5em;
+  height: 0.82em;
+  background: var(--color-accent);
+  transform: translateX(calc(var(--column) * 0.555em + 0.06em));
+}
+
+.intro {
+  max-width: 34em;
+  margin-top: var(--space-sm);
+  font-size: var(--text-lead);
+  line-height: 1.4;
+}
+
+.court {
+  position: relative;
+  height: calc(6.3 * var(--m));
+}
+
+.drawing {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 7.2 * var(--m));
+  width: calc(14.4 * var(--m));
+  height: calc(6.3 * var(--m));
+  overflow: visible;
+}
+
+.post,
+.tape {
+  fill: none;
+  stroke: var(--color-court-ink);
+  stroke-width: 3;
+}
+
+.tape {
+  stroke-width: 6;
+}
+
+.faint,
+.played,
+.live {
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.faint {
+  fill: var(--color-court-ink);
+  stroke: var(--color-court-ink);
+  opacity: 0.3;
+}
+
+.played {
+  fill: var(--color-court-ink);
+  stroke: var(--color-court-ink);
+  opacity: 0.6;
+}
+
+.live {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
+}
+
+.label {
+  position: absolute;
+  bottom: calc(var(--y) * var(--m));
+  left: calc(50% + var(--x) * var(--m));
+  display: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.shuttle {
+  position: absolute;
+  z-index: 2;
+  bottom: -32px;
+  left: calc(50% - 32px);
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  transform: translate(calc(var(--x) * var(--m)), calc(var(--y) * -1 * var(--m)));
+  transition: transform 320ms var(--ease-out);
+}
+
+.flying {
+  transition: none;
+}
+
+.feathers {
+  width: 40px;
+  height: 40px;
+  transform: rotate(var(--turn));
+}
+
+.shuttle:hover .feathers {
+  transform: rotate(var(--turn)) scale(1.15);
+}
+
+/* Until somebody hits it, it is tossed twice, 35 cm up, the way a player who is ready does. Up and
+   down again takes the time it takes, and both halves of the way are parabolas. */
+.idle .feathers {
+  animation: toss 534ms 1.8s 2;
+}
+
+@keyframes toss {
+  from,
+  to {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+
+  50% {
+    translate: 0 calc(-0.35 * var(--m));
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+}
+
+.hint {
+  position: absolute;
+  bottom: calc(var(--y) * var(--m) - 52px);
+  left: calc(50% + var(--x) * var(--m));
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.floor {
+  container-type: inline-size;
+  border-top: var(--rule-court) solid var(--color-court-ink);
+  background: var(--color-court-2);
+}
+
+.console {
+  display: grid;
+  gap: var(--space-sm) var(--space-xl);
+  padding-block: var(--space-md) var(--space-lg);
+}
+
+.prompt {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.shots {
+  display: grid;
+  isolation: isolate;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.shot {
+  min-height: 44px;
+  padding-inline: var(--space-2xs);
+  border: var(--rule-bar) solid color-mix(in oklab, currentColor 60%, transparent);
+  border-radius: var(--radius);
+  font: 500 clamp(0.8125rem, 4cqw, 1rem) / 1 var(--font-mono);
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.shot:hover {
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+.shot[aria-pressed='true'] {
+  position: relative;
+  border-color: transparent;
+  background: none;
+  color: var(--color-accent-ink);
+}
+
+/* It slides here from the shot before (lib/motion.ts). */
+.shot[aria-pressed='true']::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--rule-bar));
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  content: '';
+  transform-origin: 0 0;
+}
+
+/* Typing is for people with a keyboard under their hands. The buttons do the same job. */
+.type {
+  display: none;
+}
+
+.output {
+  display: grid;
+}
+
+.output > * {
+  grid-area: 1 / 1;
+  /* What was typed is repeated in here, however long it was. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.output p + p,
+.all p + p {
+  margin-top: var(--space-2xs);
+}
+
+.output b,
+.all b {
+  font-weight: 700;
+}
+
+.all {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-lg);
+}
+
+.all dt {
+  margin-bottom: var(--space-2xs);
+  font: 600 var(--text-md) / 1.2 var(--font-body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+@container (min-width: 60rem) {
+  .all {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 40rem) {
+  .shots {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(5, 5rem);
+  }
+}
+
+/* Room to stand the headline on the court itself, under the arc of the clear. */
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .hall {
+    min-height: 25rem;
+    container-type: size;
+  }
+
+  .scene {
+    --m: min(100cqw / 14.4, 100cqh / 6.5, 150px);
+    display: block;
+  }
+
+  .copy {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(2.72 * var(--m));
+    left: calc(50% - 1.9 * var(--m));
+    width: calc(6.8 * var(--m));
+    padding: 0;
+  }
+
+  .headline {
+    font-size: calc(0.66 * var(--m));
+  }
+
+  .intro {
+    margin-top: calc(0.12 * var(--m));
+    font-size: max(1rem, calc(0.195 * var(--m)));
+  }
+
+  .court {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  .label {
+    display: block;
+  }
+
+  .console {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .type {
+    display: flex;
+    min-width: 0;
+    flex: 0 1 15rem;
+    align-items: center;
+    gap: var(--space-xs);
+    border-bottom: var(--rule-bar) solid color-mix(in oklab, currentColor 60%, transparent);
+    font: 500 1rem / 1 var(--font-mono);
+  }
+
+  .type input {
+    width: 100%;
+    min-height: 42px;
+    background: transparent;
+    caret-color: var(--color-accent);
+    outline: none;
+  }
+
+  .type input::placeholder {
+    color: var(--color-court-muted);
+    opacity: 1;
+  }
+
+  .type:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .output {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (forced-colors: active) {
+  .shot[aria-pressed='true'] {
+    border: 4px solid Highlight;
+  }
+
+  .cursor {
+    background: Highlight;
+  }
+}

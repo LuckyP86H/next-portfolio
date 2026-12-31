@@ -1,342 +1,64 @@
-/**
- * Projects data for the court, the project index and the project dialog.
- *
- * Source of truth for each project is its repository README. An entry here is a short
- * summary of that README, so every entry records `verified`: the date it was last checked
- * against the repo. `npm run projects:check` compares that date with the last
- * change to each repo's default branch and lists the entries that have gone stale.
- *
- * Each project carries a representative, syntax-highlighted `snippet` for its dialog, plus
- * an optional `image` — only images that still exist in
- * /public/assets/images are referenced, so the static export never 404s. `liveUrl`
- * is optional: some projects run only locally or are not deployed publicly.
- */
+import data from './projects.json';
+import { basePath } from './site';
 
+/**
+ * The side projects, strongest first. None of them is, or describes, work for an employer.
+ *
+ * They are kept in projects.json, one entry each, and everything else follows from an entry: its
+ * place in the list, its column in the kit bag, its page, and the text version. `npm run
+ * projects:add` writes entries (README, "Add a project"), and every build checks them
+ * (scripts/lib/projects.mjs).
+ */
 export interface Project {
+  /** Its address: /projects/<id>. */
   id: string;
+  /** "owner/name" on GitHub. The link to its live demo is that repository's Website (src/lib/github.ts). */
+  repo: string;
   title: string;
+  /** For tight places, such as a column head. Left out when the title is short already. */
+  short?: string;
+  /** One of `projectCategories`. */
+  category: string;
+  /** One sentence. */
   description: string;
-  details: string;
+  /** Finishes the sentence "It won't": a limit the project keeps, checked in its repository. */
+  wont?: string;
+  /** One paragraph on how it works. */
+  details?: string;
+  /** What comes next. The page says that none of it is built yet, so what is built moves out of here. */
+  planned?: { about: string; parts?: Record<string, string[]> };
   technologies: string[];
-  /** Single primary category used by the filter; see `projectCategories`. */
-  tags: string[];
-  githubUrl: string;
+  /** Everyone else who built it, as the repository credits them. */
+  team?: string[];
+  /** Only for a repository whose Website on GitHub is empty. */
   liveUrl?: string;
-  language: string;
-  snippet: string;
-  /** basePath-relative image path, only when the asset exists. */
-  image?: string;
-  /**
-   * ISO date this entry was last checked against the repository README. Left out when an
-   * entry has not been re-checked, which `projects:check` reports as unverified.
-   */
+  /** A 16:10 screenshot of the real thing, and what it shows. The caption is for what it does not. */
+  image?: { src: string; alt: string; caption?: string };
+  /** The day the entry was last read against its repository, for `npm run projects:check`. */
   verified?: string;
 }
 
-/** Ordered strongest first: the index lists them, and the court serves them, in this order. */
-export const projects: Project[] = [
-  {
-    id: 'news-fit-to-scrape',
-    title: 'News That Is Fit to Scrape',
-    description: 'A bilingual AI newsroom: Temporal workflows turn feeds into a daily edition and a podcast.',
-    details:
-      'Every weekday morning a durable workflow collects AI news from RSS feeds and Hacker News, groups it into stories, and has an LLM write English and Chinese summaries that are checked against their sources. An edition started from the Next.js console waits for approval, then publishes anyway if nobody decides in time. A scripted kill test stops the worker mid-edition and confirms that no finished work is redone and the edition is published exactly once. A separate pipeline turns published editions into two-host podcast episodes.',
-    technologies: ['TypeScript', 'Temporal', 'Next.js', 'Vercel AI SDK', 'SQLite', 'Cloudflare Workers'],
-    tags: ['AI & Agents'],
-    githubUrl: 'https://github.com/LuckyP86H/News-That-Is-Fit-to-Scrape',
-    language: 'typescript',
-    image: '/assets/images/news_fit_to_scrape.jpg',
-    snippet: `if ((input.approval ?? 'auto') === 'required') {
-  state.stage = 'awaiting-approval';
-  const decided = await condition(
-    () => decision !== undefined,
-    parseApprovalTimeoutMs(input.approvalTimeout ?? DEFAULT_APPROVAL_TIMEOUT),
-  );
-  if (!decided && decision === undefined) {
-    // Timeout rule: nobody decided, so auto-publish.
-    decision = 'approved';
-  }
-  // ...a rejected edition stops here
+export const projects = data as Project[];
+
+export const codeOf = ({ repo }: Project) => `https://github.com/${repo}`;
+
+/** Each project has a page of its own. */
+export const projectPath = (id: string) => `${basePath}/projects/${id}`;
+
+/** A project by id. A renamed or removed one fails the build instead of leaving a dead link. */
+export function projectById(id: string) {
+  const project = projects.find((p) => p.id === id);
+  if (!project) throw new Error(`no project "${id}" in projects.json`);
+  return project;
 }
 
-state.stage = 'publishing';
-await io.publishEdition({ editionDate }); // does nothing if this date is already published`,
-    verified: '2026-12-29',
-  },
-  {
-    id: 'celery-call-pipeline',
-    title: 'Celery Call Pipeline',
-    description: 'A call-intelligence pipeline, tested by killing its Celery workers mid-task.',
-    details:
-      'A realistic pipeline: an API takes in a call, Celery workers analyze its chunks in parallel, and a final task merges the results. It was built to study what survives when workers die. Each chunk is claimed with a heartbeat lease, so a redelivered task never repeats finished work. Two reliability profiles, "hardened" and Celery\'s defaults, let you watch the same chaos tests pass and fail. Everything runs locally on Docker Compose.',
-    technologies: ['Python', 'Celery', 'RabbitMQ', 'Redis', 'PostgreSQL', 'FastAPI', 'Docker Compose'],
-    tags: ['Backend & Systems'],
-    githubUrl: 'https://github.com/LuckyP86H/learn-what-rhyme-with-salary',
-    language: 'python',
-    image: '/assets/images/celery_call_pipeline.jpg',
-    snippet: `RELIABILITY_PROFILES = {
-    "hardened": {
-        "task_acks_late": True,
-        "task_reject_on_worker_lost": True,
-        "worker_prefetch_multiplier": 1,
-    },
-    # Exactly what Celery ships with, kept so you can watch it fail.
-    "default": {
-        "task_acks_late": False,
-        "task_reject_on_worker_lost": False,
-        "worker_prefetch_multiplier": 4,
-    },
-}`,
-    verified: '2026-11-05',
-  },
-  {
-    id: 'smart-bookstore',
-    title: 'Smart Bookstore',
-    description: 'A book marketplace that works out which listings are the same work, in English or Chinese.',
-    details:
-      'Merchants list books; customers browse, buy and review them. A book-identity engine links listings of the same work, Chinese and English editions included. It treats a printed ISBN as a claim: the title and author must agree with the reference record before anything is linked automatically. One Cloudflare Worker serves both the React site and the ConnectRPC API, with embeddings from Workers AI and data in Supabase Postgres.',
-    technologies: ['TypeScript', 'ConnectRPC', 'pgvector', 'React', 'Cloudflare Workers', 'Supabase', 'Workers AI'],
-    tags: ['AI & Agents'],
-    githubUrl: 'https://github.com/LuckyP86H/smart-bookstore',
-    language: 'typescript',
-    image: '/assets/images/smart_bookstore.jpg',
-    snippet: `// Full-width digits fold to ASCII and traditional Chinese to simplified,
-// so the same title always normalises to the same key.
-export function normalizeForAgreement(text: string): string {
-  return toSimplified(text.normalize("NFKC"))
-    .toLowerCase()
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
-    .replace(/\\s+/g, " ")
-    .trim();
-}`,
-    verified: '2026-12-29',
-  },
-  {
-    id: 'bamazon',
-    title: 'Bamazon',
-    description: 'An Amazon-style storefront with a cart, back office and AI merchandising, on Cloudflare Workers.',
-    details:
-      'Shoppers browse, search and check out; managers restock and add products; supervisors see profit by department. The cart cookie holds only product IDs and quantities, and the server re-reads prices and stock at every step, so a sale cannot oversell. Checkout works without JavaScript. An LLM concierge turns plain-words requests into validated filters, and a judgment model scores restock urgency and gates deal and purchase-order proposals. Every AI feature has a labeled, deterministic fallback.',
-    technologies: ['Astro', 'Cloudflare Workers', 'D1', 'TypeScript', 'Zod', 'Playwright'],
-    tags: ['Web Apps'],
-    githubUrl: 'https://github.com/LuckyP86H/bamazon',
-    language: 'typescript',
-    image: '/assets/images/bamazon.jpg',
-    snippet: `/** Prices a cart from the current catalogue. Quantities above the live stock are kept but flagged. */
-export function priceCart(items: CartItems, products: PricedProduct[]): PricedCart {
-  const byId = new Map(products.map((product) => [product.id, product]));
-  const lines: CartLine[] = [];
-  const unavailable: string[] = [];
-  for (const [id, quantity] of Object.entries(items)) {
-    const product = byId.get(id);
-    if (!product || !product.active || product.stock <= 0) {
-      unavailable.push(id);
-      continue;
-    }
-    lines.push({ product, quantity, lineCents: product.priceCents * quantity });
-  }
-  const totalCents = lines.reduce((sum, line) => sum + line.lineCents, 0);
-  return { lines, unavailable, totalCents };
-}`,
-    verified: '2026-12-29',
-  },
-  {
-    id: 'giftastic',
-    title: 'GifTastic',
-    description: 'Find the right reaction GIF: search, mood suggestions, or a vision agent that picks for you.',
-    details:
-      'A vision agent searches, looks at one frame of each candidate, and picks one to three clips with reasons and alt text, streamed as it works under strict step and image budgets. Mood suggestions come from a small lexicon, with no AI at all. The GIPHY API key stays on the server, results are cached at the edge, and clips play as MP4, about ten times lighter than GIF.',
-    technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Vision LLM', 'SSE'],
-    tags: ['AI & Agents'],
-    githubUrl: 'https://github.com/LuckyP86H/Gif-Tastic-Dynamic',
-    liveUrl: 'https://gif-tastic-dynamic.paulxu155.workers.dev/',
-    language: 'typescript',
-    image: '/assets/images/giftastic.jpg',
-    snippet: `export const LIMITS = { steps: 6, searches: 3, images: 12, perLook: 6, picks: 3 } as const;
-
-// The loop: ask the model what to do, run the tool it picked, show it the
-// result, repeat. Every tool call is checked, so a confused model gets an
-// explanation instead of breaking anything.
-export async function runAgent(message: string, deps: AgentDeps): Promise<Pick[]> {
-  for (let step = 0; step < LIMITS.steps; step++) {
-    const reply = await deps.model.next(SYSTEM, turns, TOOLS);
-    // ...validate, run the tool, feed the result back
-  }
-}`,
-    verified: '2026-12-29',
-  },
-  {
-    id: 'weft',
-    title: 'Weft',
-    description: 'A privacy-first MCP server that lets Claude capture and search a local Obsidian vault.',
-    details:
-      'Claude does the thinking and Weft does the deterministic part. It scrubs secrets, emails and phone numbers from every note it writes and every snippet it returns, files new notes in an inbox folder, and searches the vault. It also suggests links by ranking existing notes on the rare words they share, in Chinese as well as English. It makes no network calls, holds no API keys, and never edits or deletes an existing note.',
-    technologies: ['Python', 'MCP', 'uv', 'pytest'],
-    tags: ['AI & Agents'],
-    githubUrl: 'https://github.com/LuckyP86H/Weft',
-    language: 'python',
-    image: '/assets/images/weft.jpg',
-    snippet: `@mcp.tool(name="weft_scrub")
-def weft_scrub(text: str) -> dict[str, Any]:
-    """Redact secrets, email addresses and phone numbers from \`\`text\`\`.
-
-    The report never contains the removed text itself.
-    """
-    result = scrub(text)
-    return {
-        "scrubbed_text": result.scrubbed_text,
-        "redactions": [asdict(r) for r in result.redactions],
-    }`,
-    verified: '2026-11-05',
-  },
-  {
-    id: 'clickster',
-    title: 'Clickster',
-    description: 'A click-once memory game with an AI deck curator, an AI host and a Redis leaderboard.',
-    details:
-      'Click every card exactly once: each click reshuffles the board, and a repeat click ends the run. Play Classic, Timed or Daily, where everyone gets the same deck. A curator agent builds a deck from any theme by searching Openverse, with a judgment model gating each card. An AI host reacts to streaks and busts, and scores live in Redis sorted sets. Without API keys, everything falls back to a labeled demo mode.',
-    technologies: ['SvelteKit', 'TypeScript', 'Cloudflare Workers', 'Redis', 'AI agents'],
-    tags: ['Games'],
-    githubUrl: 'https://github.com/LuckyP86H/clicky-game',
-    language: 'typescript',
-    image: '/assets/images/clickster.jpg',
-    snippet: `export function applyClick(state: RunState, cardId: string, now: number): RunState {
-	if (state.status !== 'playing') return state;
-
-	const total = state.order.length;
-	const clicks = state.clicks + 1;
-
-	// The core guard: a repeat click busts the run.
-	if (state.clicked.includes(cardId)) {
-		return { ...state, clicks, status: 'bust' };
-	}
-	// ...otherwise score it and reshuffle the board.
-}`,
-    verified: '2026-11-05',
-  },
-  {
-    id: 'crystal-collector',
-    title: 'Crystal Collector',
-    description: 'A number-matching puzzle with a daily board, a shortest-route solver and a verified leaderboard.',
-    details:
-      'Hit the target exactly with four crystals whose values stay hidden until clicked. One pure rules engine runs in both the browser and a Cloudflare Worker, which replays every submitted run, so the leaderboard only accepts wins the rules allow. Daily boards are seeded by date and checked with a coin-change solver, which also shows the shortest route on the result screen.',
-    technologies: ['React', 'TypeScript', 'Hono', 'Cloudflare Workers', 'D1'],
-    tags: ['Games'],
-    githubUrl: 'https://github.com/LuckyP86H/Crystal-Collector',
-    liveUrl: 'https://crystal-collector.paulxu155.workers.dev/',
-    language: 'typescript',
-    image: '/assets/images/crystal_collector_cover.jpg',
-    snippet: `/** mulberry32: small, fast, and bit-for-bit identical on every JavaScript engine. */
-export function createRng(seed: number): Rng {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    // ...mix and scale to [0, 1)
-  };
-}`,
-    verified: '2026-12-29',
-  },
-  {
-    id: 'letter-guess',
-    title: 'Letter Guess',
-    description: 'A letter-guessing game: play solo, take the daily letter, or race friends in a live room.',
-    details:
-      'The computer picks a letter and you get five tries. Solo tracks streaks, Daily gives everyone the same letter each UTC day with a shareable result grid, and Friends rooms run on a Durable Object, so the server picks each letter and nobody can peek. Sign in with GitHub or Google to keep your history across devices. The SolidJS client and the Worker share one set of game rules.',
-    technologies: ['SolidJS', 'TypeScript', 'Cloudflare Workers', 'Durable Objects', 'D1'],
-    tags: ['Games'],
-    githubUrl: 'https://github.com/LuckyP86H/Letter-Guess-Game',
-    liveUrl: 'https://letter-guess-game.paulxu155.workers.dev/',
-    language: 'typescript',
-    image: '/assets/images/letter_guess.jpg',
-    snippet: `// The same letter for everyone on a given UTC day. FNV-1a over the date
-// string keeps it deterministic without storing anything.
-export function dailyLetter(day: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < day.length; i++) {
-    hash ^= day.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return ALPHABET.charAt(hash % ALPHABET.length);
-}`,
-    verified: '2026-12-29',
-  },
-  {
-    id: 'walkwaitapp',
-    title: 'WalkWaitApp',
-    description: 'A transit app that weighs real-time Toronto (TTC) bus waits against walking.',
-    details:
-      'A team project with a React frontend and a Node/Express backend on MySQL. It combines real-time bus data from the TTC Dev API with routes from the Google Maps API, then uses a probability-based algorithm to recommend walking or waiting for the next bus. Sign-in uses Passport.js and JWTs.',
-    technologies: ['React', 'Node.js', 'Express', 'MySQL', 'Passport.js'],
-    tags: ['Backend & Systems'],
-    githubUrl: 'https://github.com/walk-wait/WalkWaitApp',
-    language: 'javascript',
-    image: '/assets/images/walkwaitapp.jpg',
-    snippet: `const router = require("express").Router();
-const appController = require("../../controllers/appController");
-
-// Matches with "/api/bus/latlon/:lat/:lon"
-router.route("/latlon/:lat/:lon")
-  .get(appController.findNearBy)
-
-// Matches with "/api/bus/nextstops/:route/:direction/:id"
-router.route("/nextstops/:route/:direction/:id")
-  .get(appController.findStops)
-
-module.exports = router;`,
-    verified: '2026-12-20',
-  },
-  {
-    id: 'trivia-game',
-    title: 'Stack Quiz',
-    description: 'A timed quiz on backend and data tools, with a daily challenge and spaced repetition.',
-    details:
-      'Twenty seconds a question, on tools like Python, Kafka, Redis, SQL and LLMs. The daily challenge gives everyone the same five questions, and Leitner spaced repetition brings back the ones you miss. The game engine is pure TypeScript with no Vue or DOM, so it is tested without a browser. An optional leaderboard runs on a small Hono API.',
-    technologies: ['Vue 3', 'TypeScript', 'Pinia', 'Hono', 'Cloudflare Workers', 'D1'],
-    tags: ['Games'],
-    githubUrl: 'https://github.com/LuckyP86H/Trivia-Game',
-    liveUrl: 'https://trivia-game.paulxu155.workers.dev/',
-    language: 'typescript',
-    image: '/assets/images/trivia_game.jpg',
-    snippet: `/** Leitner boxes 1-5. A correct answer moves a card up; a miss sends it back to box 1. */
-export function review(deck: Deck, questionId: string, correct: boolean, today: string): Deck {
-  const box = correct ? Math.min((deck[questionId]?.box ?? 0) + 1, MAX_BOX) : 1;
-  const wait = INTERVAL_DAYS[correct ? box : 0] ?? 0;
-  return { ...deck, [questionId]: { box, due: shiftDay(today, wait) } };
-}`,
-    verified: '2026-12-20',
-  },
-  {
-    id: 'ill-hue-minate',
-    title: 'illHUEminate',
-    description: 'Pick a color from any photo and set a Philips Hue bulb to match.',
-    details:
-      'A team project with Phuoc Phan, Sarah Sakhi and Holland Gronau. Choose an image from the carousel or paste a link, and a color-tagging API returns its palette as swatches. Clicking a swatch converts it from RGB to the CIE xy coordinates Hue bulbs use and sends it to the bulb over the local network, with a slider for brightness.',
-    technologies: ['JavaScript', 'Philips Hue API', 'Firebase', 'jQuery', 'Bootstrap'],
-    tags: ['Web Apps'],
-    githubUrl: 'https://github.com/LuckyP86H/illHUEminate',
-    liveUrl: 'https://luckyp86h.github.io/illHUEminate/',
-    language: 'javascript',
-    image: '/assets/images/illhueminate.jpg',
-    snippet: `$('.card').on('click', function () {
-  var color = $(this).data('color');
-  var colorRGB = hexToRgb(color);
-  philiphueXY = RGBtoXY(colorRGB[0], colorRGB[1], colorRGB[2]);
-  philipHue(philiphueXY.x, philiphueXY.y);
-});`,
-    verified: '2026-12-20',
-  },
-];
-
-/** URL hash that opens a project's dialog. */
-export const projectHash = (id: string) => `#project-${id}`;
-
 /**
- * Category filter buttons. "All" first, then categories describing what a project
- * *is* rather than the tech it's built with — every project carries exactly one.
+ * What a project is, whatever it is built with. "All" is the filter's, and every project has exactly
+ * one of the others.
  *
- *  - AI & Agents:      LLM agents, RAG and MCP are the point of the project.
- *  - Games:            playable games, whatever the stack.
- *  - Backend & Systems: services, queues and distributed-systems learning labs.
- *  - Web Apps:         product-style apps where the UI and full stack are the point.
+ *  - AI & Agents:       LLM agents, RAG and MCP are the point of the project.
+ *  - Games:             playable games, whatever the stack.
+ *  - Backend & Systems: services, queues and labs for learning how they fail.
+ *  - Web Apps:          product-style apps where the UI and full stack are the point.
  */
 export const projectCategories = ['All', 'AI & Agents', 'Games', 'Backend & Systems', 'Web Apps'];
