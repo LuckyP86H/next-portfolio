@@ -25,13 +25,6 @@
   visibility: hidden;
 }
 
-/* A phone has no arrow keys. */
-@media (hover: none) {
-  .keys {
-    display: none;
-  }
-}
-
 /* On a small screen the far left of the court, where nothing happens, is left out. */
 .stage {
   position: relative;

@@ -1,4 +1,7 @@
+import Logo from '@components/ui/Logo';
 import { basePath, site } from '@content/site';
+
+const handle = site.twitter.split('/').pop();
 
 /**
  * Server component on purpose: the year is baked in at build time, so there is nothing to
@@ -24,9 +27,15 @@ export default function Footer() {
             </a>
           </li>
           <li>
-            {/* One letter in a 44px target: on a wide page it stands at the edge of the column. */}
-            <a href={site.twitter} target="_blank" rel="noopener noreferrer" className="link target sm:justify-end">
-              X
+            <a
+              href={site.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link target"
+              aria-label={`${handle} on X`}
+            >
+              <Logo of="X" />
+              {handle}
             </a>
           </li>
         </ul>

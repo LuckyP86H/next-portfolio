@@ -12,7 +12,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
+import { Exhibit } from '@components/work/Exhibit';
 import { questions } from '@content/quiz';
 import {
   answer,
@@ -26,6 +26,7 @@ import {
   type Question,
   type Quiz,
 } from '@lib/quiz';
+import { still } from '@lib/still';
 import css from './StackQuiz.module.css';
 
 const TICK_MS = 100;
@@ -236,7 +237,7 @@ export default function StackQuiz() {
       if (field.current!.contains(document.activeElement)) pending.current = { target: action, still: true };
       setSince('on');
     };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return carryOn();
+    if (still()) return carryOn();
     const said = setTimeout(() => setSince('said'), SILENCE_MS);
     const on = setTimeout(carryOn, WAIT_MS);
     return () => {
@@ -284,7 +285,11 @@ export default function StackQuiz() {
   // Let a second one run out, and the old game has not moved since the first.
   const stopped = sum.unanswered > 1 ? `The 2019 game is still on question ${sum.firstUnanswered}.` : STOPPED;
 
-  let aside = 'Pick an answer or press its number.';
+  let aside: ReactNode = (
+    <>
+      Pick an answer<span className="keys"> or press its number</span>.
+    </>
+  );
   if (done) aside = FULL_GAME;
   else if (timedOut && since !== 'still') aside = stopped;
   else if (quiz) aside = `Question ${number} of ${questions.length}. ${sum.points} points.`;
@@ -299,7 +304,7 @@ export default function StackQuiz() {
   } else if (told && round) {
     const { correct, explanation } = round.question;
     news = [
-      timedOut && aside,
+      timedOut && stopped,
       verdict(given),
       !given.correct && `The answer: ${plain(correct)}.`,
       plain(explanation),
@@ -309,12 +314,15 @@ export default function StackQuiz() {
   }
 
   return (
-    <article className={css.exhibit}>
-      <ExhibitTitle id="trivia-game" small />
-      <p className="mt-xs">
-        In 2019 this game froze whenever time ran out. The 2026 rebuild carries on.
-        <span className="needs-js"> Sit out the twenty seconds and see.</span>
-      </p>
+    <Exhibit
+      id="trivia-game"
+      words={
+        <p>
+          In 2019 this game froze whenever time ran out. The 2026 rebuild carries on.
+          <span className="needs-js"> Sit out the twenty seconds and see.</span>
+        </p>
+      }
+    >
       <div
         ref={field}
         role="group"
@@ -439,7 +447,6 @@ export default function StackQuiz() {
           {news}
         </p>
       </div>
-      <ExhibitLinks id="trivia-game" />
-    </article>
+    </Exhibit>
   );
 }

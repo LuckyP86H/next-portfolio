@@ -1,3 +1,5 @@
+import { still } from '@lib/still';
+
 export const THEMES = [
   { value: 'light', label: 'Light', court: '#09583d' },
   { value: 'dark', label: 'Dark', court: '#0c3c2a' },
@@ -41,9 +43,18 @@ function wanted(): Theme {
   return picked ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 }
 
+/**
+ * The lights fade over from one theme to the next, because a white page that comes on at once hurts
+ * in a dark room. Browsers without view transitions just change it.
+ */
+function fadeOver(change: () => void) {
+  if (!document.startViewTransition || still()) return change();
+  // Another change before this one is done ends it early, and there is nothing to do about that.
+  document.startViewTransition(change).ready.catch(() => {});
+}
+
 export function applyTheme(theme: Theme) {
   picked = theme;
-  document.documentElement.dataset.theme = theme;
   try {
     localStorage.setItem(KEY, theme);
   } catch {
@@ -55,7 +66,10 @@ export function applyTheme(theme: Theme) {
     url.searchParams.delete('theme');
     window.history.replaceState(null, '', url);
   }
-  window.dispatchEvent(new Event(THEME_EVENT));
+  fadeOver(() => {
+    document.documentElement.dataset.theme = theme;
+    window.dispatchEvent(new Event(THEME_EVENT));
+  });
 }
 
 /**

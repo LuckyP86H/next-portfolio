@@ -42,7 +42,8 @@
 /* Three lines tall whatever is written. The letters shrink before a word would break in two. */
 .title {
   --size: clamp(1.75rem, 13cqw, 3rem);
-  height: calc(3.42 * var(--size));
+  height: calc(3.42 * var(--size) + var(--space-xs));
+  padding-bottom: var(--space-xs);
   resize: none;
   overflow: hidden;
   font-family: var(--font-display);

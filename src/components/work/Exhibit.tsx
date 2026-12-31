@@ -15,22 +15,14 @@ export function OnTheHomePage({ children }: { children: ReactNode }) {
   return useContext(OwnPage) ? null : children;
 }
 
-/** The name over an exhibit. On the project's own page the name is taken, so it says what this is. */
-export function ExhibitTitle({ id, small }: { id: string; small?: boolean }) {
-  if (useContext(OwnPage)) return <h2 className="text-exhibit print:hidden">Try it</h2>;
-  const { title } = projectById(id);
-  return small ? <h3 className="text-title">{title}</h3> : <h3 className="text-exhibit">{title}</h3>;
-}
-
 /** A heading inside an exhibit, one level below the exhibit's title wherever that is. */
 export function ExhibitHeading({ children }: { children: ReactNode }) {
   const Level = useContext(OwnPage) ? 'h3' : 'h4';
   return <Level>{children}</Level>;
 }
 
-/** The same links under every exhibit: the project's page, its code, its live demo. */
-export function ExhibitLinks({ id, className = '' }: { id: string; className?: string }) {
-  if (useContext(OwnPage)) return null;
+/** The project's page, its code and its live demo, in the same words under every exhibit. */
+function Links({ id }: { id: string }) {
   const { title, githubUrl, liveUrl } = projectById(id);
   const links = [
     { text: 'Details', href: projectPath(id), label: `Details of ${title}` },
@@ -38,7 +30,7 @@ export function ExhibitLinks({ id, className = '' }: { id: string; className?: s
     ...(liveUrl ? [{ text: 'Live demo', href: liveUrl, label: `Live demo of ${title}`, out: true }] : []),
   ];
   return (
-    <ul className={`flex flex-wrap gap-x-lg print:hidden ${className}`}>
+    <ul className="mt-md flex flex-wrap gap-x-lg lg:col-span-4 lg:mt-sm print:hidden">
       {links.map(({ text, href, label, out }) => (
         <li key={text}>
           <a
@@ -52,5 +44,46 @@ export function ExhibitLinks({ id, className = '' }: { id: string; className?: s
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Every exhibit stands the same way: a column of words on the left, and on the right, twice as wide,
+ * the thing itself. On a phone the thing comes straight after its words, and the links after both.
+ * `controls` belong to the words, and `credit` is for the people it was made with.
+ */
+export function Exhibit({
+  id,
+  words,
+  controls,
+  credit,
+  children,
+}: {
+  id: string;
+  words: ReactNode;
+  controls?: ReactNode;
+  credit?: ReactNode;
+  children: ReactNode;
+}) {
+  const own = useContext(OwnPage);
+  return (
+    <article className="grid gap-x-lg lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+      <div className="min-w-0 lg:col-span-4">
+        {/* On the project's own page the name is taken, so the title says what this is. */}
+        {own ? (
+          <h2 className="text-exhibit print:hidden">Try it</h2>
+        ) : (
+          <h3 className="text-exhibit">{projectById(id).title}</h3>
+        )}
+        <div className="mt-md max-w-[42ch] space-y-sm">{words}</div>
+        {controls}
+        {!own && credit && <p className="mt-md max-w-[46ch] text-sm opacity-80">{credit}</p>}
+      </div>
+      {/* The things lay themselves out by the width of this column (container queries). */}
+      <div className="mt-lg min-w-0 [container-type:inline-size] lg:col-span-8 lg:row-span-2 lg:mt-0">
+        {children}
+      </div>
+      {!own && <Links id={id} />}
+    </article>
   );
 }

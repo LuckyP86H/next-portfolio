@@ -4,7 +4,7 @@
 
 .head {
   display: grid;
-  gap: var(--space-md) var(--space-lg);
+  gap: var(--space-lg);
 }
 
 .filter {
@@ -13,6 +13,13 @@
 
 .filter button {
   flex: 1 1 auto;
+}
+
+/* How many there are, which is known before anything is pressed. */
+.count {
+  display: none;
+  margin-left: 0.4em;
+  font-weight: 400;
 }
 
 /* Two projects or twelve, the list keeps a screen of its own, so filtering never pulls the next
@@ -26,12 +33,11 @@
   --entry-gap: var(--space-xl);
 }
 
-/* Cover, title, words, limit and links stand on the same lines right across a row. */
+/* The words follow on from each other, and the links stand on one line right across a row. */
 .entry {
   position: relative;
-  display: grid;
-  grid-row: span 5;
-  grid-template-rows: subgrid;
+  display: flex;
+  flex-direction: column;
   padding-bottom: var(--entry-gap);
 }
 
@@ -40,11 +46,7 @@
   view-transition-name: cover;
 }
 
-.entry:hover .cover {
-  outline: var(--rule-court) solid var(--color-accent);
-}
-
-.entry:has(.open:focus-visible) .cover {
+.entry:has(.open:hover) .cover {
   outline: var(--rule-court) solid var(--color-accent);
 }
 
@@ -58,15 +60,25 @@
   text-underline-offset: 0.2em;
 }
 
-.entry:hover .open {
+.open:hover {
   text-decoration-thickness: 4px;
 }
 
-/* The whole entry is the link. */
+/* The whole entry is the link, so the ring of the focus goes around all of it. */
 .open::after {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--entry-gap);
+  border-radius: var(--radius);
   content: '';
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 6px;
 }
 
 /* The opening's block cursor, on the title being looked at. It takes no room of its own. */
@@ -79,14 +91,13 @@
   visibility: hidden;
 }
 
-.entry:hover .cursor,
-.open:focus-visible .cursor {
+.open:is(:hover, :focus-visible) .cursor {
   visibility: visible;
 }
 
 .what {
   margin-top: var(--space-xs);
-  color: var(--color-court-muted);
+  color: var(--color-muted);
 }
 
 .wont {
@@ -96,19 +107,41 @@
 
 .foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
-  margin-top: var(--space-2xs);
-  color: var(--color-court-muted);
+  column-gap: var(--space-md);
+  margin-top: auto;
+  padding-top: var(--space-2xs);
+  color: var(--color-muted);
   font-size: var(--text-sm);
 }
 
 .links {
   position: relative;
   display: flex;
-  gap: var(--space-lg);
-  color: var(--color-court-ink);
+  gap: var(--space-md);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+/* Yellow is what is in play: here, the projects that can be tried on this page. */
+.try {
+  justify-content: center;
+  font-weight: 700;
+}
+
+.try span {
+  padding: 3px var(--space-xs);
+  border-radius: 4px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.try:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 /* The words end on the edge of the column, and the rest of the target lies to their left. */
@@ -123,6 +156,12 @@
 
   .filter button {
     padding-inline: var(--space-xs);
+  }
+}
+
+@container index (min-width: 25rem) {
+  .count {
+    display: inline;
   }
 }
 

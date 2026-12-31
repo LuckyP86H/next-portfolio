@@ -1,9 +1,11 @@
-/** A badminton net across the page: the side projects are on this side of it, the day job on the other. */
+/** A badminton net across the page, with what it stands for printed on its tape. */
 export default function Net() {
   return (
-    <div aria-hidden className="on-court h-36 pt-6 print:hidden">
-      <div className="h-3 bg-court-ink" />
-      <svg className="block h-20 w-full" focusable="false">
+    <div className="on-court print:hidden">
+      <p className="border-t-bar border-court bg-court-ink py-xs font-semibold text-court">
+        <span className="wrap block">Side projects end at the net. The day job is on the other side.</span>
+      </p>
+      <svg aria-hidden className="block h-24 w-full" focusable="false">
         <defs>
           <pattern id="mesh" width="12" height="12" patternUnits="userSpaceOnUse">
             <path d="M0 11.5H12M11.5 0V12" fill="none" stroke="currentColor" strokeOpacity="0.45" />

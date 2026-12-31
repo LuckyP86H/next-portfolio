@@ -30,6 +30,18 @@ test.describe('Before the scripts arrive', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Paul Xu Game maker');
   });
 
+  // Without motion the theme changes at once, before the switch is listening for it.
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`the switch shows the theme that was picked, with motion: ${reducedMotion}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      const arrive = await openEarly(page);
+      await page.getByRole('group', { name: 'Colour theme' }).getByTitle('Eye care').click();
+      await arrive();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'eye');
+      await expect(page.getByRole('radio', { name: 'Eye care' })).toBeChecked();
+    });
+  }
+
   test('nobody writes on the book in vain', async ({ page }) => {
     const arrive = await openEarly(page);
     const title = page.getByRole('textbox', { name: 'Title on the cover' });

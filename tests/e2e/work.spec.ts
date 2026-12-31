@@ -17,14 +17,20 @@ test('the Celery crash replays and comes back to the whole picture', async ({ pa
   await page.clock.pauseAt(3_600_000); // or it runs on by itself between two steps
   const work = page.getByTestId('section-work');
   const rescue = work.getByText('A clean-up sweep finds the stuck job');
+  await expect(work.getByText('Chunk 5 waits about 45 s')).toBeVisible();
   await work.getByRole('button', { name: 'Kill the worker' }).click();
   await page.clock.runFor(2_000);
   await expect(work.getByText('20 s', { exact: true })).toBeVisible();
+  // One run is over, and the other has lost the chunk.
+  await expect(work.getByText('Chunk 5 is done')).toHaveCount(1);
+  await expect(work.getByText('Chunk 5 is lost')).toHaveCount(1);
   // Still ahead: the sweep, at about 45 seconds.
   await expect(rescue.locator('..')).toHaveAttribute('data-ahead', 'true');
   await page.clock.runFor(8_000);
   await expect(rescue.locator('..')).not.toHaveAttribute('data-ahead', 'true');
   await expect(work.getByText('20 s', { exact: true })).toBeHidden();
+  await expect(work.getByText('Chunk 5 waits about 45 s')).toBeVisible();
+  await expect(work.getByRole('button', { name: 'Kill it again' })).toBeVisible();
 });
 
 test('the bookstore holds back another book and lets the right one through', async ({ page }) => {

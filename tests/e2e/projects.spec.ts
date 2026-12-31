@@ -76,6 +76,23 @@ test('a project page leads to the code, the demo, the next project and the list'
   await expect(page.locator('#projects')).toBeInViewport();
 });
 
+test('one cover at a time is named for the trip to the next page', async ({ page }) => {
+  await open(page, '/projects/clickster');
+  const named = () =>
+    page.evaluate(() =>
+      [...document.images]
+        .filter((img) => getComputedStyle(img).getPropertyValue('view-transition-name') === 'cover')
+        .map((img) => img.src.split('/').pop())
+    );
+  // Where there are no view transitions, no cover has the name.
+  const supported = await page.evaluate(() => CSS.supports('view-transition-name', 'cover'));
+  expect(await named()).toEqual(supported ? ['clickster.webp'] : []);
+  // Two of the name on a page would call the whole transition off.
+  await page.evaluate(() => window.addEventListener('click', (event) => event.preventDefault()));
+  await page.getByRole('link', { name: 'Next: Crystal Collector' }).click();
+  await expect.poll(named).toEqual(supported ? ['crystal-collector.webp'] : []);
+});
+
 test('Back returns to the place the project was opened from', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll to wait for
   await open(page);

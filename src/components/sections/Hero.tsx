@@ -17,7 +17,9 @@ import { projectById, projectPath, projects, type Project } from '@content/proje
 import { shots, type RallyShot } from '@content/shots';
 import { home, site } from '@content/site';
 import { cm, COURT, FLASHES, mark, mirror, strobe, type Point, type Side } from '@lib/flight';
+import { useMark } from '@lib/motion';
 import { read } from '@lib/shell';
+import { still } from '@lib/still';
 import { applyTheme } from '@lib/theme';
 import { useEmail } from '@lib/useEmail';
 import { capital } from '@lib/words';
@@ -97,6 +99,8 @@ export default function Hero() {
   const trace = useRef<SVGPathElement>(null);
   const shuttle = useRef<HTMLButtonElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
+  const choices = useRef<HTMLDivElement>(null);
+  useMark(choices, '[aria-pressed="true"]');
 
   const last = rally[rally.length - 1];
   const current = last?.shot ?? 0;
@@ -111,7 +115,7 @@ export default function Hero() {
   useLayoutEffect(() => {
     const hit = rally[rally.length - 1];
     if (!hit || !role.current || !court.current || !trace.current || !cursor.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (still()) return;
 
     const { flight } = shots[hit.shot];
     const marks = MARKS[hit.shot][hit.from];
@@ -265,7 +269,7 @@ export default function Hero() {
               type="button"
               onClick={() => play(next)}
               aria-label="Hit the shuttle"
-              className={`needs-js ${css.shuttle} ${flying ? css.flying : ''}`}
+              className={`needs-js ${css.shuttle} ${flying ? css.flying : ''} ${rally.length ? '' : css.idle}`}
               style={rally.length ? undefined : waiting}
             >
               <Shuttle className={css.feathers} />
@@ -282,7 +286,7 @@ export default function Hero() {
       <div className={css.floor}>
         <div className={`wrap ${css.console}`}>
           <form onSubmit={submit} className={`needs-js ${css.prompt}`}>
-            <div role="group" aria-label="Pick a shot" className={css.shots}>
+            <div ref={choices} role="group" aria-label="Pick a shot" className={css.shots}>
               {shots.map(({ id }, i) => (
                 <button
                   key={id}

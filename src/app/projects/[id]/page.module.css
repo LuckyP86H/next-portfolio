@@ -13,9 +13,16 @@
   margin-top: var(--space-sm);
 }
 
-/* The cover the project has in the list on the front page. It moves here when it is picked. */
-.cover {
+/* The cover the project has in the list on the front page, or at the foot of another project's page.
+   It moves here when it is picked. There can only be one of the name, so this one gives it up when
+   the next project's cover is the one to go. */
+.cover,
+.next [data-picked] img {
   view-transition-name: cover;
+}
+
+article:has([data-picked]) .cover {
+  view-transition-name: none;
 }
 
 .see {
@@ -48,7 +55,7 @@
 
 .block h2 {
   font-size: var(--text-title);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -123,11 +130,12 @@
   }
 }
 
-/* The headings stand in the column of the summary, and what they head lines up with the cover. */
+/* The headings stand in the column of the summary, and what they head lines up with the cover: four
+   columns and eight, where the front page and the exhibits have twelve. */
 @media (min-width: 60rem) {
   .summary,
   .block {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-columns: calc((100% - 2 * var(--space-lg)) / 3) minmax(0, 1fr);
     column-gap: var(--space-lg);
   }
 
@@ -160,7 +168,7 @@
   /* Its cover takes the column of the headings. */
   .next a:first-child {
     flex: 1;
-    grid-template-columns: calc((100cqi - var(--space-lg)) / 3) minmax(0, 1fr);
+    grid-template-columns: calc((100cqi - 2 * var(--space-lg)) / 3) minmax(0, 1fr);
     align-items: start;
   }
 

@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useId, useState, type CSSProperties } from 'react';
-import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
+import { Exhibit } from '@components/work/Exhibit';
 import { barcode, BARCODE_WIDTH, matchAuthor, matchTitle, type Match } from '@lib/isbn';
+import { useThump } from '@lib/motion';
 import css from './Bookstore.module.css';
 
 /** The book this ISBN belongs to. */
@@ -53,23 +54,25 @@ export default function Bookstore() {
   const matches = { title: matchTitle(title, RECORD.title), author: matchAuthor(author, RECORD.author) };
   const linked = matches.title !== 'mismatch' && matches.author !== 'mismatch';
   const untitled = !title.trim();
+  const verdict = useThump<HTMLParagraphElement>(linked);
 
   return (
-    <div className="grid gap-x-lg gap-y-xl lg:grid-cols-12">
-      <div className="min-w-0 lg:col-span-4">
-        <ExhibitTitle id="smart-bookstore" />
-        <p className="mt-md max-w-[42ch]">
-          Sellers type in the ISBN, and sometimes it belongs to another book. So before the shop links two
-          listings, it checks the title and the author as well.
-        </p>
-        <p className="mt-sm max-w-[42ch]">
-          This copy carries the ISBN of Effective Java.
-          <span className="needs-js"> Write on the cover and try to get it through.</span>
-        </p>
-        <ExhibitLinks id="smart-bookstore" className="mt-sm" />
-      </div>
-
-      <div className="min-w-0 sm:grid sm:grid-cols-2 sm:gap-lg lg:col-span-8">
+    <Exhibit
+      id="smart-bookstore"
+      words={
+        <>
+          <p>
+            Sellers type in the ISBN, and sometimes it belongs to another book. So before the shop links two
+            listings, it checks the title and the author as well.
+          </p>
+          <p>
+            This copy carries the ISBN of Effective Java.
+            <span className="needs-js"> Write on the cover and try to get it through.</span>
+          </p>
+        </>
+      }
+    >
+      <div className="sm:grid sm:grid-cols-2 sm:gap-lg">
         <div className={css.cover}>
           <label htmlFor={`${id}title`} className="sr-only">
             Title on the cover
@@ -129,7 +132,10 @@ export default function Bookstore() {
               ))}
             </dl>
             <div role="status" className={css.verdict}>
-              <p className={`font-display text-exhibit ${linked ? '' : 'text-error'}`}>
+              <p
+                ref={verdict}
+                className={`w-fit origin-bottom-left font-display text-exhibit ${linked ? '' : 'text-error'}`}
+              >
                 {linked ? 'Linked' : 'Held back'}
               </p>
               <p className="mt-2xs">{explain(matches.title, matches.author, untitled)}</p>
@@ -153,6 +159,6 @@ export default function Bookstore() {
           </div>
         </div>
       </div>
-    </div>
+    </Exhibit>
   );
 }

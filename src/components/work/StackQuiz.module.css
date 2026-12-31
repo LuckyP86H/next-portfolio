@@ -1,10 +1,5 @@
-.exhibit {
-  container-type: inline-size;
-}
-
 .field {
   position: relative;
-  margin-block: var(--space-md) var(--space-2xs);
 }
 
 .play {

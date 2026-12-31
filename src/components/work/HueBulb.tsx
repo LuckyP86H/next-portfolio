@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { ExhibitLinks, ExhibitTitle, OnTheHomePage } from '@components/work/Exhibit';
+import { Exhibit, OnTheHomePage } from '@components/work/Exhibit';
 import { pickedEarly } from '@lib/early';
 import { distance, inkOn, LCT001, LOCUS, message, PHOTOS, place, reach, type Point } from '@lib/hue';
 import css from './HueBulb.module.css';
@@ -64,18 +64,19 @@ export default function HueBulb() {
   const roomy = point.x > 0.13 && point.y > 0.06;
 
   return (
-    <article className={css.exhibit}>
+    <Exhibit
+      id="ill-hue-minate"
+      words={
+        <p>
+          <OnTheHomePage>
+            Pick a colour from a photo and a Philips Hue bulb across the room turned that colour.{' '}
+          </OnTheHomePage>
+          There is no bulb here, so the wall will have to do.
+        </p>
+      }
+      credit="With Phuoc Phan, Sarah Sakhi and Holland Gronau, in 2019. I set up the project and its first page. Teammates wrote the colour code."
+    >
       <div className={css.body}>
-        <div>
-          <ExhibitTitle id="ill-hue-minate" small />
-          <p className="mt-xs">
-            <OnTheHomePage>
-              Pick a colour from a photo and a Philips Hue bulb across the room turned that colour.{' '}
-            </OnTheHomePage>
-            There is no bulb here, so the wall will have to do.
-          </p>
-        </div>
-
         <div
           data-testid="wall"
           className={css.wall}
@@ -160,20 +161,10 @@ export default function HueBulb() {
           </div>
         </fieldset>
 
-        <OnTheHomePage>
-          <div className={css.credit}>
-            <p>
-              With Phuoc Phan, Sarah Sakhi and Holland Gronau, in 2019. I set up the project and its first
-              page. Teammates wrote the colour code.
-            </p>
-            <ExhibitLinks id="ill-hue-minate" />
-          </div>
-        </OnTheHomePage>
-
         <p role="status" className="sr-only">
           {said}
         </p>
       </div>
-    </article>
+    </Exhibit>
   );
 }

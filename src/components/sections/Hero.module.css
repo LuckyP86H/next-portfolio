@@ -143,6 +143,25 @@
   transform: rotate(var(--turn)) scale(1.15);
 }
 
+/* Until somebody hits it, it is tossed twice, 35 cm up, the way a player who is ready does. Up and
+   down again takes the time it takes, and both halves of the way are parabolas. */
+.idle .feathers {
+  animation: toss 534ms 1.8s 2;
+}
+
+@keyframes toss {
+  from,
+  to {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+
+  50% {
+    translate: 0 calc(-0.35 * var(--m));
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+}
+
 .hint {
   position: absolute;
   bottom: calc(var(--y) * var(--m) - 52px);
@@ -174,6 +193,7 @@
 
 .shots {
   display: grid;
+  isolation: isolate;
   flex: 1 1 auto;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-xs);
@@ -186,6 +206,7 @@
   border-radius: var(--radius);
   font: 600 clamp(0.8125rem, 4cqw, 1rem) / 1 var(--font-mono);
   font-variation-settings: 'MONO' 1;
+  transition: color var(--dur-short) var(--ease-out);
 }
 
 .shot:hover {
@@ -193,9 +214,21 @@
 }
 
 .shot[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
+  position: relative;
+  border-color: transparent;
+  background: none;
   color: var(--color-accent-ink);
+}
+
+/* It slides here from the shot before (lib/motion.ts). */
+.shot[aria-pressed='true']::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--rule-bar));
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  content: '';
+  transform-origin: 0 0;
 }
 
 /* Typing is for people with a keyboard under their hands. The buttons do the same job. */

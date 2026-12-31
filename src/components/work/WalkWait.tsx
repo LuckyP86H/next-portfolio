@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import Button from '@components/ui/Button';
-import { ExhibitLinks, ExhibitTitle, OnTheHomePage } from '@components/work/Exhibit';
+import { Exhibit, OnTheHomePage } from '@components/work/Exhibit';
 import { projectById } from '@content/projects';
 import {
   allDraws,
@@ -14,6 +14,7 @@ import {
   type Draw,
   type Trip,
 } from '@lib/walkwait';
+import { useThump } from '@lib/motion';
 import css from './WalkWait.module.css';
 
 /** Minutes across the figure. The longest bus time the sliders allow is 29. */
@@ -112,6 +113,7 @@ export default function WalkWait() {
   const { answer, bus, padding } = decide(trip, draw);
   const far = trip.foot >= LONG_WALK;
   const compared = !far && !trip.bunched;
+  const word = useThump<HTMLParagraphElement>(answer, 1.06);
 
   const change = (part: Partial<Trip>) => {
     setTrip({ ...trip, ...part });
@@ -156,25 +158,20 @@ export default function WalkWait() {
   }, [touched, held, said]);
 
   return (
-    <article className={css.frame}>
-      <div className={css.app}>
-        <div className={css.text}>
-          <ExhibitTitle id={project.id} small />
-          <p>
-            <OnTheHomePage>
-              At a Toronto bus stop, this 2019 team app told you to walk, wait or call a cab.{' '}
-            </OnTheHomePage>
-            The bus feed it read is gone, so its decision runs here, on minutes you set. It padded the bus time
-            by a random 1 to 25%, so asking twice can change the answer.
-          </p>
+    <Exhibit
+      id={project.id}
+      words={
+        <p>
           <OnTheHomePage>
-            <p className={css.credit}>
-              With {team.slice(0, -1).join(', ')} and {team[team.length - 1]}. I did the import of routes and
-              stops, the favourites and the navigation bar. Teammates wrote the decision.
-            </p>
+            At a Toronto bus stop, this 2019 team app told you to walk, wait or call a cab.{' '}
           </OnTheHomePage>
-        </div>
-
+          The bus feed it read is gone, so its decision runs here, on minutes you set. It padded the bus time
+          by a random 1 to 25%, so asking twice can change the answer.
+        </p>
+      }
+      credit={`With ${team.slice(0, -1).join(', ')} and ${team[team.length - 1]}. I did the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision.`}
+    >
+      <div className={css.app}>
         <div role="group" aria-label="The trip, in minutes" className={css.chart}>
           <i className={`${css.zone} ${css.near} ${far ? '' : css.on}`} />
           <i className={`${css.zone} ${css.far} ${far ? css.on : ''}`} />
@@ -299,7 +296,9 @@ export default function WalkWait() {
         </div>
 
         <div className={`${css.answer} ${css[answer]}`}>
-          <p className={css.word}>{answer[0].toUpperCase() + answer.slice(1)}</p>
+          <p ref={word} className={css.word}>
+            {answer[0].toUpperCase() + answer.slice(1)}
+          </p>
           <p className={css.sentence}>{SENTENCES[answer](trip)}</p>
         </div>
 
@@ -312,9 +311,7 @@ export default function WalkWait() {
         <p role="status" className="sr-only">
           {news}
         </p>
-
-        <ExhibitLinks id={project.id} className={css.links} />
       </div>
-    </article>
+    </Exhibit>
   );
 }

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { cm, COURT, FLASHES, mark } from '@lib/flight';
+import { useThump } from '@lib/motion';
 import { HAND, serve, SHORT_LINE, type Aim } from '@lib/serve';
+import { still } from '@lib/still';
 import css from './ServeCourt.module.css';
 
 const SLOWEST = 5;
@@ -31,6 +33,7 @@ export default function ServeCourt({ served }: { served: number }) {
   const [pull, setPull] = useState<number | null>(null);
   const [shot, setShot] = useState({ ...START, count: 0 });
   const [say, setSay] = useState<'hint' | 'aim' | 'call'>('hint');
+  const call = useThump<HTMLSpanElement>(say === 'call' ? shot.count : 0);
   const trace = useRef<SVGPathElement>(null);
   const court = useRef<SVGSVGElement>(null);
   /** While the racket is held: its middle, where it was pressed, and the aim of the latest move,
@@ -60,7 +63,7 @@ export default function ServeCourt({ served }: { served: number }) {
     const path = trace.current;
     if (!shot.count || !path) return;
     const marks = shot.flashes.map(mark);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (still()) {
       path.setAttribute('d', marks.join(''));
       setSay('call');
       return;
@@ -143,13 +146,15 @@ export default function ServeCourt({ served }: { served: number }) {
     <div className={css.court}>
       <div className="wrap">
         <p id="serve-hint" className={`needs-js ${css.say} ${say === 'hint' ? '' : css.gone}`}>
-          Pull the racket back and let go.
-          <span className={css.keys}> Or tab to it, aim with the arrow keys and press Enter.</span>
+          Pull the racket back and let go. It is in if it lands on the thick line.
+          <span className="keys"> Or tab to it, aim with the arrow keys and press Enter.</span>
         </p>
         {/* Silent while the racket is held, when the numbers change with every move. */}
         <p role="status" aria-live={pull === null ? 'polite' : 'off'} className={css.say}>
           {say === 'aim' && `${Math.round(aim.speed * 3.6)} km/h at ${aim.angle}°`}
-          {say === 'call' && shot.call}
+          <span ref={call} className="inline-block origin-bottom-left">
+            {say === 'call' && shot.call}
+          </span>
         </p>
       </div>
       <div className={css.stage}>

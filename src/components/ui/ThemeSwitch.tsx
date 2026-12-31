@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Eye, Moon, Sun } from 'lucide-react';
 import { pickedEarly } from '@lib/early';
+import { useMark } from '@lib/motion';
 import { applyTheme, followTheme, THEMES, THEME_EVENT, type Theme } from '@lib/theme';
 
 const ICONS = { light: Sun, dark: Moon, eye: Eye };
@@ -13,6 +14,13 @@ export default function ThemeSwitch() {
   // Unknown until mounted: the server cannot know the visitor's theme.
   const [theme, setTheme] = useState<string>();
   const box = useRef<HTMLFieldSetElement>(null);
+  useMark(box, 'input:checked + span');
+
+  const pick = (value: Theme) => {
+    // The lights take a moment (lib/theme.ts), and the switch should not.
+    setTheme(value);
+    applyTheme(value);
+  };
 
   useEffect(() => {
     const sync = () => {
@@ -23,8 +31,8 @@ export default function ThemeSwitch() {
       if (court) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', court);
     };
     const early = pickedEarly(box.current!);
-    if (early) applyTheme(early as Theme);
-    sync();
+    if (early) pick(early as Theme);
+    else sync();
     window.addEventListener(THEME_EVENT, sync);
     const stopFollowing = followTheme();
     return () => {
@@ -46,11 +54,11 @@ export default function ThemeSwitch() {
               autoComplete="off"
               value={value}
               checked={theme === value}
-              onChange={() => applyTheme(value)}
+              onChange={() => pick(value)}
               className="sr-only"
             />
             <span>
-              <Icon className="h-5 w-5" aria-hidden />
+              <Icon className="h-5 w-5" strokeWidth={2.5} aria-hidden />
               <span className="sr-only">{label}</span>
             </span>
           </label>

@@ -4,11 +4,12 @@ import type { ComponentType, ReactNode } from 'react';
 import Button from '@components/ui/Button';
 import CodeBlock from '@components/ui/CodeBlock';
 import Cover from '@components/ui/Cover';
+import NextProject from '@components/ui/NextProject';
 import Picture from '@components/ui/Picture';
 import Wont from '@components/ui/Wont';
 import { OnItsOwnPage } from '@components/work/Exhibit';
 import { caseStudies, type CaseStudy } from '@content/case-studies';
-import { projectById, projectPath, projects, promiseOf, yearsOf } from '@content/projects';
+import { projectById, projects, promiseOf, yearsOf } from '@content/projects';
 import { basePath, home, site, siteUrl } from '@content/site';
 import { spell } from '@lib/words';
 import css from './page.module.css';
@@ -174,11 +175,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <nav aria-label="More side projects" className="bg-paper-2 print:hidden">
         <div className={`wrap ${css.next}`}>
-          <a href={projectPath(next.id)}>
-            <Cover id={next.id} />
-            <span>Next: {next.title}</span>
-            {next.description}
-          </a>
+          <NextProject project={next} />
           <Button href={`${basePath}/#projects`} variant="quiet">
             All {spell(projects.length)}
           </Button>

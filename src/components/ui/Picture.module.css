@@ -4,6 +4,7 @@
   height: auto;
   border: var(--rule-bar) solid currentColor;
   border-radius: var(--radius);
+  filter: var(--filter-picture);
 }
 
 .excerpt {

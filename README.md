@@ -1,8 +1,8 @@
 # next-portfolio
 
-Paul Xu's portfolio: a badminton rally that introduces Paul, twelve side projects (five of them
-playable on the page), a page for each one, and a serve you can try at the end. Light, dark and eye
-care themes. A Next.js static site.
+Paul Xu's portfolio: a badminton rally that introduces Paul, twelve side projects (six of them to try
+on the page), a page for each one, and a serve you can try at the end. Light, dark and eye care
+themes. A Next.js static site.
 
 There is a version for terminals too:
 
@@ -19,8 +19,8 @@ npm run dev   # http://localhost:3000
 
 ## Change the content
 
-Everything visitors read is in `src/content/`, apart from the text beside the playable projects, which
-is in `src/components/work/`.
+Everything visitors read is in `src/content/`, apart from the text beside the projects you can try,
+which is in `src/components/work/`.
 
 | To change                                | Edit              |
 | ---------------------------------------- | ----------------- |
@@ -29,6 +29,7 @@ is in `src/components/work/`.
 | The "About" paragraphs and habits        | `about-me.ts`     |
 | Jobs and conferences                     | `experience.ts`   |
 | Projects, strongest first                | `projects.ts`     |
+| Which of them can be tried, and the verb | `exhibits.ts`     |
 | More detail for a project's own page     | `case-studies.ts` |
 | The Stack Quiz questions                 | `quiz.ts`         |
 | The rows of the kit bag                  | `skills.ts`       |

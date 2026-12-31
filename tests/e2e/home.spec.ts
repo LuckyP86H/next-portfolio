@@ -4,7 +4,7 @@ import { shots } from '../../src/content/shots';
 import { site } from '../../src/content/site';
 import { open } from './ready';
 
-const SECTIONS = ['hero', 'work', 'projects', 'skills', 'experience', 'about', 'contact'].map(
+const SECTIONS = ['hero', 'projects', 'work', 'skills', 'experience', 'about', 'contact'].map(
   (name) => `section-${name}`
 );
 
@@ -27,7 +27,7 @@ test.describe('The page', () => {
     for (const { title } of projects) await expect(jobs).not.toContainText(title);
     await expect(jobs).toContainText('ZoomInfo');
     await expect(page.locator('#work')).not.toContainText(/ZoomInfo|Clari/);
-    await expect(page.getByTestId('section-work')).toContainText('none from a job');
+    await expect(page.locator('#work')).toContainText('none from a job');
   });
 
   test('gives away no email address and no work details in its source', async ({ page }) => {
@@ -53,9 +53,22 @@ test.describe('The page', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
     await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+    const moving = () => page.evaluate(() => document.getAnimations().length);
     await page.getByRole('button', { name: 'Hit the shuttle' }).click();
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    expect(await moving()).toBe(0);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Software engineer');
+    // The same answers, without the way there.
+    for (const press of [
+      page.getByRole('button', { name: 'Games', exact: true }),
+      page.getByRole('group', { name: 'Language of the front page' }).getByText('English'),
+      page.getByRole('button', { name: 'A longer title' }),
+      page.getByRole('group', { name: 'Colour theme' }).getByTitle('Dark'),
+    ]) {
+      await press.click();
+      expect(await moving()).toBe(0);
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('button', { name: 'Kill the worker' })).toBeHidden();
   });
 });
 

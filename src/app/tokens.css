@@ -23,6 +23,7 @@
   --color-band-ink: oklch(97% 0.006 160);
   --color-band-muted: oklch(82% 0.02 163);
   --color-code: oklch(43% 0.09 155);
+  --color-block: oklch(41% 0.085 163);
   --color-focus: oklch(41% 0.085 163);
   --color-error: oklch(49% 0.19 27);
 
@@ -63,8 +64,10 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-short: 180ms;
 
-  /* What happens to the project covers, which are neon on navy whatever the theme. */
+  /* What a theme does to the project covers, which are neon on navy, and to the screenshots, most of
+     which are white. */
   --filter-cover: none;
+  --filter-picture: none;
 }
 
 :root[data-theme='dark'] {
@@ -89,8 +92,11 @@
   --color-band-ink: oklch(95% 0.008 160);
   --color-band-muted: oklch(77% 0.02 162);
   --color-code: oklch(84% 0.11 150);
+  --color-block: oklch(66% 0.09 163);
   --color-focus: oklch(88% 0.15 98);
   --color-error: oklch(78% 0.115 27);
+
+  --filter-picture: brightness(0.8);
 }
 
 :root[data-theme='eye'] {
@@ -115,10 +121,12 @@
   --color-band-ink: oklch(92% 0.038 82);
   --color-band-muted: oklch(80% 0.045 75);
   --color-code: oklch(41% 0.085 115);
+  --color-block: oklch(42% 0.058 125);
   --color-focus: oklch(42% 0.058 125);
   --color-error: oklch(45% 0.15 30);
 
   --filter-cover: sepia(0.45) saturate(1.1);
+  --filter-picture: sepia(0.3) saturate(1.05);
 }
 
 @media (max-width: 60rem) {

@@ -54,9 +54,10 @@
     font-size: var(--text-section);
   }
 
+  /* The heavy face closes up at small sizes, so the smaller the heading, the looser it is set. */
   h3 {
     font-size: var(--text-title);
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
     line-height: 1.2;
   }
 
@@ -196,6 +197,7 @@
   /* A few choices that share one border: radios with a span each, or buttons with aria-pressed. */
   .segmented {
     display: inline-flex;
+    isolation: isolate;
     border: var(--rule-bar) solid currentColor;
     border-radius: var(--radius);
     font-weight: 600;
@@ -208,6 +210,7 @@
 
   .segmented input + span,
   .segmented button {
+    position: relative;
     display: flex;
     min-width: 44px;
     min-height: 44px;
@@ -216,25 +219,66 @@
     padding-inline: var(--space-sm);
     line-height: 1.15;
     text-align: center;
+    transition: color var(--dur-short) var(--ease-out);
+  }
+
+  /* The mark lies under the words of every choice, and slides from one to the next (lib/motion.ts). */
+  .segmented input:checked + span::before,
+  .segmented button[aria-pressed='true']::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: calc(var(--radius) - var(--rule-bar));
+    background: var(--mark, var(--color-ink));
+    content: '';
+    transform-origin: 0 0;
   }
 
   .segmented input:checked + span,
   .segmented button[aria-pressed='true'] {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    color: var(--mark-ink, var(--color-paper));
   }
 
-  .on-court .segmented input:checked + span,
-  .on-band .segmented input:checked + span,
-  .on-court .segmented button[aria-pressed='true'],
-  .on-band .segmented button[aria-pressed='true'] {
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
+  .on-court .segmented,
+  .on-band .segmented {
+    --mark: var(--color-accent);
+    --mark-ink: var(--color-accent-ink);
+  }
+
+  .segmented input:not(:checked) + span:hover,
+  .segmented button[aria-pressed='false']:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
   }
 
   .segmented label:has(input:focus-visible) {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
+  }
+
+  /* Where the reader is. The line slides along the header as the sections go by (lib/motion.ts). */
+  .place {
+    position: relative;
+  }
+
+  .place:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5em;
+  }
+
+  .place[aria-current] {
+    text-decoration: none;
+  }
+
+  .place[aria-current]::before {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--color-accent);
+    content: '';
+    transform-origin: 0 0;
   }
 
   /* Without script there is no theme on the page, and controls that need script have no use. */
@@ -244,6 +288,39 @@
 
   html[data-theme] .no-js {
     display: none;
+  }
+
+  /* Words about keys, where a finger is all there is. */
+  @media (hover: none) {
+    .keys {
+      display: none;
+    }
+  }
+}
+
+/* Menus unroll from the header they belong to. */
+.menu {
+  animation: unroll 200ms var(--ease-out);
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* One flash of a strobe: nothing is there until its moment comes. */
+.flash {
+  animation: flash 1ms step-end both;
+}
+
+@keyframes flash {
+  from {
+    visibility: hidden;
   }
 }
 
@@ -285,24 +362,21 @@
 
 /* Windows contrast themes replace every colour, which would hide what is selected. */
 @media (forced-colors: active) {
+  .segmented,
+  .on-court .segmented,
+  .on-band .segmented {
+    --mark: Highlight;
+    --mark-ink: HighlightText;
+  }
+
   .segmented input:checked + span,
   .segmented button[aria-pressed='true'],
-  .on-court .segmented input:checked + span,
-  .on-band .segmented input:checked + span,
-  .on-court .segmented button[aria-pressed='true'],
-  .on-band .segmented button[aria-pressed='true'] {
+  .place[aria-current]::before {
     forced-color-adjust: none;
+  }
+
+  .place[aria-current]::before {
     background: Highlight;
-    color: HighlightText;
-  }
-
-  /* The header links keep a see-through border for the current mark, which would all show. */
-  body > header nav li a[href] {
-    border-color: Canvas;
-  }
-
-  body > header nav li a[href][aria-current] {
-    border-bottom-color: Highlight;
   }
 
   #mobile-nav a[aria-current] {
@@ -328,9 +402,8 @@
     --color-band-muted: var(--color-band-ink);
   }
 
-  body > header nav a[aria-current] {
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
+  .place[aria-current]::before {
+    height: 6px;
   }
 
   .link {

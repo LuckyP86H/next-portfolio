@@ -1,6 +1,6 @@
 # Tests
 
-End-to-end tests with Playwright, in `e2e/`. Each playable project has a file of its own. The others
+End-to-end tests with Playwright, in `e2e/`. The bigger things to try have a file of their own. The others
 cover the front page, the project pages, the list, the serve at the end, and what search engines and
 terminals get.
 

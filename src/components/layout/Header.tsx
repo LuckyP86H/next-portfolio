@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import ThemeSwitch from '@components/ui/ThemeSwitch';
 import { basePath, site } from '@content/site';
+import { useMark } from '@lib/motion';
 
 /** Section links, in page order. Side projects and the day job are separate on purpose. */
 const LINKS = [
@@ -24,6 +25,8 @@ export default function Header() {
   const active = path.startsWith('/projects/') ? 'work' : section;
   const bar = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const places = useRef<HTMLUListElement>(null);
+  useMark(places, '[aria-current]');
 
   // Mark the section crossing a line 30% down the viewport. None is marked over the opening, and
   // the last one is marked at the very bottom of the page.
@@ -98,13 +101,13 @@ export default function Header() {
             {site.name}
           </a>
 
-          <ul className="hidden items-center gap-xl md:flex">
+          <ul ref={places} className="hidden items-center gap-xl md:flex">
             {LINKS.map((link) => (
               <li key={link.id}>
                 <a
                   href={`${home}#${link.id}`}
                   aria-current={active === link.id ? 'true' : undefined}
-                  className="target border-b-bar border-t-bar border-transparent font-medium underline-offset-8 hover:underline aria-[current]:border-b-accent"
+                  className="target place font-medium"
                 >
                   {link.label}
                 </a>
@@ -126,7 +129,11 @@ export default function Header() {
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
           >
-            {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+            {open ? (
+              <X className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+            ) : (
+              <Menu className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+            )}
           </button>
         </div>
 
@@ -135,7 +142,7 @@ export default function Header() {
         {open && (
           <ul
             id="mobile-nav"
-            className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-t border-court-ink bg-court-2 md:hidden"
+            className="menu absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-t border-court-ink bg-court-2 md:hidden"
           >
             {LINKS.map((link) => (
               <li key={link.id} className="border-b border-court">

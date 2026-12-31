@@ -1,7 +1,14 @@
+.bag {
+  container-type: inline-size;
+}
+
 .sheet {
-  width: 100%;
+  --between: 2px;
+  /* The space between two blocks is also added outside the first and the last. */
+  width: calc(100% + 2 * var(--between));
+  margin: var(--space-lg) calc(-1 * var(--between)) 0;
   border-collapse: separate;
-  border-spacing: 2px 0;
+  border-spacing: var(--between) 0;
   table-layout: fixed;
 }
 
@@ -13,9 +20,18 @@
   width: 7%;
 }
 
+.sheet :is(th, td) {
+  padding: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+.sheet [data-dim] {
+  opacity: 0.3;
+}
+
 /* Project names stand on their side, so twelve of them fit across a phone. */
 .sheet thead th {
-  height: 7rem;
+  height: 5.25rem;
   padding-bottom: var(--space-xs);
   vertical-align: bottom;
   font-size: var(--text-sm);
@@ -39,12 +55,12 @@
 
 .sheet tbody td[data-used],
 .sheet tbody td:not([class]) {
-  height: 1.875rem;
+  height: 1.625rem;
   background: var(--color-paper-2);
 }
 
 .sheet tbody td[data-used] {
-  background: var(--color-ink);
+  background: var(--color-block);
 }
 
 .sheet .total {
@@ -63,6 +79,26 @@
   content: '';
   display: block;
   height: var(--space-md);
+}
+
+/* Room for the names to lie down. */
+@container (min-width: 70rem) {
+  .sheet thead td {
+    width: 12.5rem;
+  }
+
+  .sheet thead th:last-child {
+    width: 2.25rem;
+  }
+
+  .sheet thead th {
+    height: 2.5rem;
+  }
+
+  .sheet thead th > span:not([class]) {
+    transform: none;
+    writing-mode: horizontal-tb;
+  }
 }
 
 /* The blocks are the content here, so they print even when backgrounds are left out. */

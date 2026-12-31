@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { projectPath, projects } from '../../src/content/projects';
+import { exhibitAnchor, exhibits } from '../../src/content/exhibits';
+import { projectById, projectPath, projects } from '../../src/content/projects';
 import { open } from './ready';
 
 const section = (page: Page) => page.getByTestId('section-projects');
@@ -29,24 +30,44 @@ test('lists every project in order, with its page, its limit and its links', asy
 test('filters the list and counts what is left, and nothing jumps', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
-  const heading = section(page).getByRole('heading', { level: 2 });
   const filter = section(page).getByRole('group', { name: 'Filter the projects' });
   await section(page).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   const before = await filter.boundingBox();
   for (const [label, category] of Object.entries(FILTERS)) {
     const button = filter.getByRole('button', { name: label, exact: true });
     const left = projects.filter(({ tags }) => tags.includes(category)).map(({ title }) => title);
+    // How many there are is on the button, before it is pressed.
+    await expect(button).toHaveText(`${label}${left.length}`);
     await button.click();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(titles(page)).toHaveText(left);
     await expect(section(page).getByRole('status')).toHaveText(`${label}: ${left.length} projects.`);
-    await expect(heading).toHaveText(/^\w+ of \w+$/);
     expect(await filter.boundingBox()).toEqual(before);
-    await expect(page.getByTestId('section-skills')).not.toBeInViewport();
+    await expect(page.getByTestId('section-work')).not.toBeInViewport();
   }
   await filter.getByRole('button', { name: 'All', exact: true }).click();
   await expect(titles(page)).toHaveCount(projects.length);
-  await expect(heading).toHaveText(/^All \w+$/);
+});
+
+test('what can be tried is marked in the list, and one press away', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll to wait for
+  await open(page);
+  const invitations = section(page).getByRole('link', { name: /further down this page$/ });
+  await expect(invitations).toHaveCount(exhibits.length);
+  for (const [i, { id, verb }] of exhibits.entries()) {
+    const { title } = projectById(id);
+    // Both ways in, from the project in the list and from the line over the exhibits.
+    for (const link of [
+      invitations.nth(i),
+      page.getByTestId('section-work').getByRole('link', { name: new RegExp(`^${verb} one: ${title}$`, 'i') }),
+    ]) {
+      await expect(link).toHaveText(new RegExp(`^${verb} (it|one)$`, 'i'));
+      await expect(link).toHaveAttribute('href', `#${exhibitAnchor(id)}`);
+      await link.click();
+      const exhibit = page.locator(`#${exhibitAnchor(id)}`);
+      await expect(exhibit.getByRole('heading', { level: 3, name: title })).toBeInViewport({ ratio: 1 });
+    }
+  }
 });
 
 for (const width of [390, 820, 1280]) {
@@ -82,12 +103,29 @@ for (const width of [390, 1280]) {
           return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
         };
         const [title, ...links] = li.querySelectorAll('a');
-        return { text: at(li.querySelector('p')!) === title, links: links.every((link) => at(link) === link) };
+        return {
+          text: at(li.querySelector('p')!) === title,
+          links: links.every((link) => link.contains(at(link))),
+        };
       });
       expect(pressed).toEqual({ text: true, links: true });
     }
   });
 }
+
+test('the kit bag leaves the light on what belongs together', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  const bag = page.getByRole('table', { name: 'Which side projects use each kind of tool' });
+  const lit = (part: string) => bag.locator(`${part} th:not([data-dim])`);
+  await expect(lit('thead')).toHaveCount(projects.length + 1); // and the total
+  await bag.getByRole('rowheader', { name: 'Python' }).hover();
+  await expect(lit('thead')).toHaveText(['Celery', 'Weft', 'Total']);
+  await bag.getByRole('columnheader', { name: 'Weft' }).hover();
+  await expect(lit('tbody')).toHaveText(['Models and agents', 'Python']);
+  await page.getByRole('heading', { name: 'Kit bag' }).hover();
+  await expect(lit('thead')).toHaveCount(projects.length + 1);
+});
 
 test.describe('Without JavaScript', () => {
   test.use({ javaScriptEnabled: false });

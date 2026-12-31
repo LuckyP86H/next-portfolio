@@ -21,8 +21,8 @@ export default function HomePage() {
       <script dangerouslySetInnerHTML={{ __html: moved }} />
       <Hero />
       <div id="work">
-        <Work />
         <ProjectIndex />
+        <Work />
         <SkillsPanel />
       </div>
       <Net />

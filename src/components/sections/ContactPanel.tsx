@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import ServeCourt from '@components/sections/ServeCourt';
 import CopyButton from '@components/ui/CopyButton';
 import EmailLink from '@components/ui/EmailLink';
+import Logo from '@components/ui/Logo';
 import { site } from '@content/site';
 import { useEmail } from '@lib/useEmail';
 
@@ -25,17 +26,19 @@ export default function ContactPanel() {
       aria-labelledby="contact-title"
     >
       <div className="wrap relative z-10 grid gap-x-lg gap-y-xl lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-4">
           <h2 id="contact-title">Your serve</h2>
           <p className="mt-md text-lead">I’m in Toronto, on Eastern time.</p>
           <ul className="mt-sm flex flex-wrap gap-x-lg text-lead">
             <li>
               <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="link target">
+                <Logo of="LinkedIn" />
                 LinkedIn
               </a>
             </li>
             <li>
               <a href={site.github} target="_blank" rel="noopener noreferrer" className="link target">
+                <Logo of="GitHub" />
                 GitHub
               </a>
             </li>
@@ -45,7 +48,7 @@ export default function ContactPanel() {
 
         {/* The site is static files, so nothing here can send mail. It hands the words to a program
             that can. */}
-        <div className="needs-js min-w-0 lg:col-span-7">
+        <div className="needs-js min-w-0 lg:col-span-8">
           <label htmlFor="message" className="block bg-court">
             Start your message here, or leave it blank and write in your mail app.
           </label>

@@ -402,6 +402,7 @@ const travelMode = getTravelMode(walkTimeCondition, busTimeCondition, busBunchCo
   {
     id: 'trivia-game',
     title: 'Stack Quiz',
+    short: 'Quiz',
     description: 'Twenty seconds a question on backend and data tools. What you miss comes back.',
     details:
       'Five questions, twenty seconds each. The bank holds 46 on nine topics, from Python and queues to statistics and LLMs. The rules are a pure TypeScript engine with no Vue in it, so running out of time is an ordinary state change that a test can check without a browser. The date picks the daily five, so everyone gets the same ones without a server. Questions you miss come back later, spaced further apart each time you get them right. The leaderboard shares the engine’s scoring rules and turns away scores that do not fit the number of right answers.',
@@ -435,6 +436,7 @@ export function tick(quiz: Quiz, elapsedMs: number): Quiz {
   {
     id: 'ill-hue-minate',
     title: 'illHUEminate',
+    short: 'illHUE',
     description: 'Pick a colour from a photo and a Philips Hue bulb across the room turns that colour.',
     details:
       'A team project from 2019. Give it a picture and a colour-tagging service sent back its palette as swatches. Clicking one converted it to the CIE xy coordinates Hue bulbs understand and sent it to the bulb over the home network, with a slider for brightness. Submitted pictures were kept in Firebase to fill a carousel. It needs a Hue bulb on the same network, so there is no live demo. I set up the project and its first page. Teammates wrote the colour code.',

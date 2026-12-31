@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ExhibitLinks, ExhibitTitle } from '@components/work/Exhibit';
+import { Exhibit } from '@components/work/Exhibit';
 import { basePath } from '@content/site';
 import { pickedEarly } from '@lib/early';
+import { useFade, useMark } from '@lib/motion';
 
 /** One front page, in each language the newsroom publishes in: news-<id>.webp, and -phone.webp. */
 const PAGES = [
@@ -17,26 +18,38 @@ const PAGES = [
 ];
 
 /** The front page and a switch for its language. */
-export function FrontPages({ className = '' }: { className?: string }) {
+export function FrontPages() {
   const [page, setPage] = useState(PAGES[0]);
+  const [before, setBefore] = useState(PAGES[0]);
   // The other two pictures are fetched once somebody reaches for the switch.
   const [wanted, setWanted] = useState(false);
   const languages = useRef<HTMLFieldSetElement>(null);
+  // The page stays where it is, and only its words change.
+  const shown = useFade<HTMLElement>(page.id);
+  useMark(languages, 'input:checked + span');
 
   const pick = (id: string) => {
     setWanted(true);
+    setBefore(page);
     setPage(PAGES.find((p) => p.id === id)!);
   };
   useEffect(() => {
     const early = pickedEarly(languages.current!);
-    if (early) pick(early);
+    if (early) {
+      setWanted(true);
+      setPage(PAGES.find((p) => p.id === early)!);
+    }
   }, []);
 
   return (
-    <figure className={`min-w-0 ${className}`}>
+    <figure className="min-w-0">
       <div className="grid overflow-hidden rounded border-bar border-current">
         {PAGES.filter((p) => p === PAGES[0] || wanted).map((p) => (
-          <picture key={p.id} className={`[grid-area:1/1] ${p === page ? 'z-10' : ''}`}>
+          <picture
+            key={p.id}
+            ref={p === page ? shown : undefined}
+            className={`[grid-area:1/1] ${p === page ? 'z-20' : p === before ? 'z-10' : ''}`}
+          >
             {/* On a phone, the page as a phone shows it. The wide one would be too small to read. */}
             <source
               media="(max-width: 40rem)"
@@ -52,7 +65,7 @@ export function FrontPages({ className = '' }: { className?: string }) {
               width={1280}
               height={976}
               loading="lazy"
-              className="h-auto w-full"
+              className="h-auto w-full [filter:var(--filter-picture)]"
             />
           </picture>
         ))}
@@ -91,21 +104,23 @@ export function FrontPages({ className = '' }: { className?: string }) {
 
 export default function Newsroom() {
   return (
-    <div className="grid gap-x-lg gap-y-xl lg:grid-cols-12">
-      <div className="min-w-0 lg:col-span-4">
-        <ExhibitTitle id="news-fit-to-scrape" />
-        <p className="mt-md max-w-[42ch]">
-          At 06:30 on weekdays it reads seven feeds and Hacker News, then writes the day’s AI stories up in
-          English and Chinese.
-        </p>
-        <p className="mt-sm max-w-[42ch]">
-          I kill it partway through an edition to see if it loses its place. In the recorded run it died three
-          stories in. After a restart it finished the other 17, wrote nothing twice and published once.
-        </p>
-        <ExhibitLinks id="news-fit-to-scrape" className="mt-sm" />
-      </div>
-
-      <FrontPages className="lg:col-span-8" />
-    </div>
+    <Exhibit
+      id="news-fit-to-scrape"
+      words={
+        <>
+          <p>
+            At 06:30 on weekdays it reads seven feeds and Hacker News, then writes the day’s AI stories up in
+            English and Chinese.
+          </p>
+          <p>
+            I kill it partway through an edition to see if it loses its place. In the recorded run it died
+            three stories in. After a restart it finished the other 17, wrote nothing twice and published
+            once.
+          </p>
+        </>
+      }
+    >
+      <FrontPages />
+    </Exhibit>
   );
 }

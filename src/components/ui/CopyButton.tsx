@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
+import { useThump } from '@lib/motion';
 
 /** Copies `value` and says so in its own label, which keeps the width of the longer one. */
 export default function CopyButton({ value, label, done }: { value: string; label: string; done: string }) {
   const [copied, setCopied] = useState<boolean | 'failed'>(false);
+  const said = useThump<HTMLSpanElement>(copied);
 
   useEffect(() => {
     if (copied !== true) return;
@@ -28,7 +31,12 @@ export default function CopyButton({ value, label, done }: { value: string; labe
     <>
       <button type="button" onClick={copy} disabled={!value} className="btn grid bg-court">
         <span className={`[grid-area:1/1] ${copied ? 'invisible' : ''}`}>{label}</span>
-        <span aria-hidden className={`[grid-area:1/1] ${copied ? '' : 'invisible'}`}>
+        <span
+          ref={said}
+          aria-hidden
+          className={`flex items-center gap-2xs [grid-area:1/1] ${copied ? '' : 'invisible'}`}
+        >
+          <Check className="h-5 w-5" strokeWidth={3} />
           {done}
         </span>
       </button>
