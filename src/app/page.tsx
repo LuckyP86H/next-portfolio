@@ -10,9 +10,9 @@ import { basePath } from '@content/site';
 
 /**
  * Projects used to open on this page, at #project-<id>. Links to those go on to the project's page.
- * One of them has changed its id since.
+ * The Celery project had another id then, which began with its name.
  */
-const moved = `var m=/^#project-([a-z-]+)$/.exec(location.hash);if(m)location.replace('${basePath}/projects/'+(m[1]==='celery-call-pipeline'?'learning-celery':m[1]))`;
+const moved = `var m=/^#project-([a-z-]+)$/.exec(location.hash);if(m)location.replace('${basePath}/projects/'+(/^celery-/.test(m[1])?'learning-celery':m[1]))`;
 
 /** Side projects first. The day job stands apart from them, on the other side of the net. */
 export default function HomePage() {

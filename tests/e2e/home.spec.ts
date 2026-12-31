@@ -33,7 +33,7 @@ test.describe('The page', () => {
   test('gives away no email address and no work details in its source', async ({ page }) => {
     const html = await (await page.request.get('/')).text();
     expect(html).not.toMatch(/@gmail|mailto:/);
-    expect(html).not.toMatch(/ingestion|go-to-market|call[- ]intelligence/i);
+    expect(html).not.toMatch(/ingestion|go-to-market|call[-_ ](intelligence|pipeline)/i);
     // Once running, the address is there for people, behind a label.
     await open(page);
     await expect(page.getByTestId('section-hero').getByRole('link', { name: 'Email me' })).toHaveAttribute(
