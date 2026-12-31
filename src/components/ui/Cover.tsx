@@ -22,7 +22,8 @@ export default function Cover({
       width={1200}
       height={400}
       loading={loading}
-      className={`block h-auto w-full rounded [filter:var(--filter-cover)] ${className}`}
+      // The aspect ratio is spelled out, so the space is held before a lazy cover arrives.
+      className={`block aspect-[3/1] h-auto w-full rounded [filter:var(--filter-cover)] ${className}`}
     />
   );
 }

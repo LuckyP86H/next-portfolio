@@ -51,7 +51,12 @@ export default function ProjectIndex() {
         <ul className={css.list}>
           {matching.map((project) => (
             <li key={project.id} data-picked={project.id === picked || undefined} className={css.entry}>
-              <Cover id={project.id} className={css.cover} />
+              {/* In a box of its own: Firefox sizes a subgrid row by a loaded cover's own
+                  400px height, not by the height it is shown at, and the list grows by a
+                  screenful as the covers arrive. */}
+              <div className={css.coverBox}>
+                <Cover id={project.id} className={css.cover} />
+              </div>
               <h3 className={css.title}>
                 <a
                   href={projectPath(project.id)}

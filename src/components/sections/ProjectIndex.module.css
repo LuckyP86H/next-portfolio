@@ -35,6 +35,17 @@
   padding-bottom: var(--entry-gap);
 }
 
+.coverBox {
+  position: relative;
+  aspect-ratio: 3 / 1;
+}
+
+.coverBox img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
 /* The name lets the cover travel to its place on the project's page (globals.css). */
 .entry[data-picked] .cover {
   view-transition-name: cover;
@@ -168,7 +179,7 @@
     padding-bottom: var(--space-md);
   }
 
-  .cover {
+  .coverBox {
     display: none;
   }
 
