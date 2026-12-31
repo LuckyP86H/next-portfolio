@@ -15,58 +15,41 @@
   flex: 1 1 auto;
 }
 
-.body {
-  margin-top: var(--space-lg);
-}
-
-/* Two lines or twelve, the list keeps a screen of its own, so filtering never pulls the next
+/* Two projects or twelve, the list keeps a screen of its own, so filtering never pulls the next
    section up under the buttons. */
 .list {
-  container: list / inline-size;
+  display: grid;
+  column-gap: var(--space-lg);
+  align-content: start;
   min-height: min(100svh - var(--header-height), 44rem);
+  margin-block: var(--space-xl) calc(-1 * var(--entry-gap));
+  --entry-gap: var(--space-xl);
 }
 
-.row {
+/* Cover, title, words, limit and links stand on the same lines right across a row. */
+.entry {
   position: relative;
   display: grid;
-  grid-template: 'title title' auto 'what what' auto 'wont wont' auto 'years links' auto / 1fr auto;
-  align-items: baseline;
-  padding-block: var(--space-md) var(--space-xs);
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  padding-bottom: var(--entry-gap);
+}
+
+/* The name lets the cover travel to its place on the project's page (globals.css). */
+.entry[data-picked] .cover {
+  view-transition-name: cover;
+}
+
+.entry:hover .cover {
+  outline: var(--rule-court) solid var(--color-accent);
+}
+
+.entry:has(.open:focus-visible) .cover {
+  outline: var(--rule-court) solid var(--color-accent);
 }
 
 .title {
-  grid-area: title;
-}
-
-.what {
-  grid-area: what;
-  margin-top: var(--space-2xs);
-  color: var(--color-court-muted);
-}
-
-.wont {
-  grid-area: wont;
-  margin-top: var(--space-2xs);
-  font-weight: 500;
-}
-
-.years {
-  grid-area: years;
-  color: var(--color-court-muted);
-  font-size: var(--text-sm);
-}
-
-.links {
-  position: relative;
-  display: flex;
-  grid-area: links;
-  gap: var(--space-lg);
-  font-size: var(--text-sm);
-}
-
-/* The words end on the edge of the column, and the rest of the target lies to their left. */
-.links a {
-  justify-content: flex-end;
+  margin-top: var(--space-md);
 }
 
 .open {
@@ -75,20 +58,62 @@
   text-underline-offset: 0.2em;
 }
 
-.row:hover .open {
+.entry:hover .open {
   text-decoration-thickness: 4px;
 }
 
-/* The whole line is the link. */
+/* The whole entry is the link. */
 .open::after {
   position: absolute;
   inset: 0;
   content: '';
 }
 
-.cursor,
-.preview {
-  display: none;
+/* The opening's block cursor, on the title being looked at. It takes no room of its own. */
+.cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.82em;
+  margin: 0 -0.7em -0.1em 0.2em;
+  background: var(--color-accent);
+  visibility: hidden;
+}
+
+.entry:hover .cursor,
+.open:focus-visible .cursor {
+  visibility: visible;
+}
+
+.what {
+  margin-top: var(--space-xs);
+  color: var(--color-court-muted);
+}
+
+.wont {
+  margin-top: var(--space-2xs);
+  font-weight: 500;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-2xs);
+  color: var(--color-court-muted);
+  font-size: var(--text-sm);
+}
+
+.links {
+  position: relative;
+  display: flex;
+  gap: var(--space-lg);
+  color: var(--color-court-ink);
+}
+
+/* The words end on the edge of the column, and the rest of the target lies to their left. */
+.links a {
+  justify-content: flex-end;
 }
 
 @container index (max-width: 21rem) {
@@ -106,72 +131,21 @@
     grid-template-columns: 1fr auto;
     align-items: end;
   }
-}
 
-/* The years stand in the margin, so all the limits start on an edge of their own. */
-@container list (min-width: 34rem) {
-  .row {
-    grid-template: 'title title links' auto 'what what what' auto 'years wont wont' auto / 9rem minmax(0, 1fr) auto;
-    padding-bottom: var(--space-md);
-  }
-
-  /* 44px tall on a line of 29px: the rest reaches into the padding. */
-  .links {
-    margin-block: calc(-1 * var(--space-xs));
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --entry-gap: var(--space-2xl);
   }
 }
 
-@container index (min-width: 56rem) {
-  .body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: var(--space-2xl);
+@container index (min-width: 64rem) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  /* The opening's block cursor, on the line whose picture is up. It takes no room of its own. */
-  .cursor {
-    display: inline-block;
-    width: 0.5em;
-    height: 0.82em;
-    margin: 0 -0.7em -0.1em 0.2em;
-    background: var(--color-accent);
-    visibility: hidden;
-  }
-
-  .row[data-shown] .cursor {
-    visibility: visible;
-  }
-
-  .preview {
-    position: sticky;
-    top: calc(var(--header-height) + var(--space-lg));
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: min(100%, (100svh - var(--header-height) - 2 * var(--space-lg)) * 1.6);
-    align-self: start;
-    margin-top: var(--space-md);
-  }
-
-  .preview a {
-    grid-area: 1 / 1;
-    visibility: hidden;
-  }
-
-  /* The name lets the picture travel to its place on the project's page (globals.css). */
-  .preview a[data-shown] {
-    visibility: visible;
-    view-transition-name: picture;
-  }
-
-  .preview figure {
-    height: 100%;
-  }
-}
-
-/* Without scripts it cannot follow, so it stays beside the first line, whose picture it is. */
-@media (scripting: none) {
-  .preview {
-    position: static;
+  /* The longest title just fits its column on one line. */
+  .title {
+    font-size: 1.375rem;
   }
 }
 
@@ -181,23 +155,30 @@
   }
 }
 
-/* On paper a link is only worth its address. */
+/* On paper a link is only worth its address, and twelve dark covers are only worth their ink. */
 @media print {
   .list {
+    display: block;
     min-height: 0;
+    margin-bottom: 0;
   }
 
-  .preview {
+  .entry {
+    display: block;
+    padding-bottom: var(--space-md);
+  }
+
+  .cover {
     display: none;
   }
 
-  .row {
-    grid-template: 'title title' auto 'what what' auto 'years wont' auto '. links' auto / 9rem minmax(0, 1fr);
+  .title {
+    margin-top: 0;
   }
 
+  .foot,
   .links {
     display: block;
-    margin: var(--space-2xs) 0 0;
   }
 
   .links a {

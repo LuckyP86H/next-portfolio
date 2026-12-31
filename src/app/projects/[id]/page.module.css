@@ -13,18 +13,20 @@
   margin-top: var(--space-sm);
 }
 
-/* The same picture stands beside the list on the front page, and moves here when it is picked. */
-.picture {
-  view-transition-name: picture;
+/* The cover the project has in the list on the front page. It moves here when it is picked. */
+.cover {
+  view-transition-name: cover;
 }
 
 .see {
-  display: grid;
-  gap: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-lg);
 }
 
 .see p {
-  max-width: 34ch;
   color: var(--color-court-muted);
 }
 
@@ -65,24 +67,28 @@
 }
 
 .next {
+  container-type: inline-size;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: start;
   gap: var(--space-lg);
   padding-block: var(--space-xl);
 }
 
 .next a:first-child {
   display: grid;
-  gap: var(--space-2xs);
-  padding-block: var(--space-xs);
+  gap: var(--space-2xs) var(--space-lg);
+}
+
+.next img {
+  margin-bottom: var(--space-sm);
 }
 
 .next span {
   font: 900 var(--text-exhibit) / 1.12 var(--font-display);
   font-variation-settings: 'CASL' 1;
   letter-spacing: -0.045em;
+  text-wrap: balance;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.16em;
@@ -90,6 +96,10 @@
 
 .next a:hover span {
   text-decoration-thickness: 4px;
+}
+
+.next a:hover img {
+  outline: var(--rule-court) solid var(--color-accent);
 }
 
 @media (min-width: 40rem) {
@@ -100,6 +110,10 @@
 
 /* In a grid a heading does not stay on the same sheet as what follows it. */
 @media print {
+  .cover {
+    display: none;
+  }
+
   .block {
     display: block;
   }
@@ -109,7 +123,7 @@
   }
 }
 
-/* The headings stand in the column of the summary, and what they head lines up with the picture. */
+/* The headings stand in the column of the summary, and what they head lines up with the cover. */
 @media (min-width: 60rem) {
   .summary,
   .block {
@@ -119,19 +133,43 @@
 
   .summary {
     grid-template-rows: auto auto 1fr;
-    row-gap: var(--space-xl);
     padding-block: var(--space-2xl) var(--space-3xl);
   }
 
   .summary h1 {
     grid-column: 1 / -1;
+    margin-bottom: var(--space-md);
   }
 
-  .summary .picture {
-    grid-area: 2 / 2 / 4 / 3;
+  /* The words may run on beside the years and the buttons. */
+  .lead {
+    grid-row: 2 / 4;
   }
 
   .see {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .next {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Its cover takes the column of the headings. */
+  .next a:first-child {
+    flex: 1;
+    grid-template-columns: calc((100cqi - var(--space-lg)) / 3) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .next img {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  .next span {
     align-self: end;
   }
 }

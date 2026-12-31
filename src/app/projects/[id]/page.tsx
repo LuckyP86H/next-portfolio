@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import type { ComponentType, ReactNode } from 'react';
 import Button from '@components/ui/Button';
 import CodeBlock from '@components/ui/CodeBlock';
+import Cover from '@components/ui/Cover';
 import Picture from '@components/ui/Picture';
 import Wont from '@components/ui/Wont';
 import { OnItsOwnPage } from '@components/work/Exhibit';
@@ -18,7 +19,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => projects.map(({ id }) => ({ id }));
 
 /** Stands in for the screenshot of a project whose screenshot can be switched. */
-const PICTURES: Record<string, ComponentType<{ first?: boolean }>> = {
+const PICTURES: Record<string, ComponentType> = {
   'news-fit-to-scrape': dynamic(() => import('@components/work/Newsroom').then((m) => m.FrontPages)),
 };
 
@@ -128,12 +129,7 @@ export default async function ProjectPage({ params }: Props) {
             <p>{project.description}</p>
             <Wont project={project} />
           </div>
-          <div className={css.picture}>
-            {Pages ? <Pages first /> : <Picture project={project} alt={project.image?.alt ?? ''} />}
-            {project.image?.caption && (
-              <p className="mt-sm text-sm text-court-muted">{project.image.caption}</p>
-            )}
-          </div>
+          <Cover id={project.id} loading="eager" className={css.cover} />
           <div className={css.see}>
             <p>
               {yearsOf(project)}
@@ -161,6 +157,9 @@ export default async function ProjectPage({ params }: Props) {
       )}
 
       <div className="wrap section">
+        <Block title={project.excerpt ? 'In its own words' : 'What it looks like'}>
+          {Pages ? <Pages /> : <Picture project={project} />}
+        </Block>
         <Block title="How it works">
           <p>{project.details}</p>
         </Block>
@@ -176,6 +175,7 @@ export default async function ProjectPage({ params }: Props) {
       <nav aria-label="More side projects" className="bg-paper-2 print:hidden">
         <div className={`wrap ${css.next}`}>
           <a href={projectPath(next.id)}>
+            <Cover id={next.id} />
             <span>Next: {next.title}</span>
             {next.description}
           </a>

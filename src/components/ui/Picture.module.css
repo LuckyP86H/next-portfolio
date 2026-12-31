@@ -1,21 +1,17 @@
-/* A court line around it, because half of the screenshots are white and half are black. */
+/* A line around it, because half of the screenshots are white and half are black. */
 .picture {
-  display: block;
   width: 100%;
   height: auto;
-  border: var(--rule-court) solid var(--color-court-ink);
+  border: var(--rule-bar) solid currentColor;
+  border-radius: var(--radius);
 }
 
-/* As tall as a screenshot, so it can stand in the same place. */
 .excerpt {
   container-type: inline-size;
-  display: flex;
-  aspect-ratio: 8 / 5;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-lg);
   padding: var(--space-lg);
-  background: var(--color-court-2);
+  border-radius: var(--radius);
+  background: var(--color-band);
+  color: var(--color-band-ink);
 }
 
 /* 26 columns wide at any size, like a picture that is scaled. A letter is 0.6em wide. */
@@ -24,9 +20,4 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.excerpt figcaption {
-  color: var(--color-court-muted);
-  font-size: var(--text-sm);
 }

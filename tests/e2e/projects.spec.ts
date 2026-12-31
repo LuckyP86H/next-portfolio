@@ -33,6 +33,20 @@ test('a promise is followed by the lines of code that keep it', async ({ page })
   }
 });
 
+test('a page opens on its cover, and shows further down what the project really looks like', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const { id, excerpt } of projects) {
+    await page.goto(`/projects/${id}`);
+    const cover = page.locator('article').locator(`img[src$="/covers/${id}.webp"]`);
+    await expect(cover, id).toBeInViewport({ ratio: 1 });
+    const block = page.locator('section').filter({
+      has: page.getByRole('heading', { name: excerpt ? 'In its own words' : 'What it looks like' }),
+    });
+    if (excerpt) await expect(block.getByText(excerpt.text), id).toBeVisible();
+    else await expect(block.getByRole('img').first(), id).toBeVisible();
+  }
+});
+
 test('search engines are told about every page', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   for (const path of ['/', ...projects.map(({ id }) => `/projects/${id}`)]) {

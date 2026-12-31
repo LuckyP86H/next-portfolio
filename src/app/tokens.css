@@ -62,6 +62,9 @@
   --rule-court: 4px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-short: 180ms;
+
+  /* What happens to the project covers, which are neon on navy whatever the theme. */
+  --filter-cover: none;
 }
 
 :root[data-theme='dark'] {
@@ -114,6 +117,8 @@
   --color-code: oklch(41% 0.085 115);
   --color-focus: oklch(42% 0.058 125);
   --color-error: oklch(45% 0.15 30);
+
+  --filter-cover: sepia(0.45) saturate(1.1);
 }
 
 @media (max-width: 60rem) {

@@ -67,23 +67,17 @@ svg { position: absolute; left: 0; bottom: 0; }
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five'];
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-/** A project: its name, the limit it keeps, and its picture running off the corner. */
-const card = ({ title, wont, image, excerpt, team }) => {
-  const picture = image
-    ? `<img src="data:image/webp;base64,${fs.readFileSync(path.join(root, 'public', image.src)).toString('base64')}">`
-    : `<pre>${escape(excerpt.text)}</pre>`;
+/** A project: its name, who made it, the limit it keeps, and its cover across the foot of the card. */
+const card = ({ id, title, wont, team }) => {
+  const cover = fs.readFileSync(path.join(root, 'public/assets/images/covers', `${id}.webp`)).toString('base64');
   return page(`<style>
-h1 { position: absolute; left: 60px; top: 44px; margin: 0; font-size: ${Math.min(96, 1880 / title.length)}px; line-height: 1.1; white-space: nowrap; }
-.words { position: absolute; left: 62px; top: 206px; bottom: 52px; display: flex; width: 372px; flex-direction: column; justify-content: space-between; }
-p { margin: 0; }
-.by { font-size: 28px; }
-.picture { position: absolute; left: 492px; top: 206px; width: 800px; height: 500px; border: 6px solid ${ink}; background: #074a33; }
-img { display: block; width: 100%; height: 100%; }
-pre { margin: 28px 120px 0 32px; font: 500 44px/1.4 text; font-variation-settings: 'MONO' 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+h1 { margin: 34px 60px 0; font-size: ${Math.min(88, 1800 / title.length)}px; line-height: 1.15; white-space: nowrap; }
+p { margin: 4px 62px 0; line-height: 1.3; text-wrap: balance; }
+img { position: absolute; left: 0; bottom: 0; width: 1200px; height: 324px; object-fit: cover; }
 </style>
 <h1>${escape(title)}</h1>
-<div class="words"><p><b>It won’t</b> ${escape(wont)}</p><p class="by">${team ? `By Paul Xu and ${COUNT[team.length]} others` : 'A side project by Paul Xu'}</p></div>
-<div class="picture">${picture}</div>`);
+<p>${team ? `By Paul Xu and ${COUNT[team.length]} others.` : 'A side project by Paul Xu.'} <b>It won’t</b> ${escape(wont)}</p>
+<img src="data:image/webp;base64,${cover}">`);
 };
 
 (async () => {

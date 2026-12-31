@@ -16,8 +16,8 @@ const PAGES = [
   { id: 'zh', label: '中文', alt: 'The same front page in Chinese.' },
 ];
 
-/** The front page and a switch for its language. `first`: it is at the top of a page, so load it now. */
-export function FrontPages({ className = '', first }: { className?: string; first?: boolean }) {
+/** The front page and a switch for its language. */
+export function FrontPages({ className = '' }: { className?: string }) {
   const [page, setPage] = useState(PAGES[0]);
   // The other two pictures are fetched once somebody reaches for the switch.
   const [wanted, setWanted] = useState(false);
@@ -51,7 +51,7 @@ export function FrontPages({ className = '', first }: { className?: string; firs
               aria-hidden={p !== page || undefined}
               width={1280}
               height={976}
-              loading={first ? 'eager' : 'lazy'}
+              loading="lazy"
               className="h-auto w-full"
             />
           </picture>

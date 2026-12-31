@@ -5,8 +5,8 @@ import { open } from './ready';
 const section = (page: Page) => page.getByTestId('section-projects');
 const lines = (page: Page) => section(page).getByRole('listitem');
 const titles = (page: Page) => section(page).getByRole('heading', { level: 3 });
-/** The picture that is up. It is hidden from screen readers, so there is no role to find it by. */
-const picture = (page: Page) => section(page).locator('[aria-hidden="true"] > a:visible');
+/** The covers. They are decoration to a screen reader, so there is no role to find them by. */
+const covers = (page: Page) => section(page).locator('img');
 
 /** The filters, and the category in projects.ts that each one stands for. */
 const FILTERS = { AI: 'AI & Agents', Games: 'Games', Backend: 'Backend & Systems', Web: 'Web Apps' };
@@ -49,34 +49,26 @@ test('filters the list and counts what is left, and nothing jumps', async ({ pag
   await expect(heading).toHaveText(/^All \w+$/);
 });
 
-test('shows the picture of the line under the pointer, or of the one with focus', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await open(page);
-  await expect(picture(page)).toHaveAttribute('href', projectPath(projects[0].id));
-  for (const [i, { id, image, excerpt }] of projects.entries()) {
-    await lines(page).nth(i).hover();
-    await expect(picture(page)).toHaveAttribute('href', projectPath(id));
-    if (image) {
-      const width = () => picture(page).locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth);
-      await expect.poll(width, id).toBeGreaterThan(0);
-    } else {
-      await expect(picture(page)).toContainText(excerpt!.text);
+for (const width of [390, 820, 1280]) {
+  test(`every project shows its cover, and all of them match, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    await expect(covers(page)).toHaveCount(projects.length);
+    const sizes = new Set<string>();
+    for (const [i, { id }] of projects.entries()) {
+      const cover = lines(page).nth(i).locator('img');
+      await cover.scrollIntoViewIfNeeded();
+      await expect(cover).toHaveAttribute('src', new RegExp(`/covers/${id}\\.webp$`));
+      // Loaded, whole, and the size of the file that all of them are drawn at.
+      const drawn = () => cover.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
+      await expect.poll(drawn, id).toEqual([1200, 400]);
+      const box = (await cover.boundingBox())!;
+      sizes.add(`${Math.round(box.width)} by ${Math.round(box.height)}`);
+      expect(box.width / box.height, id).toBeCloseTo(3, 1);
     }
-  }
-  await page.mouse.move(0, 0);
-  await titles(page).nth(-2).getByRole('link').focus();
-  await expect(picture(page)).toHaveAttribute('href', projectPath(projects.at(-2)!.id));
-});
-
-test('sends a phone none of the pictures, because it shows none', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await open(page);
-  await expect(picture(page)).toHaveCount(0);
-  const widths = await section(page)
-    .locator('img')
-    .evaluateAll((all) => all.map((img) => (img as HTMLImageElement).naturalWidth));
-  expect(widths.filter(Boolean)).toEqual([]);
-});
+    expect([...sizes]).toHaveLength(1);
+  });
+}
 
 for (const width of [390, 1280]) {
   test(`a line leads to its project everywhere but on its links, at ${width}px`, async ({ page }) => {
@@ -100,12 +92,14 @@ for (const width of [390, 1280]) {
 test.describe('Without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('the list, its links and the first picture still work', async ({ page }) => {
+  test('the list, its links and its covers still work', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await expect(titles(page)).toHaveText(projects.map(({ title }) => title));
     await expect(section(page).getByRole('button')).toHaveCount(0); // the filter needs scripts
-    await expect(picture(page)).toHaveAttribute('href', projectPath(projects[0].id));
+    const loaded = () =>
+      covers(page).evaluateAll((all) => all.filter((img) => (img as HTMLImageElement).naturalWidth).length);
+    await expect.poll(loaded).toBe(projects.length);
     await titles(page).last().getByRole('link').click();
     await expect(page).toHaveURL(new RegExp(`${projectPath(projects.at(-1)!.id)}$`));
   });

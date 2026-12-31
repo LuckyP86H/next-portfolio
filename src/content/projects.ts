@@ -9,9 +9,10 @@ import { basePath } from './site';
  * against the repo. `npm run projects:check` compares that date with the last
  * change to each repo's default branch and lists the entries that have gone stale.
  *
- * Each project makes a promise (`wont`) and shows the `code` that keeps it. An optional `image` is a
- * screenshot of the real thing, never artwork. `liveUrl` is only for a site that works; some
- * projects run locally or are no longer deployed.
+ * Each project makes a promise (`wont`) and shows the `code` that keeps it. Each has a cover, which is
+ * artwork: public/assets/images/covers/<id>.webp. An optional `image` is a screenshot of the real
+ * thing, never artwork. `liveUrl` is only for a site that works; some projects run locally or are no
+ * longer deployed.
  */
 
 export interface Project {
@@ -59,10 +60,6 @@ export const projects: Project[] = [
     technologies: ['TypeScript', 'Temporal', 'Next.js', 'Vercel AI SDK', 'SQLite', 'Cloudflare Workers'],
     tags: ['AI & Agents'],
     githubUrl: 'https://github.com/LuckyP86H/News-That-Is-Fit-to-Scrape',
-    image: {
-      src: '/assets/images/news-fit-to-scrape.webp',
-      alt: 'A daily edition with a lead story, two more headlines and a button to play the podcast. The stories shown are samples.',
-    },
     code: {
       file: 'apps/worker/src/workflows/index.ts',
       lines: [154, 174],

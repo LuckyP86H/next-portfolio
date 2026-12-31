@@ -39,6 +39,8 @@ A new entry in `projects.ts` gets its own page, a place in the list and a column
   word, with their file and commit.
 - Check the entry against the project's repository and set its `verified` date.
   `npm run projects:check` lists entries whose repository has changed since.
+- Save its cover as `public/assets/images/covers/<id>.webp`: 1200 by 400, neon line art on `#0d0c1e`, so
+  that it matches the others.
 - Run `node scripts/share-image.cjs` to draw the picture shown when its link is shared.
 
 ## Change the look
