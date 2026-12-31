@@ -1,6 +1,6 @@
 /**
  * How illHUEminate turned a picked colour into a message for a Philips Hue bulb. The matrix, the
- * triangle and the way a colour is moved onto it are the ones in assets/js/phue.js, from 2019.
+ * triangle and the way to its nearest point are the ones in assets/js/phue.js, from 2019.
  */
 export type Point = { x: number; y: number };
 
@@ -85,7 +85,10 @@ export function place(hex: string): Point {
 
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** The nearest point an LCT001 can show, which is where the 2019 code moves a colour it can't. */
+/**
+ * The nearest point an LCT001 can show. The 2019 file moves a colour there only when it is told the
+ * bulb's model. The click on a swatch did not tell it, so the colour went out as it was picked.
+ */
 export function reach(p: Point): Point {
   const edges = LCT001.map((a, i) => {
     const b = LCT001[(i + 1) % 3];

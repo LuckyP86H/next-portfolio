@@ -4,12 +4,13 @@ import { openEarly } from './ready';
 const exhibit = (page: Page) => page.getByRole('article').filter({ hasText: 'illHUEminate' });
 const swatch = (page: Page, name: string) => exhibit(page).getByRole('radio', { name, exact: true });
 
+// The coordinates are the ones the 2019 code gives, run the way a click on a swatch called it.
 test.describe('illHUEminate', () => {
   test('a swatch turns the wall, rewrites the message and is read out', async ({ page }) => {
     await page.goto('/');
     await swatch(page, 'Sunset behind palms, colour 2 of 6, #a0245d').check();
     await expect(exhibit(page).getByTestId('wall')).toHaveCSS('background-color', 'rgb(160, 36, 93)');
-    await expect(exhibit(page)).toContainText('"xy": [0.5268, 0.2397]');
+    await expect(exhibit(page)).toContainText('"xy": [0.5427, 0.2110]');
 
     await swatch(page, 'Mountain lake, colour 6 of 6, #24507e').check();
     await expect(exhibit(page).getByRole('status')).toHaveText('Wall set to #24507e, x 0.17, y 0.20.');
@@ -22,20 +23,20 @@ test.describe('illHUEminate', () => {
     await last.press('ArrowRight');
 
     await expect(swatch(page, 'Mountain lake, colour 1 of 6, #899397')).toBeChecked();
-    await expect(exhibit(page)).toContainText('"xy": [0.3067, 0.3158]');
+    await expect(exhibit(page)).toContainText('"xy": [0.2909, 0.3238]');
   });
 
   test('any other colour works too, and no swatch stays selected', async ({ page }) => {
     await page.goto('/');
     await exhibit(page).getByLabel('Any colour').fill('#00ff00');
 
-    await expect(exhibit(page)).toContainText('"xy": [0.4091, 0.5180]');
+    await expect(exhibit(page)).toContainText('"xy": [0.1150, 0.8260]');
     await expect(exhibit(page)).toContainText('The bulb can only show colours inside the triangle.');
     await expect(exhibit(page).getByRole('radio', { checked: true })).toHaveCount(0);
 
-    // Black has no place on the chart. The 2019 code still moved it onto the triangle.
+    // Black has no place on the chart.
     await exhibit(page).getByLabel('Any colour').fill('#000000');
-    await expect(exhibit(page)).toContainText('"xy": [0.1670, 0.0400]');
+    await expect(exhibit(page)).toContainText('"xy": [0.0000, 0.0000]');
   });
 
   test('a swatch picked before the script arrives still turns the wall', async ({ page }) => {
@@ -51,7 +52,7 @@ test.describe('illHUEminate', () => {
     await page.goto('/');
 
     await expect(exhibit(page).getByRole('img', { name: /CIE 1931/ })).toBeVisible();
-    await expect(exhibit(page)).toContainText('"xy": [0.6736, 0.3212]');
+    await expect(exhibit(page)).toContainText('"xy": [0.6871, 0.2969]');
     await expect(exhibit(page).getByRole('radio')).toHaveCount(0);
     await page.close();
   });

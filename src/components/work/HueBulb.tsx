@@ -24,7 +24,7 @@ const at = ({ x, y }: Point) => ({ '--x': x.toFixed(4), '--y': y.toFixed(4) }) a
 /** What the triangle means for a colour. Within 0.01 of its edge, the dot all but fills the ring. */
 function verdict(point: Point, reached: Point) {
   const gap = distance(point, reached);
-  if (!point.y) return 'Black has no place on the chart, so the code sends the nearest point instead.';
+  if (!point.y) return 'Black has no place on the chart, so the code sends two zeros.';
   if (gap === 0) return 'Inside the triangle, so the bulb can show it.';
   if (gap < 0.01) return 'On the edge of the triangle, as far as the bulb can go.';
   return 'The bulb can only show colours inside the triangle. The ring is the nearest one.';
@@ -114,9 +114,8 @@ export default function HueBulb() {
           </div>
           <div className={css.label}>
             <p>Sent to the bulb, rounded:</p>
-            {/* The 2019 code moved a colour the bulb could not show onto the triangle before
-                sending it, so the message carries the ring's numbers, not the dot's. */}
-            <pre>{message(reached)}</pre>
+            {/* The dot's numbers, not the ring's: the click never moved a colour (see lib/hue.ts). */}
+            <pre>{message(point)}</pre>
             <p className="mt-sm">{verdict(point, reached)}</p>
           </div>
         </div>
