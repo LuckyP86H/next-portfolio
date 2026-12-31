@@ -196,9 +196,9 @@
     "title": "Walk or Wait",
     "short": "Walk/Wait",
     "category": "Backend & Systems",
-    "description": "Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.",
+    "description": "Is it faster to walk or wait for the bus? I’m turning that question into a trip planner for walking, transit and driving.",
     "wont": "pretend the bus is coming. With none due at your stop, you walk, or take a cab if it is far.",
-    "details": "The code so far is the team app I forked. It compared Google’s walking time with a live prediction for the next bus, plus some random padding. Under 20 minutes on foot, the faster option won. At 20 or more it said wait, or cab if the buses were bunched up or none was due at your stop. I worked on the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision itself.",
+    "details": "I’m building this one on my own now. It starts from an app I made with three others, and that first version is what you can try here. It compared Google’s walking time with a live prediction for the next bus, plus some random padding. Under 20 minutes on foot, the faster option won. At 20 or more it said wait, or cab if the buses were bunched up or none was due. I worked on the import of routes and stops, the favourites and the navigation bar.",
     "technologies": [
       "React",
       "Node.js",
@@ -207,18 +207,13 @@
       "Passport.js",
       "Google Distance Matrix API"
     ],
-    "team": [
-      "Sharon Chien",
-      "Quang Chieu Nguyen",
-      "Holland Gronau"
-    ],
     "image": {
       "src": "/assets/images/walk-or-wait.webp",
       "alt": "Three phone screens: one says walk, one says wait, one says cab."
     },
     "verified": "2026-12-31",
     "planned": {
-      "about": "I want it to help you choose between walking, waiting for transit and driving, beyond the TTC, with live data, a simpler screen and a newer stack. Further out, a better model could replace the random padding.",
+      "about": "One answer for the trip in front of you: walk, wait for transit or drive. It should cover the TTC, GO Transit and VIVA with live data, on a screen simple enough to read at the stop. Further out, a better model could replace the random padding.",
       "parts": {
         "Transit": [
           "TTC",

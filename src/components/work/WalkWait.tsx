@@ -101,7 +101,6 @@ const stripes = (
  */
 export default function WalkWait() {
   const project = projectById('walk-or-wait');
-  const team = project.team ?? [];
   const [trip, setTrip] = useState(START);
   /** Every draw for this trip. The last one is on show. */
   const [asked, setAsked] = useState([FIRST]);
@@ -163,17 +162,14 @@ export default function WalkWait() {
       words={
         <p>
           <OnTheHomePage>
-            At a Toronto bus stop, this team app told you to walk, wait or call a cab.{' '}
+            I’m turning this into a planner for walking, transit and driving. That part is not built yet.{' '}
           </OnTheHomePage>
-          The bus feed it read is gone, so its decision runs here, on minutes you set. It padded the bus time
-          by a random 1 to 25%, so asking twice can change the answer.
-          <OnTheHomePage>
-            {' '}
-            I forked it to add GO Transit, VIVA and driving. None of that is built yet.
-          </OnTheHomePage>
+          What you can try is the first version’s decision: walk, wait or call a cab. The bus feed it read is
+          gone, so it runs on minutes you set. It padded the bus time by a random 1 to 25%, so asking twice can
+          change the answer.
         </p>
       }
-      credit={`With ${team.slice(0, -1).join(', ')} and ${team[team.length - 1]}. I did the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision.`}
+      credit="A solo project now. I made the first version with three others, who wrote this decision."
     >
       <div className={css.app}>
         <div role="group" aria-label="The trip, in minutes" className={css.chart}>

@@ -124,6 +124,7 @@ test('plans are shown as plans, apart from what a project is built with', async 
   await expect(planned).toContainText('GO Transit');
   await expect(planned).toContainText('TypeScript');
   await expect(page.locator('dl').first()).not.toContainText('TypeScript');
+  await expect(page).toHaveTitle(/a side project by Paul Xu$/); // and no others
   await expect(page.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute(
     'href',
     'https://github.com/LuckyP86H/walk-or-wait'
