@@ -48,8 +48,12 @@ async function toolsOf(repo, language) {
   const tools = [];
   const manifest = await fileIn(repo, 'package.json');
   if (manifest) {
-    const { dependencies, devDependencies } = JSON.parse(manifest);
-    tools.push(...Object.keys({ ...dependencies, ...devDependencies }));
+    try {
+      const { dependencies, devDependencies } = JSON.parse(manifest);
+      tools.push(...Object.keys({ ...dependencies, ...devDependencies }));
+    } catch {
+      console.warn(`${repo}: its package.json could not be read, so its tools were not looked up.`);
+    }
   }
   const python = `${(await fileIn(repo, 'pyproject.toml')) ?? ''}\n${(await fileIn(repo, 'requirements.txt')) ?? ''}`;
   tools.push(...[...python.matchAll(/^[\s"']*([a-z][a-z0-9_-]*)(?=[\s"'[<>=~!,;]|$)/gim)].map(([, name]) => name.toLowerCase()));
@@ -96,7 +100,8 @@ for (const repo of repos.filter((r) => !r.private && !r.archived)) {
   if (before && JSON.stringify(pick(before, FROM_REPO)) === JSON.stringify(pick(entry, FROM_REPO))) continue;
   entry.verified = new Date().toISOString().slice(0, 10);
 
-  const wrong = faults([entry]);
+  // Beside the others, so that an id or a repository that is taken shows here and not when all are saved.
+  const wrong = faults([...projects.filter((_, i) => i !== here), entry]);
   if (wrong.length) {
     notes.push(`- **${repo.full_name}** was left out:`, ...wrong.map((fault) => `  - ${fault}`));
     failed = true;
