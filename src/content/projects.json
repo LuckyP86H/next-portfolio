@@ -1,0 +1,271 @@
+[
+  {
+    "id": "news-fit-to-scrape",
+    "repo": "LuckyP86H/News-That-Is-Fit-to-Scrape",
+    "title": "News That Is Fit to Scrape",
+    "short": "News",
+    "category": "AI & Agents",
+    "description": "AI news every weekday, written up in English and Chinese.",
+    "wont": "print a story that fails its source check twice.",
+    "details": "On weekday mornings a Temporal workflow collects AI news from seven feeds and Hacker News, groups it into stories, and has a model write each one in both languages. Every summary is checked against its source. If the worker dies partway through, the run picks up where it stopped and still publishes once. The weekly podcast is paused: after three rounds of listening, its two AI hosts still did not sound like one conversation.",
+    "technologies": [
+      "TypeScript",
+      "Temporal",
+      "Next.js",
+      "Vercel AI SDK",
+      "SQLite",
+      "Cloudflare Workers"
+    ],
+    "verified": "2026-12-31"
+  },
+  {
+    "id": "learning-celery",
+    "repo": "LuckyP86H/learn-what-rhyme-with-salary",
+    "title": "Learning Celery by breaking it",
+    "short": "Celery",
+    "category": "Backend & Systems",
+    "description": "A side project: kill Celery’s worker processes mid-task and see what survives.",
+    "wont": "redo a chunk that is already done, however often the queue asks.",
+    "details": "A pretend job is split into chunks that workers process side by side before a last task merges them. A script kills a worker mid-chunk, once with hardened settings and once with Celery’s defaults. The work itself is only timers and random numbers, because the plumbing is the point. It all runs on one computer with Docker Compose.",
+    "technologies": [
+      "Python",
+      "Celery",
+      "RabbitMQ",
+      "Redis",
+      "PostgreSQL",
+      "FastAPI",
+      "Docker Compose"
+    ],
+    "verified": "2026-12-29"
+  },
+  {
+    "id": "smart-bookstore",
+    "repo": "LuckyP86H/smart-bookstore",
+    "title": "Smart Bookstore",
+    "short": "Bookstore",
+    "category": "AI & Agents",
+    "description": "Works out when two listings are the same book, in English or Chinese.",
+    "wont": "take an ISBN’s word for it.",
+    "details": "Merchants list books; customers browse, buy and review them. A matching engine links listings of the same work, Chinese and English editions included, and treats a printed ISBN as a claim to be checked. One Cloudflare Worker serves both the React site and its API.",
+    "technologies": [
+      "TypeScript",
+      "ConnectRPC",
+      "pgvector",
+      "React",
+      "Cloudflare Workers",
+      "Supabase",
+      "Workers AI"
+    ],
+    "image": {
+      "src": "/assets/images/smart-bookstore.webp",
+      "alt": "The shop: genres as book spines on a shelf, and under it books with their prices and stock."
+    },
+    "verified": "2026-12-31"
+  },
+  {
+    "id": "bamazon",
+    "repo": "LuckyP86H/bamazon",
+    "title": "Bamazon",
+    "category": "Web Apps",
+    "description": "A shop with a cart, a stockroom and a page that shows the profit.",
+    "wont": "trust a price that comes from your browser.",
+    "details": "Shoppers browse and check out, managers restock, and supervisors see profit by department. The cart holds only product IDs and quantities, and the server reads prices and stock again at every step, so a sale cannot oversell. Models turn plain requests into filters and rate how urgent a restock is. Each of them has plain code to fall back on.",
+    "technologies": [
+      "Astro",
+      "Cloudflare Workers",
+      "D1",
+      "TypeScript",
+      "Structured output",
+      "Zod",
+      "Playwright"
+    ],
+    "liveUrl": "https://bamazon.paulxu155.workers.dev/",
+    "image": {
+      "src": "/assets/images/bamazon.webp",
+      "alt": "A product grid with prices, stock levels and one item sold out."
+    },
+    "verified": "2026-12-31"
+  },
+  {
+    "id": "giftastic",
+    "repo": "LuckyP86H/Gif-Tastic-Dynamic",
+    "title": "GifTastic",
+    "category": "AI & Agents",
+    "description": "Paste a message, get the right reaction GIF.",
+    "wont": "let the model pick a clip it has not looked at. If it runs out of steps, plain code picks instead.",
+    "details": "A vision agent searches, looks at one frame of each promising clip, and picks one to three with reasons and alt text. So far it has only run with a scripted stand-in for the model. The live demo uses bundled clips with the agent switched off.",
+    "technologies": [
+      "SvelteKit",
+      "TypeScript",
+      "Cloudflare Workers",
+      "Vision LLM",
+      "Tool calling",
+      "SSE"
+    ],
+    "image": {
+      "src": "/assets/images/giftastic.webp",
+      "alt": "Three picks for a message, each with a reason. Scripted picks and test patterns stand in for the agent’s.",
+      "caption": "Demo mode: scripted picks and test patterns, not the agent."
+    },
+    "verified": "2026-12-31"
+  },
+  {
+    "id": "weft",
+    "repo": "LuckyP86H/Weft",
+    "title": "Weft",
+    "category": "AI & Agents",
+    "description": "Lets Claude file and search notes in your own Obsidian vault.",
+    "wont": "overwrite a note. It does not touch the network either.",
+    "details": "Claude does the thinking and Weft does the rest. It files new notes in an inbox folder, searches the vault, and suggests links between notes that share rare words, in Chinese as well as English. It takes secrets, emails and phone numbers out of everything it writes or returns.",
+    "technologies": [
+      "Python",
+      "MCP",
+      "uv",
+      "pytest"
+    ],
+    "verified": "2026-12-31"
+  },
+  {
+    "id": "clickster",
+    "repo": "LuckyP86H/clicky-game",
+    "title": "Clickster",
+    "category": "Games",
+    "description": "Click every card once. The board reshuffles after each click.",
+    "wont": "forgive a second click.",
+    "details": "Each click reshuffles the board, and a repeat click ends the run. Play Classic, Timed or Daily, where everyone gets the same deck. An agent can build a deck from any theme by searching Openverse, and an AI host reacts to streaks. Without API keys, everything falls back to a labelled demo mode.",
+    "technologies": [
+      "SvelteKit",
+      "TypeScript",
+      "Cloudflare Workers",
+      "Redis",
+      "Agent loop"
+    ],
+    "image": {
+      "src": "/assets/images/clickster.webp",
+      "alt": "Twelve cartoon animal cards, with a score of 5 out of 12."
+    },
+    "verified": "2026-12-29"
+  },
+  {
+    "id": "crystal-collector",
+    "repo": "LuckyP86H/Crystal-Collector",
+    "title": "Crystal Collector",
+    "short": "Crystal",
+    "category": "Games",
+    "description": "Add up four hidden numbers to hit a target exactly.",
+    "wont": "deal a board you cannot win. The first version sometimes did.",
+    "details": "Hit the target exactly with four crystals whose values stay hidden until clicked. The same rules run in the browser and in a Cloudflare Worker, which replays every submitted run, so the leaderboard only accepts wins the rules allow. A solver checks every daily board, and shows the shortest route at the end.",
+    "technologies": [
+      "React",
+      "TypeScript",
+      "Hono",
+      "Cloudflare Workers",
+      "D1"
+    ],
+    "image": {
+      "src": "/assets/images/crystal-collector.webp",
+      "alt": "A board with a target of 33, a score of 18 and four crystals, two of them still hidden."
+    },
+    "verified": "2026-12-29"
+  },
+  {
+    "id": "letter-guess",
+    "repo": "LuckyP86H/Letter-Guess-Game",
+    "title": "Letter Guess",
+    "short": "Letter",
+    "category": "Games",
+    "description": "Guess one letter in five tries, alone or racing friends.",
+    "wont": "let your friends peek at the letter.",
+    "details": "The computer picks a letter and you get five tries. Play alone, play the same daily letter as everyone else, or open a room for friends, where the server picks each letter. The browser and the server share one set of game rules.",
+    "technologies": [
+      "SolidJS",
+      "TypeScript",
+      "Cloudflare Workers",
+      "Durable Objects",
+      "D1"
+    ],
+    "image": {
+      "src": "/assets/images/letter-guess.webp",
+      "alt": "A solo game with three wrong guesses and two lives left."
+    },
+    "verified": "2026-12-31"
+  },
+  {
+    "id": "walkwaitapp",
+    "repo": "walk-wait/WalkWaitApp",
+    "title": "WalkWaitApp",
+    "short": "WalkWait",
+    "category": "Backend & Systems",
+    "description": "Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.",
+    "wont": "pretend the bus is coming. With none due at your stop, you walk, or take a cab if it is far.",
+    "details": "A team app that compared Google’s walking time with a live prediction for the next bus, plus some random padding. Under 20 minutes on foot, the faster option won. At 20 or more it said wait, or cab if the buses were bunched up or none was due at your stop. I worked on the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision itself.",
+    "technologies": [
+      "React",
+      "Node.js",
+      "Express",
+      "MySQL",
+      "Passport.js",
+      "Google Distance Matrix API"
+    ],
+    "team": [
+      "Sharon Chien",
+      "Quang Chieu Nguyen",
+      "Holland Gronau"
+    ],
+    "image": {
+      "src": "/assets/images/walkwaitapp.webp",
+      "alt": "Three phone screens: one says walk, one says wait, one says cab."
+    },
+    "verified": "2026-12-29"
+  },
+  {
+    "id": "trivia-game",
+    "repo": "LuckyP86H/Trivia-Game",
+    "title": "Stack Quiz",
+    "short": "Quiz",
+    "category": "Games",
+    "description": "Twenty seconds a question on backend and data tools. What you miss comes back.",
+    "wont": "freeze when time runs out. The first version did.",
+    "details": "The full game asks five questions a day, the same five for everyone, and ten at a time for practice. Each has a twenty-second clock. Its bank holds 46 on nine topics, from Python and queues to statistics and LLMs. Questions you miss come back later, spaced further apart each time you get them right.",
+    "technologies": [
+      "Vue 3",
+      "TypeScript",
+      "Pinia",
+      "Hono",
+      "Cloudflare Workers",
+      "D1"
+    ],
+    "image": {
+      "src": "/assets/images/stack-quiz.webp",
+      "alt": "A question about the chi-square test with four answers and 16 seconds left."
+    },
+    "verified": "2026-12-31"
+  },
+  {
+    "id": "ill-hue-minate",
+    "repo": "LuckyP86H/illHUEminate",
+    "title": "illHUEminate",
+    "short": "illHUE",
+    "category": "Web Apps",
+    "description": "Pick a colour from a photo and a Philips Hue bulb across the room turns that colour.",
+    "wont": "take RGB for an answer. Bulbs want a point on a chart from 1931.",
+    "details": "A team project. A colour-tagging service turned a picture into swatches. Clicking one converted it to the coordinates Hue bulbs understand and sent it to the bulb over the home network, with a slider for brightness. The page still opens, but only a Hue bulb on your own network will answer it. I set up the project and its first page. Teammates wrote the colour code.",
+    "technologies": [
+      "JavaScript",
+      "jQuery",
+      "Bootstrap",
+      "Firebase",
+      "Philips Hue API"
+    ],
+    "team": [
+      "Phuoc Phan",
+      "Sarah Sakhi",
+      "Holland Gronau"
+    ],
+    "image": {
+      "src": "/assets/images/illhueminate.webp",
+      "alt": "The first page: a rainbow title, a box for an image address and a brightness slider."
+    },
+    "verified": "2026-12-29"
+  }
+]

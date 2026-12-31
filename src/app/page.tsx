@@ -14,7 +14,7 @@ import { basePath } from '@content/site';
  */
 const moved = `var m=/^#project-([a-z-]+)$/.exec(location.hash);if(m)location.replace('${basePath}/projects/'+(/^celery-/.test(m[1])?'learning-celery':m[1]))`;
 
-/** Side projects first. The day job stands apart from them, on the other side of the net. */
+/** Side projects first. Jobs are on the other side of the net. */
 export default function HomePage() {
   return (
     <>
@@ -23,8 +23,8 @@ export default function HomePage() {
       <div id="work">
         <ProjectIndex />
         <Work />
-        <SkillsPanel />
       </div>
+      <SkillsPanel />
       <Net />
       <ExperiencePanel />
       <About />

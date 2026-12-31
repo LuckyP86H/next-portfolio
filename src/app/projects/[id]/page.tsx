@@ -5,10 +5,10 @@ import Button from '@components/ui/Button';
 import Cover from '@components/ui/Cover';
 import NextProject from '@components/ui/NextProject';
 import Picture from '@components/ui/Picture';
-import { LastPush, ProjectLinks } from '@components/ui/ProjectLinks';
+import { ProjectLinks } from '@components/ui/ProjectLinks';
 import Wont from '@components/ui/Wont';
 import { OnItsOwnPage } from '@components/work/Exhibit';
-import { projectById, projects, yearsOf } from '@content/projects';
+import { projectById, projects } from '@content/projects';
 import { basePath, home, site, siteUrl } from '@content/site';
 import { spell } from '@lib/words';
 import css from './page.module.css';
@@ -35,7 +35,7 @@ const EXHIBITS: Record<string, { Exhibit: ComponentType; field: string }> = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = projectById((await params).id);
   const title = `${project.title}, a side project by ${site.name}${project.team ? ' and others' : ''}`;
-  const description = `${project.description} It won’t ${project.wont}`;
+  const description = project.description + (project.wont ? ` It won’t ${project.wont}` : '');
   const url = `${home}/projects/${project.id}`;
   const alt = `${project.title}. ${description}`;
   const images = [{ url: `${siteUrl}/assets/images/share/${project.id}.jpg`, width: 1200, height: 630, alt }];
@@ -56,6 +56,7 @@ export default async function ProjectPage({ params }: Props) {
   const project = projectById((await params).id);
   const next = projects[(projects.indexOf(project) + 1) % projects.length];
   const Pages = PICTURES[project.id];
+  const picture = Pages ? <Pages /> : project.image && <Picture image={project.image} />;
   const { Exhibit, field } = EXHIBITS[project.id] ?? {};
 
   return (
@@ -77,14 +78,8 @@ export default async function ProjectPage({ params }: Props) {
               <dd>{project.technologies.join(', ')}</dd>
             </div>
             <div>
-              <dt>Years</dt>
-              <dd>{yearsOf(project)}</dd>
-            </div>
-            <div>
-              <dt>Last push</dt>
-              <dd>
-                <LastPush id={project.id} />
-              </dd>
+              <dt>Kind</dt>
+              <dd>{project.category}</dd>
             </div>
             {project.team && (
               <div>
@@ -107,11 +102,13 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       )}
 
-      <section className={`wrap section ${css.how}`}>
-        <h2 className="text-exhibit">How it works</h2>
-        <p className="max-w-[68ch] text-lead">{project.details}</p>
-        {project.image && <div className={css.picture}>{Pages ? <Pages /> : <Picture image={project.image} />}</div>}
-      </section>
+      {(project.details || picture) && (
+        <section className={`wrap section ${css.how}`}>
+          <h2 className="text-exhibit">How it works</h2>
+          {project.details && <p className="max-w-[68ch] text-lead">{project.details}</p>}
+          {picture && <div className={css.picture}>{picture}</div>}
+        </section>
+      )}
 
       <nav aria-label="More side projects" className="bg-paper-2 print:hidden">
         <div className={`wrap ${css.next}`}>

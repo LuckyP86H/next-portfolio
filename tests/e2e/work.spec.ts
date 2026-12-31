@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { open, test } from './ready';
+import { open, test, trying } from './ready';
 
 test('the newsroom shows its front page in each language', async ({ page }) => {
   await open(page);
@@ -13,7 +13,7 @@ test('the newsroom shows its front page in each language', async ({ page }) => {
 
 test('the Celery crash replays and comes back to the whole picture', async ({ page }) => {
   await page.clock.install({ time: 0 });
-  await open(page);
+  await open(page, trying('learning-celery'));
   await page.clock.pauseAt(3_600_000); // or it runs on by itself between two steps
   const work = page.getByTestId('section-work');
   const rescue = work.getByText('A clean-up sweep finds the stuck job');
@@ -34,7 +34,7 @@ test('the Celery crash replays and comes back to the whole picture', async ({ pa
 });
 
 test('the bookstore holds back another book and lets the right one through', async ({ page }) => {
-  await open(page);
+  await open(page, trying('smart-bookstore'));
   const work = page.getByTestId('section-work');
   const verdict = work.getByRole('status').filter({ hasText: /^(Held back|Linked)/ });
   await expect(verdict).toContainText('Neither the title nor the author fits this ISBN.');
@@ -57,4 +57,24 @@ test('the bookstore holds back another book and lets the right one through', asy
   await expect(verdict).toContainText('Linked');
   await work.getByRole('button', { name: 'A close call' }).click();
   await expect(verdict).toContainText('Held back');
+});
+
+test('one project is on the stage at a time, and its tab is its address', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, trying('walkwaitapp'));
+  const tab = (name: string) => page.getByRole('tab', { name });
+  await expect(tab('ask WalkWait')).toHaveAttribute('aria-selected', 'true');
+  await expect(tab('ask WalkWait')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  await expect(page.getByRole('tabpanel', { name: 'ask WalkWait' })).toBeVisible();
+
+  // The arrows go around, and focus goes with them.
+  await tab('ask WalkWait').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tab('play Quiz')).toBeFocused();
+  await expect(page).toHaveURL(/#try-trivia-game$/);
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tabpanel', { name: 'read News' })).toBeVisible();
+  await expect(page.getByRole('tabpanel')).toHaveCount(1);
 });

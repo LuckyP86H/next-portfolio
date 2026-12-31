@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { test } from './ready';
+import { test, trying } from './ready';
 
 const WALK = 'Based on our math, your feet are the best option.';
 const WAIT =
@@ -13,7 +13,7 @@ const walkWait = (page: Page) =>
 
 /** Before React has taken over the page, a button is visible but pressing it does nothing. */
 async function open(page: Page) {
-  await page.goto('/');
+  await page.goto(trying('walkwaitapp'));
   const ask = walkWait(page).getByRole('button', { name: 'Ask again' });
   await expect
     .poll(() => ask.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps'))))
@@ -72,7 +72,7 @@ test.describe('WalkWaitApp without script', () => {
   test.use({ javaScriptEnabled: false });
 
   test('still shows a trip and its answer', async ({ page }) => {
-    await page.goto('/');
+    await page.goto(trying('walkwaitapp'));
     const app = walkWait(page);
     await expect(app.getByText(WALK)).toBeVisible();
     await expect(app).toContainText('5 of 9 draws say walk.');

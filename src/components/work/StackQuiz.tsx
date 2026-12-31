@@ -39,7 +39,7 @@ const LOW = 5;
  */
 const WAIT_MS = 3000;
 const SILENCE_MS = 1200;
-const STOPPED = 'The 2019 game froze here, with the 1 still showing.';
+const STOPPED = 'The first version froze here, with the 1 still showing.';
 const FULL_GAME = 'The full game has 40 more. What you miss comes back.';
 
 /** The second click of a double click lands on whatever the first one brought up, unread. */
@@ -283,7 +283,7 @@ export default function StackQuiz() {
   const sum = summarize(quiz?.answers ?? []);
   const number = (quiz?.index ?? 0) + 1;
   // Let a second one run out, and the old game has not moved since the first.
-  const stopped = sum.unanswered > 1 ? `The 2019 game is still on question ${sum.firstUnanswered}.` : STOPPED;
+  const stopped = sum.unanswered > 1 ? `The first version is still on question ${sum.firstUnanswered}.` : STOPPED;
 
   let aside: ReactNode = (
     <>
@@ -318,7 +318,7 @@ export default function StackQuiz() {
       id="trivia-game"
       words={
         <p>
-          In 2019 this game froze whenever time ran out. The 2026 rebuild carries on.
+          The first version of this game froze whenever time ran out. This one carries on.
           <span className="needs-js"> Sit out the twenty seconds and see.</span>
         </p>
       }
@@ -396,7 +396,7 @@ export default function StackQuiz() {
                   </ol>
                   <p>
                     {sum.unanswered
-                      ? `In 2019 you would still be on question ${sum.firstUnanswered}.`
+                      ? `In the first version you would still be on question ${sum.firstUnanswered}.`
                       : 'The clock never reached zero. Next time, let it.'}
                   </p>
                 </div>

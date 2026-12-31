@@ -234,7 +234,7 @@ export default function Hero() {
               <a href="#experience" className="link">
                 software engineer
               </a>{' '}
-              in Toronto and I play badminton. Drive, clear, drop, kill and smash mean something in both.
+              and I play badminton. Drive, clear, drop, kill and smash mean something in both.
             </p>
           </div>
 

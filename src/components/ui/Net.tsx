@@ -1,18 +1,34 @@
-/** A badminton net across the page, with what it stands for printed on its tape. */
+import type { CSSProperties } from 'react';
+import { alsoPacked } from '@content/skills';
+import css from './Net.module.css';
+
+/** Room for some words in the mesh, in whole squares. A letter of the mono takes a third of one. */
+const squares = (words: string) => ({ '--squares': Math.ceil((words.length + 1) / 2.9) }) as CSSProperties;
+
+/**
+ * The net between the two halves of the page. The side projects stay on their side of it. The kit bag
+ * is carried across, and here are the tools in it that no side project has needed.
+ */
 export default function Net() {
   return (
-    <div className="on-court print:hidden">
-      <p className="border-t-bar border-court bg-tape py-xs font-semibold text-court">
-        <span className="wrap block">Side projects end at the net. The day job is on the other side.</span>
-      </p>
-      <svg aria-hidden className="block h-24 w-full" focusable="false">
-        <defs>
-          <pattern id="mesh" width="12" height="12" patternUnits="userSpaceOnUse">
-            <path d="M0 11.5H12M11.5 0V12" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#mesh)" />
-      </svg>
+    <div className={css.net} data-testid="net">
+      <div className={css.tape}>
+        <p className="wrap">Side projects stay on this side of the net. Only the kit bag crosses it.</p>
+      </div>
+      <div className={css.mesh}>
+        <div className="wrap">
+          <div className={css.crossing}>
+            <p style={squares('Also in the bag')}>Also in the bag</p>
+            <ul>
+              {alsoPacked.map((tool) => (
+                <li key={tool} style={squares(tool)}>
+                  {tool}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -17,48 +17,83 @@ npm install
 npm run dev   # http://localhost:3000
 ```
 
-## Change the content
+## Add a project
+
+On GitHub, give the project's repository the topic **`portfolio`**. That is all it needs. The next
+morning there is a pull request here with its page, its place in the list, its column in the kit bag, a
+cover and a share picture. Cloudflare adds a preview to it. Read it, change what you like, merge it, and
+it is live. To leave a project out again, take the topic away.
+
+To have it right away, run **Add projects** from the Actions tab, or do the same by hand:
+
+```bash
+npm run projects:add                       # every repository with the topic
+npm run projects:add -- LuckyP86H/my-game  # one of them, with or without it
+```
+
+**To say it in your own words,** put a `portfolio.json` at the root of the project's repository. Every
+field is optional, and later edits to it arrive here the same way.
+
+```json
+{
+  "title": "My Game",
+  "category": "Games",
+  "description": "One sentence on what it does.",
+  "wont": "finish this sentence: a limit the project keeps.",
+  "details": "One paragraph on how it works.",
+  "technologies": ["TypeScript", "Hono", "D1"]
+}
+```
+
+What is missing is taken from GitHub: the repository's name and description, and the tools in its
+`package.json`, `pyproject.toml` or `requirements.txt`. A project without `wont` or `details` has a
+shorter page.
+
+| Part of a project      | Where it comes from                                                         |
+| ---------------------- | --------------------------------------------------------------------------- |
+| Words and tools        | Its entry in `src/content/projects.json`, written by `projects:add`          |
+| Place in the list      | The order of that file. A new project starts at the top                     |
+| Link to the live demo  | **Website** in the repository's details on GitHub                           |
+| Cover                  | Drawn to match its category. To replace it, save a 1200 by 400 picture as `public/assets/images/covers/<id>.webp`: neon line art on `#0d0c1e` |
+| Share picture          | Drawn by `npm run projects:pictures`                                        |
+| Row in the kit bag     | `src/content/kit.json`, which says which tools count as what                |
+| Something to try       | Optional: a component in `src/components/work/`, listed in `exhibits.ts`    |
+
+Every build checks the entries and stops with a plain message if a field is wrong or a picture is
+missing. `npm run projects:check` lists projects whose repository has changed since they were last read.
+
+The workflow needs one setting, once: **Settings, Actions, General, Allow GitHub Actions to create and
+approve pull requests**. Without it the branch is still pushed, and the run links to a page that opens
+the pull request.
+
+### Links to live demos
+
+Fill in **Website** in the repository's details on GitHub, and the portfolio links to it the next time a
+page is opened. New details can take a few minutes to reach GitHub's search, which is what the pages ask.
+
+Every build asks as well and saves the answers in `src/content/github.json`, for visitors without
+JavaScript and for when GitHub does not answer. It also opens each website, and one that is gone or
+behind a login is not linked. `liveUrl` in `projects.json` is for a repository whose Website is empty.
+
+## Change the rest
 
 Everything visitors read is in `src/content/`, apart from the text beside the projects you can try,
 which is in `src/components/work/`.
 
-| To change                                | Edit              |
-| ---------------------------------------- | ----------------- |
-| Name, links, education                   | `site.ts`         |
-| The five shots and the roles they reveal | `shots.ts`        |
-| The "About" paragraphs and habits        | `about-me.ts`     |
-| Jobs and conferences                     | `experience.ts`   |
-| Projects, strongest first                | `projects.ts`     |
-| Which of them can be tried, and the verb | `exhibits.ts`     |
-| The Stack Quiz questions                 | `quiz.ts`         |
-| The rows of the kit bag                  | `skills.ts`       |
-
-A new entry in `projects.ts` gets its own page, a place in the list and a column in the kit bag. Then:
-
-- Finish the sentence "It won't" in `wont`.
-- Check the entry against the project's repository and set its `verified` date.
-  `npm run projects:check` lists entries whose repository has changed since.
-- Save its cover as `public/assets/images/covers/<id>.webp`: 1200 by 400, neon line art on `#0d0c1e`, so
-  that it matches the others.
-- Run `node scripts/share-image.cjs` to draw the picture shown when its link is shared.
-
-### Links to live demos
-
-They are not kept here. Fill in **Website** in the repository's details on GitHub, and the portfolio
-links to it the next time a page is opened.
-
-- Every page asks GitHub when it is opened, so there is nothing to build. New details can take a few
-  minutes to reach GitHub's search, which is what it asks.
-- Every build asks as well and saves the answers in `src/content/github.json`. That is what visitors
-  see without JavaScript, or when GitHub does not answer. `npm run projects:sync` does it by hand.
-- The build also opens each website. One that is gone or behind a login is not linked.
-- `liveUrl` in `projects.ts` is for a repository whose Website is empty.
-
-Titles and descriptions are still written here. They say more than a repository's description does.
+| To change                                | Edit                         |
+| ---------------------------------------- | ---------------------------- |
+| Name, links, time zone                   | `site.ts`                    |
+| The five shots and the roles they reveal | `shots.ts`                   |
+| The "About" paragraphs and habits        | `about-me.ts`                |
+| Jobs and events                          | `experience.ts`              |
+| Which projects can be tried, and the verb | `exhibits.ts`               |
+| The Stack Quiz questions                 | `quiz.ts`                    |
+| The kit bag                              | `kit.json`, and `skills.ts` for the tools that cross the net |
 
 ## Change the look
 
-Colours, fonts and sizes are in `src/app/tokens.css`, one block per theme. Visitors follow their system
+Colours, fonts and sizes are in `src/app/tokens.css`, one block per theme. After a change to them, run
+`npm run projects:pictures -- --all` to redraw the share pictures. Visitors follow their system
 until they pick a theme. Add `?theme=light`,
 `dark` or `eye` to the address to preview one.
 

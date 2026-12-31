@@ -46,7 +46,6 @@
   padding-bottom: var(--space-xs);
   resize: none;
   overflow: hidden;
-  font-family: var(--font-display);
   font-size: max(1rem, min(var(--size), 100cqw / var(--longest)));
   font-weight: 700;
   letter-spacing: -0.045em;

@@ -5,11 +5,7 @@
 export const site = {
   name: 'Paul Xu',
   role: 'Software engineer',
-  education: [
-    'MSc Analytics (Computing DS/ML), Georgia Tech',
-    'BMath (Computing Statistics), University of Waterloo',
-  ],
-  location: 'Toronto, Canada',
+  timeZone: 'America/Toronto',
   // Two parts, joined in the browser (lib/useEmail.ts), so the published HTML has no address.
   emailUser: 'paulxu155',
   emailHost: 'gmail.com',

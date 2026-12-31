@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import Cover from '@components/ui/Cover';
 import Wont from '@components/ui/Wont';
 import { exhibitAnchor, exhibits } from '@content/exhibits';
-import { projectCategories, projectPath, projects, yearsOf } from '@content/projects';
+import { codeOf, projectCategories, projectPath, projects } from '@content/projects';
 import { demoOf } from '@lib/github';
 import { useGlide, useMark } from '@lib/motion';
 import { useRepos } from '@lib/useRepos';
@@ -16,9 +16,7 @@ const LABELS: Record<string, string> = { 'AI & Agents': 'AI', 'Backend & Systems
 const labelOf = (category: string) => LABELS[category] ?? category;
 
 const inCategory = (category: string) =>
-  category === 'All' ? projects : projects.filter((p) => p.tags.includes(category));
-
-const rebuilt = projects.filter((p) => p.years[0] === 2019 && p.years[1] === 2026).length;
+  category === 'All' ? projects : projects.filter((p) => p.category === category);
 
 const verbs = new Map<string, string>(exhibits.map(({ id, verb }) => [id, verb]));
 
@@ -41,8 +39,7 @@ export default function ProjectIndex() {
           <div>
             <h2 id="work-title">Side projects</h2>
             <p className="mt-md max-w-[46ch] text-lead">
-              {capital(spell(projects.length))} of them, none from a job. {capital(spell(rebuilt))} I first
-              built in 2019 and rebuilt in 2026.
+              {capital(spell(projects.length))} of them, built off the clock. None comes from a job.
             </p>
           </div>
           <div
@@ -99,10 +96,8 @@ export default function ProjectIndex() {
                 </h3>
                 <p className={css.what}>{project.description}</p>
                 <Wont project={project} className={css.wont} />
-                <div className={css.foot}>
-                  <p>{yearsOf(project)}</p>
-                  {/* Above the stretched link, so these stay links of their own. */}
-                  <div className={css.links}>
+                {/* Above the stretched link, so these stay links of their own. */}
+                <div className={css.links}>
                     {verb && (
                       <a
                         href={`#${exhibitAnchor(project.id)}`}
@@ -124,7 +119,7 @@ export default function ProjectIndex() {
                       </a>
                     )}
                     <a
-                      href={project.githubUrl}
+                      href={codeOf(project)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="link target"
@@ -132,7 +127,6 @@ export default function ProjectIndex() {
                     >
                       Code
                     </a>
-                  </div>
                 </div>
               </li>
             );

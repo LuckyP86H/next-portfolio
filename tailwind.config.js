@@ -34,7 +34,6 @@ module.exports = {
       focus: token('color-focus'),
     },
     fontFamily: {
-      display: token('font-display'),
       body: token('font-body'),
       mono: token('font-mono'),
     },
@@ -43,7 +42,7 @@ module.exports = {
       md: [token('text-md'), '1.55'],
       lead: [token('text-lead'), '1.45'],
       title: [token('text-title'), '1.2'],
-      exhibit: [token('text-exhibit'), { lineHeight: '1.12', letterSpacing: '-0.035em' }],
+      exhibit: [token('text-exhibit'), { lineHeight: '1.12', letterSpacing: '-0.03em' }],
       section: [token('text-section'), '1.08'],
       display: [token('text-display'), '1.02'],
     },

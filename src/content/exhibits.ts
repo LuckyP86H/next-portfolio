@@ -1,6 +1,6 @@
 /**
  * The side projects with something to try on the front page, in the order of the list. The verb is
- * what a visitor does with it: "Crash it" on its entry in the list, "crash one" over the exhibits.
+ * what a visitor does with it: "Crash it" on its entry in the list, "crash Celery" on its tab.
  */
 export const exhibits = [
   { id: 'news-fit-to-scrape', verb: 'read' },

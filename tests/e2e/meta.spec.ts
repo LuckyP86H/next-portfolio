@@ -49,7 +49,7 @@ test('on paper the page drops its controls', async ({ page }) => {
   await expect(page.getByRole('banner')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Hit the shuttle' })).toBeHidden();
   await expect(page.getByTestId('court')).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Day job' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'On the clock' })).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   // The shuttle cannot be hit there, so what it would have shown is written out.
   for (const { role } of shots) {
@@ -62,7 +62,7 @@ test('a terminal gets the whole site as plain text', async ({ page, request }) =
   expect(response.headers()['content-type']).toContain('text/plain');
   const text = await response.text();
   for (const { title } of projects) expect(text).toContain(title);
-  expect(text).toContain('Toronto');
+  expect(text).toContain('software engineer');
   // Nothing wider than a small terminal, apart from addresses, and still no email address.
   const wide = text.split('\n').filter((line) => line.length > 72 && !line.includes('https://'));
   expect(wide).toEqual([]);

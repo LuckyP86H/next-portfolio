@@ -1,28 +1,29 @@
 #!/usr/bin/env node
 /**
- * Asks GitHub for the Website and the last push of every project's repository, and saves them in
- * src/content/github.json. The pages are built from that file, and ask GitHub again when they are
- * opened (src/lib/github.ts), so an edit there shows without a new build.
- *
- * It runs before every build (`prebuild`), and never fails one: if GitHub does not answer, the build
- * goes on with what the file says.
+ * Runs before every build. It checks src/content/projects.json, and fails the build if an entry is
+ * wrong or a picture is missing. Then it asks GitHub for the Website of every project's repository and
+ * saves the answers in src/content/github.json. That part never fails a build: if GitHub does not
+ * answer, the build goes on with what the file says. The pages ask GitHub again when they are opened
+ * (src/lib/github.ts), so an edit there shows without a new build.
  *
  *   npm run projects:sync
  *
  * A Website is only a demo if a stranger can open it. An address that is gone, or one that sends
  * people to a login on another host, is saved with `opens: false` and is not linked.
- *
- * GITHUB_TOKEN is optional. It raises the rate limit, which builders on a shared address may need.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { faults, file, load, missingPictures, search } from './lib/projects.mjs';
 
-const file = (path) => fileURLToPath(new URL(path, import.meta.url));
-const saved = file('../src/content/github.json');
-const names = [
-  ...readFileSync(file('../src/content/projects.ts'), 'utf8').matchAll(/githubUrl: 'https:\/\/github\.com\/([^']+)'/g),
-].map(([, name]) => name);
+const projects = load();
+const wrong = faults(projects);
+const missing = missingPictures(projects);
+if (wrong.length || missing.length) {
+  for (const fault of wrong) console.error(`src/content/projects.json: ${fault}`);
+  for (const path of missing) console.error(`${path} is missing. Run: npm run projects:pictures`);
+  process.exit(1);
+}
 
+const saved = file('src/content/github.json');
 const before = JSON.parse(readFileSync(saved, 'utf8'));
 
 /** Whether a stranger can open it. When the site is only having a bad moment, it is what it was. */
@@ -37,37 +38,26 @@ async function opens(website, was) {
 }
 
 try {
-  const query = names.map((name) => `repo:${name}`).join('+');
-  const ask = (headers) =>
-    fetch(`https://api.github.com/search/repositories?q=${query}&per_page=100`, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-sync', ...headers },
-      signal: AbortSignal.timeout(10_000),
-    });
-  const token = process.env.GITHUB_TOKEN;
-  let res = await ask(token && { Authorization: `Bearer ${token}` });
-  // Everything here is public, so a token that has expired is no reason to give up.
-  if (token && [401, 403].includes(res.status)) res = await ask();
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const found = new Map((await res.json()).items.map((repo) => [repo.full_name, repo]));
+  const found = await search(projects.map(({ repo }) => `repo:${repo}`).join('+'));
+  const answers = new Map(found.map((repo) => [repo.full_name, repo]));
 
-  const after = {};
-  await Promise.all(
-    names.map(async (name) => {
-      const repo = found.get(name);
+  const after = await Promise.all(
+    projects.map(async ({ repo: name }) => {
+      const repo = answers.get(name);
       if (!repo) {
         console.warn(`!  ${name}: not found, so it is left as it was`);
-        after[name] = before[name];
-        return;
+        return [name, before[name]];
       }
       const website = /^https:\/\//.test(repo.homepage ?? '') ? repo.homepage : null;
       const was = before[name]?.website === website ? before[name].opens : true;
-      after[name] = { website, opens: website ? await opens(website, was) : false, pushed: repo.pushed_at };
-      if (website && !after[name].opens) console.warn(`!  ${name}: ${website} is not open to visitors, so it is not linked`);
+      const now = { website, opens: website ? await opens(website, was) : false };
+      if (website && !now.opens) console.warn(`!  ${name}: ${website} is not open to visitors, so it is not linked`);
+      return [name, now];
     })
   );
-  const inOrder = Object.fromEntries(names.filter((name) => after[name]).map((name) => [name, after[name]]));
-  writeFileSync(saved, `${JSON.stringify(inOrder, null, 2)}\n`);
-  console.log(`GitHub: ${Object.values(inOrder).filter((repo) => repo.opens).length} of ${names.length} repositories have a site to visit.`);
+  const kept = after.filter(([, repo]) => repo);
+  writeFileSync(saved, `${JSON.stringify(Object.fromEntries(kept), null, 2)}\n`);
+  console.log(`GitHub: ${kept.filter(([, repo]) => repo.opens).length} of ${projects.length} repositories have a site to visit.`);
 } catch (error) {
   console.warn(`GitHub did not answer (${error.message}). Building with what src/content/github.json says.`);
 }

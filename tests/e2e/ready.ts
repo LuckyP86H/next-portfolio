@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test';
+import { exhibitAnchor } from '../../src/content/exhibits';
 
 /** Every page asks GitHub about the projects. Here GitHub has nothing to add to what the site was built with. */
 export const test = base.extend({
@@ -32,6 +33,9 @@ export async function open(page: Page, path = '/') {
   await page.goto(path);
   await ready(page);
 }
+
+/** Where a project can be tried on the front page. Its address picks it. */
+export const trying = (id: string) => `/#${exhibitAnchor(id)}`;
 
 /**
  * Opens a page without its scripts, as someone on a slow connection sees it. The function that comes

@@ -7,10 +7,11 @@ import ThemeSwitch from '@components/ui/ThemeSwitch';
 import { basePath, site } from '@content/site';
 import { useMark } from '@lib/motion';
 
-/** Section links, in page order. Side projects and the day job are separate on purpose. */
+/** Section links, in page order. The net hangs in the page where `net` stands here. */
 const LINKS = [
   { id: 'work', label: 'Side projects' },
-  { id: 'experience', label: 'Day job' },
+  { id: 'skills', label: 'Kit bag' },
+  { id: 'experience', label: 'On the clock', net: true },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -95,15 +96,15 @@ export default function Header() {
         <div className="wrap flex h-16 items-center gap-xs sm:gap-md">
           <a
             href={`${home}#top`}
-            className="target mr-auto whitespace-nowrap font-display text-lead font-bold tracking-tight"
+            className="target mr-auto whitespace-nowrap text-lead font-semibold tracking-tight"
             aria-label={`${site.name}, ${front ? 'back to top' : 'home page'}`}
           >
             {site.name}
           </a>
 
-          <ul ref={places} className="hidden items-center gap-lg md:flex lg:gap-xl">
+          <ul ref={places} className="hidden items-center gap-lg lg:flex">
             {LINKS.map((link) => (
-              <li key={link.id}>
+              <li key={link.id} className={link.net ? 'border-l border-court-muted pl-lg' : undefined}>
                 <a
                   href={`${home}#${link.id}`}
                   aria-current={active === link.id ? 'true' : undefined}
@@ -115,7 +116,7 @@ export default function Header() {
             ))}
           </ul>
 
-          <span className="needs-js md:ml-md">
+          <span className="needs-js lg:ml-md">
             <ThemeSwitch />
           </span>
 
@@ -124,7 +125,7 @@ export default function Header() {
             ref={toggle}
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="needs-js inline-flex h-12 w-12 items-center justify-center rounded border-bar border-current md:hidden"
+            className="needs-js inline-flex h-12 w-12 items-center justify-center rounded border-bar border-current lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -142,7 +143,7 @@ export default function Header() {
         {open && (
           <ul
             id="mobile-nav"
-            className="menu absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-t border-court-ink bg-court-2 md:hidden"
+            className="menu absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-t border-court-ink bg-court-2 lg:hidden"
           >
             {LINKS.map((link) => (
               <li key={link.id} className="border-b border-court">

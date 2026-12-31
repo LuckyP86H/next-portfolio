@@ -35,38 +35,32 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     min-width: 0;
     overflow-wrap: break-word;
     text-wrap: balance;
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.045em;
-    line-height: 1.08;
+    font-weight: 500;
   }
 
+  /* The larger the heading, the closer it is set. */
   h1 {
     font-size: var(--text-display);
+    letter-spacing: -0.045em;
+    line-height: 1;
   }
 
   h2 {
     font-size: var(--text-section);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
   }
 
-  /* A mono face looks loose when it is large, so the smaller the heading, the less it is closed up. */
-  h3 {
+  h3,
+  h4 {
     font-size: var(--text-title);
     letter-spacing: -0.02em;
     line-height: 1.2;
-  }
-
-  h4 {
-    min-width: 0;
-    font-size: var(--text-title);
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-    text-wrap: balance;
   }
 
   p,
@@ -100,16 +94,16 @@
 
   .btn {
     display: inline-flex;
-    min-height: 48px;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
     gap: var(--space-xs);
-    padding-inline: 20px;
+    padding-inline: 18px;
     border: var(--rule-bar) solid var(--color-rule-2);
     border-radius: var(--radius);
     background: transparent;
     color: var(--color-ink);
-    font: 600 var(--text-md) / 1.1 var(--font-body);
+    font: 500 var(--text-md) / 1.1 var(--font-body);
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
@@ -131,15 +125,15 @@
     transform: none;
   }
 
-  /* The ink border keeps the yellow button an object on a pale page. */
+  /* Ink on paper. Yellow is kept for what is in play, which is on the court. */
   .btn-primary {
-    border-color: var(--color-accent-ink);
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
   .btn-primary:hover {
-    background: var(--color-accent-2);
+    background: var(--color-ink-2);
   }
 
   .link {
@@ -191,6 +185,13 @@
   .on-court .btn-primary,
   .on-band .btn-primary {
     border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  .on-court .btn-primary:hover,
+  .on-band .btn-primary:hover {
+    background: var(--color-accent-2);
   }
 
   /* A few choices that share one border: radios with a span each, or buttons with aria-pressed. */
@@ -199,7 +200,7 @@
     isolation: isolate;
     border: var(--rule-bar) solid currentColor;
     border-radius: var(--radius);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .segmented label {

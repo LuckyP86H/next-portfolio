@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
-import { projectById, projectPath } from '@content/projects';
+import { codeOf, projectById, projectPath } from '@content/projects';
 import { demoOf } from '@lib/github';
 import { useRepos } from '@lib/useRepos';
 
@@ -26,11 +26,11 @@ export function ExhibitHeading({ children }: { children: ReactNode }) {
 /** The project's page, its code and its live demo, in the same words under every exhibit. */
 function Links({ id }: { id: string }) {
   const project = projectById(id);
-  const { title, githubUrl } = project;
+  const { title } = project;
   const demo = demoOf(project, useRepos());
   const links = [
     { text: 'Details', href: projectPath(id), label: `Details of ${title}` },
-    { text: 'Code', href: githubUrl, label: `Code of ${title}`, out: true },
+    { text: 'Code', href: codeOf(project), label: `Code of ${title}`, out: true },
     ...(demo ? [{ text: 'Live demo', href: demo, label: `Live demo of ${title}`, out: true }] : []),
   ];
   return (

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { site } from '../../src/content/site';
-import { openEarly, test } from './ready';
+import { openEarly, test, trying } from './ready';
 
 // On a slow connection the page can be read and used well before its scripts are there.
 test.describe('Before the scripts arrive', () => {
@@ -43,14 +43,17 @@ test.describe('Before the scripts arrive', () => {
   }
 
   test('nobody writes on the book in vain', async ({ page }) => {
-    const arrive = await openEarly(page);
+    const arrive = await openEarly(page, trying('smart-bookstore'));
     const title = page.getByRole('textbox', { name: 'Title on the cover' });
     const author = page.getByRole('textbox', { name: 'Author on the cover' });
+    // The one that was asked for is on the stage already, and stays there.
+    await expect(page.getByRole('tabpanel')).toHaveCount(1);
     await expect(title).toHaveValue('Design Patterns');
     await expect(title).not.toBeEditable();
     await expect(author).not.toBeEditable();
     await arrive();
     await expect(title).toBeEditable();
     await expect(author).toBeEditable();
+    await expect(page.getByRole('tab', { name: 'fool Bookstore' })).toHaveAttribute('aria-selected', 'true');
   });
 });

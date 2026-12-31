@@ -1,6 +1,6 @@
 import { aboutMeParagraphs, habits } from '@content/about-me';
-import { conferences, experience } from '@content/experience';
-import { projectById, projects, yearsOf } from '@content/projects';
+import { events, experience } from '@content/experience';
+import { projectById, projects } from '@content/projects';
 import { shots } from '@content/shots';
 import { home, site } from '@content/site';
 import { alsoPacked, kitBag } from '@content/skills';
@@ -46,7 +46,7 @@ const list = (rows: [string, string][]) => {
 /** The whole site for a terminal: curl <address>/paul.txt */
 export function plainText() {
   const parts = [
-    `${site.name}, ${site.location.split(',')[0]}`,
+    `${site.name}, ${site.role.toLowerCase()}`,
     court([
       { flight: flightOf('clear'), mark: '.' },
       { flight: flightOf('smash'), mark: '*' },
@@ -64,9 +64,9 @@ export function plainText() {
       'None of them comes from a job.',
       ...projects.map((p) =>
         [
-          `  ${p.title}, ${yearsOf(p)}`,
+          `  ${p.title}`,
           wrap(p.description, '    '),
-          wrap(`It won’t ${p.wont}`, '    '),
+          ...(p.wont ? [wrap(`It won’t ${p.wont}`, '    ')] : []),
           ...(demoOf(p) ? [`    Live demo  ${demoOf(p)}`] : []),
           `    Details    ${home}/projects/${p.id}`,
         ].join('\n')
@@ -78,12 +78,11 @@ export function plainText() {
       wrap(`One column for each project above, in order. Also in the bag: ${alsoPacked.join(', ')}.`)
     ),
     section(
-      'Day job',
-      ...experience.map(({ org, role, period, points }) =>
-        [`  ${org}, ${role}, ${period}`, ...points.map((point) => wrap(point, '    '))].join('\n')
+      'On the clock',
+      ...experience.map(({ org, role, period, about }) =>
+        [`  ${org}, ${role}, ${period}`, wrap(about, '    ')].join('\n')
       ),
-      `  ${site.education.join('\n  ')}`,
-      wrap(conferences, '  ')
+      `  From the stands\n    ${events.map(({ name }) => name).join('\n    ')}`
     ),
     section(
       'Your serve',

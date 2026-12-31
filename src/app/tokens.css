@@ -4,13 +4,13 @@
 :root {
   color-scheme: light;
 
-  --color-paper: oklch(98.4% 0.004 165);
-  --color-paper-2: oklch(95.2% 0.009 165);
+  --color-paper: oklch(98.6% 0.002 165);
+  --color-paper-2: oklch(95.9% 0.008 150);
   --color-sheet: oklch(100% 0 0);
-  --color-ink: oklch(24% 0.03 170);
-  --color-ink-2: oklch(34% 0.03 170);
-  --color-muted: oklch(47% 0.025 168);
-  --color-rule: oklch(87% 0.013 165);
+  --color-ink: oklch(19% 0.012 170);
+  --color-ink-2: oklch(32% 0.015 170);
+  --color-muted: oklch(48% 0.014 168);
+  --color-rule: oklch(88% 0.009 160);
   --color-rule-2: oklch(42% 0.035 168);
   --color-court: oklch(41% 0.085 163);
   --color-court-2: oklch(35.5% 0.075 163);
@@ -27,9 +27,9 @@
   --color-focus: oklch(41% 0.085 163);
   --color-error: oklch(49% 0.19 27);
 
-  /* JetBrains Mono, the face of a code editor, for headings, commands and data. IBM Plex Sans, drawn
-     for an engineering company, for everything that is read. Both are in src/fonts. */
-  --font-display: var(--font-jetbrains-mono), ui-monospace, monospace;
+  /* Two voices. IBM Plex Sans, drawn for an engineering company, says everything that is said, and is
+     large, light and close-set in the headings. JetBrains Mono, the face of a code editor, is for what
+     a machine would print: commands, tags, numbers. Both are in src/fonts. */
   --font-body: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
@@ -37,8 +37,8 @@
   --text-md: 1.0625rem;
   --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.3125rem);
   --text-title: clamp(1.25rem, 0.4vw + 1.125rem, 1.5rem);
-  --text-exhibit: clamp(1.625rem, 1.7vw + 1.1rem, 2.625rem);
-  --text-section: clamp(1.875rem, 2.6vw + 1.125rem, 3.5rem);
+  --text-exhibit: clamp(1.625rem, 1.5vw + 1.1rem, 2.375rem);
+  --text-section: clamp(2.125rem, 3vw + 1.125rem, 4rem);
   --text-display: clamp(2.25rem, 4.6vw + 1rem, 5rem);
 
   --space-3xs: 2px;
@@ -58,7 +58,7 @@
 
   --radius: 4px;
   --rule-hair: 1px;
-  --rule-bar: 2px;
+  --rule-bar: 1px;
   /* A court line is 40 mm wide, which is 4px at the scale of the opening on a laptop. */
   --rule-court: 4px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

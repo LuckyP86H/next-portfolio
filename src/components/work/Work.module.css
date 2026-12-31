@@ -1,0 +1,91 @@
+.stage {
+  margin-top: var(--space-xl);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+}
+
+/* As many to a row as there is room for, and the lines between them are the gaps. */
+.tabs {
+  display: grid;
+  isolation: isolate;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
+  background: var(--color-rule);
+}
+
+.tabs button {
+  position: relative;
+  min-height: 52px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-paper);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  scroll-margin-top: var(--space-md);
+}
+
+.tabs button > span {
+  color: var(--color-muted);
+  font: 400 var(--text-sm) / 1.2 var(--font-mono);
+}
+
+.tabs button:hover {
+  background: var(--color-paper-2);
+}
+
+.tabs button[aria-selected='true'] {
+  background: var(--color-paper);
+}
+
+.tabs button[aria-selected='true']::before {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--color-block);
+  content: '';
+  transform-origin: 0 0;
+}
+
+.tabs button:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+
+.panel {
+  padding: var(--space-lg) var(--space-md) var(--space-xl);
+}
+
+/* Only where there are tabs to bring it back. */
+:global(html[data-theme]) .panel[data-off] {
+  display: none;
+}
+
+:global(html:not([data-theme])) .panel + .panel {
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+@media (min-width: 48rem) {
+  .tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .panel {
+    padding: var(--space-xl);
+  }
+}
+
+@media (min-width: 64rem) {
+  .tabs {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .tabs button[aria-selected='true']::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

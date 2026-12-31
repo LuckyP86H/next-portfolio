@@ -27,11 +27,12 @@
 .headline {
   /* 17 letters and the cursor fill a phone's width. */
   font-size: min(calc((100cqw - 2 * var(--gutter)) / 10.2), 4rem);
-  letter-spacing: -0.045em;
   line-height: 1.06;
 }
 
+/* In the mono, so that every letter has a column of its own to be rewritten in. */
 .role {
+  font-family: var(--font-mono);
   position: relative;
   display: inline-block;
   white-space: pre;
@@ -204,7 +205,7 @@
   padding-inline: var(--space-2xs);
   border: var(--rule-bar) solid color-mix(in oklab, currentColor 60%, transparent);
   border-radius: var(--radius);
-  font: 600 clamp(0.8125rem, 4cqw, 1rem) / 1 var(--font-mono);
+  font: 500 clamp(0.8125rem, 4cqw, 1rem) / 1 var(--font-mono);
   transition: color var(--dur-short) var(--ease-out);
 }
 
@@ -264,7 +265,7 @@
 
 .all dt {
   margin-bottom: var(--space-2xs);
-  font: 700 var(--text-md) / 1.2 var(--font-display);
+  font: 600 var(--text-md) / 1.2 var(--font-body);
 }
 
 .actions {
@@ -337,7 +338,7 @@
     align-items: center;
     gap: var(--space-xs);
     border-bottom: var(--rule-bar) solid color-mix(in oklab, currentColor 60%, transparent);
-    font: 600 1rem / 1 var(--font-mono);
+    font: 500 1rem / 1 var(--font-mono);
   }
 
   .type input {

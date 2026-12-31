@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { exhibitAnchor, exhibits } from '../../src/content/exhibits';
-import { projectById, projectPath, projects } from '../../src/content/projects';
+import { codeOf, projectById, projectPath, projects } from '../../src/content/projects';
 import { demoOf } from '../../src/lib/github';
 import { open, test } from './ready';
 
@@ -10,19 +10,19 @@ const titles = (page: Page) => section(page).getByRole('heading', { level: 3 });
 /** The covers. They are decoration to a screen reader, so there is no role to find them by. */
 const covers = (page: Page) => section(page).locator('img');
 
-/** The filters, and the category in projects.ts that each one stands for. */
+/** The filters, and the category in projects.json that each one stands for. */
 const FILTERS = { AI: 'AI & Agents', Games: 'Games', Backend: 'Backend & Systems', Web: 'Web Apps' };
 
 test('lists every project in order, with its page, its limit and its links', async ({ page }) => {
   await open(page);
   await expect(titles(page)).toHaveText(projects.map(({ title }) => title));
   for (const [i, project] of projects.entries()) {
-    const { id, title, description, wont, githubUrl } = project;
+    const { id, title, description, wont } = project;
     const line = lines(page).nth(i);
     await expect(line.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', projectPath(id));
     await expect(line).toContainText(description);
-    await expect(line).toContainText(`It won’t ${wont}`);
-    await expect(line.getByRole('link', { name: `Code of ${title}` })).toHaveAttribute('href', githubUrl);
+    if (wont) await expect(line).toContainText(`It won’t ${wont}`);
+    await expect(line.getByRole('link', { name: `Code of ${title}` })).toHaveAttribute('href', codeOf(project));
     const demo = line.getByRole('link', { name: `Live demo of ${title}` });
     const live = demoOf(project);
     if (live) await expect(demo).toHaveAttribute('href', live);
@@ -38,7 +38,7 @@ test('filters the list and counts what is left, and nothing jumps', async ({ pag
   const before = await filter.boundingBox();
   for (const [label, category] of Object.entries(FILTERS)) {
     const button = filter.getByRole('button', { name: label, exact: true });
-    const left = projects.filter(({ tags }) => tags.includes(category)).map(({ title }) => title);
+    const left = projects.filter((p) => p.category === category).map(({ title }) => title);
     // How many there are is on the button, before it is pressed.
     await expect(button).toHaveText(`${label}${left.length}`);
     await button.click();
@@ -59,17 +59,12 @@ test('what can be tried is marked in the list, and one press away', async ({ pag
   await expect(invitations).toHaveCount(exhibits.length);
   for (const [i, { id, verb }] of exhibits.entries()) {
     const { title } = projectById(id);
-    // Both ways in, from the project in the list and from the line over the exhibits.
-    for (const link of [
-      invitations.nth(i),
-      page.getByTestId('section-work').getByRole('link', { name: new RegExp(`^${verb} one: ${title}$`, 'i') }),
-    ]) {
-      await expect(link).toHaveText(new RegExp(`^${verb} (it|one)$`, 'i'));
-      await expect(link).toHaveAttribute('href', `#${exhibitAnchor(id)}`);
-      await link.click();
-      const exhibit = page.locator(`#${exhibitAnchor(id)}`);
-      await expect(exhibit.getByRole('heading', { level: 3, name: title })).toBeInViewport({ ratio: 1 });
-    }
+    const link = invitations.nth(i);
+    await expect(link).toHaveText(new RegExp(`^${verb} it$`, 'i'));
+    await expect(link).toHaveAttribute('href', `#${exhibitAnchor(id)}`);
+    await link.click();
+    const stage = page.getByTestId('section-work').getByRole('tabpanel');
+    await expect(stage.getByRole('heading', { level: 3, name: title })).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -125,9 +120,22 @@ test('the kit bag leaves the light on what belongs together', async ({ page }) =
   await bag.getByRole('rowheader', { name: 'Python' }).hover();
   await expect(lit('thead')).toHaveText(['Celery', 'Weft', 'Total']);
   await bag.getByRole('columnheader', { name: 'Weft' }).hover();
-  await expect(lit('tbody')).toHaveText(['Models and agents', 'Python']);
+  await expect(lit('tbody')).toHaveText(['LLMs and agentic systems', 'Python']);
   await page.getByRole('heading', { name: 'Kit bag' }).hover();
   await expect(lit('thead')).toHaveCount(projects.length + 1);
+});
+
+test('pressing a tool names its projects, on a phone as well', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page);
+  const bag = page.getByRole('table', { name: 'Which side projects use each kind of tool' });
+  const python = bag.getByRole('button', { name: 'Python' });
+  await python.click();
+  await expect(python).toHaveAttribute('aria-pressed', 'true');
+  await expect(bag.getByRole('listitem')).toHaveText(['Learning Celery by breaking it', 'Weft']);
+  await expect(bag.getByRole('listitem').getByRole('link').last()).toHaveAttribute('href', projectPath('weft'));
+  await python.click();
+  await expect(bag.getByRole('listitem')).toHaveCount(0);
 });
 
 test.describe('Without JavaScript', () => {

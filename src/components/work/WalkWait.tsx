@@ -163,7 +163,7 @@ export default function WalkWait() {
       words={
         <p>
           <OnTheHomePage>
-            At a Toronto bus stop, this 2019 team app told you to walk, wait or call a cab.{' '}
+            At a Toronto bus stop, this team app told you to walk, wait or call a cab.{' '}
           </OnTheHomePage>
           The bus feed it read is gone, so its decision runs here, on minutes you set. It padded the bus time
           by a random 1 to 25%, so asking twice can change the answer.

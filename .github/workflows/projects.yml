@@ -1,0 +1,99 @@
+# Puts a new project on the site: give its repository the topic "portfolio", and a pull request with its
+# page, cover and share picture is here the next morning. To have it now, run this from the Actions tab.
+name: Add projects
+
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: 'owner/name. Leave empty for every repository with the topic "portfolio".'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: projects
+
+env:
+  BRANCH: projects/update
+
+jobs:
+  add:
+    timeout-minutes: 30
+    # Pinned: Playwright does not support the Ubuntu 26.04 that ubuntu-latest now points to.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # Edits made to an open pull request are kept, because the work goes on from there.
+      - name: Go on from the open pull request, if there is one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            git switch "$BRANCH"
+            echo "OPEN=true" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: 'npm'
+
+      - name: Look for new and changed projects
+        id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ inputs.repository }}
+        run: |
+          node scripts/add-project.mjs ${REPOSITORY:+"$REPOSITORY"} --summary "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- src/content/projects.json; then exit 0; fi
+          # A pull request that was closed is not opened again for the same thing.
+          last=$(git log -1 --author='github-actions\[bot\]' --format=%H "origin/$BRANCH" -- 2>/dev/null || true)
+          if [ -n "$last" ] && [ -z "$(git diff -I '"verified"' "$last" -- src/content/projects.json)" ]; then
+            echo "The branch $BRANCH already has this." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # A pull request opened by a workflow does not start the other workflows, so it is tested here.
+      - name: Draw the pictures, build and test
+        if: steps.look.outputs.changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          node scripts/pictures.cjs
+          npm run typecheck
+          npm run build
+          npm test -- --project=chromium
+
+      - name: Open the pull request
+        if: steps.look.outputs.changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --force-create "$BRANCH"
+          git add src/content public/assets/images
+          git commit --message 'Update the projects from their repositories'
+          # With no pull request open, what is left on this branch is from one that is done with.
+          if [ -n "$OPEN" ]; then git push origin "$BRANCH"; else git push --force origin "$BRANCH"; fi
+          if [ -n "$OPEN" ]; then
+            gh pr comment "$BRANCH" --body-file "$RUNNER_TEMP/summary.md"
+          else
+            gh pr create --head "$BRANCH" --title 'Update the projects from their repositories' \
+              --body-file "$RUNNER_TEMP/summary.md" ||
+              echo "Open the pull request here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BRANCH?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          fi

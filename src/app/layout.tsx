@@ -4,10 +4,13 @@ import './globals.css';
 import './print.css';
 import Header from '@components/layout/Header';
 import Footer from '@components/layout/Footer';
+import { exhibits } from '@content/exhibits';
+import { projects } from '@content/projects';
 import { home, site, siteUrl } from '@content/site';
 import { THEMES, themeInitScript } from '@lib/theme';
+import { capital, spell } from '@lib/words';
 
-// The mono sets the headings, the commands and the data, and the sans sets everything else.
+// The sans is what is said, and the mono is what a machine would print.
 const mono = localFont({
   src: '../fonts/jetbrains-mono.woff2',
   weight: '100 800',
@@ -25,14 +28,15 @@ const sans = localFont({
 
 const title = `${site.name}, software engineer in Toronto`;
 const description =
-  'Paul Xu is a software engineer in Toronto. Twelve side projects, six of them to try on the page, and a badminton court.';
+  `${site.name} is a software engineer in Toronto. ${capital(spell(projects.length))} side projects, ` +
+  `${spell(exhibits.length)} of them to try on the page, and a badminton court.`;
 
 /** Shown when the site is shared. Absolute, because link previews are fetched from outside. */
 const shareImage = {
   url: `${siteUrl}/assets/images/share_preview.png`,
   width: 1200,
   height: 630,
-  alt: `${site.name}, software engineer in Toronto. A drawing of a smash: the shuttlecock, as if in strobe, clearing a badminton net.`,
+  alt: `${site.name}, software engineer. A drawing of a smash: the shuttlecock, as if in strobe, clearing a badminton net.`,
 };
 
 /** Without this, Enter at the prompt would reload the page while its scripts are still on the way. */

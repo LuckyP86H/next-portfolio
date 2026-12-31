@@ -8,7 +8,7 @@ export default function About() {
         <h2 id="about-title" className="lg:col-span-4">
           About
         </h2>
-        <div className="max-w-[46ch] space-y-lg text-title font-medium leading-normal lg:col-span-8">
+        <div className="max-w-[46ch] space-y-lg text-title leading-normal lg:col-span-8">
           {aboutMeParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -18,7 +18,7 @@ export default function About() {
         <ul className="space-y-lg lg:col-span-8 lg:mt-xl">
           {habits.map(({ habit, seen }) => (
             <li key={habit} className="grid gap-x-lg lg:grid-cols-8">
-              <p className="max-w-[32ch] text-lead font-semibold lg:col-span-4">{habit}</p>
+              <p className="max-w-[32ch] text-lead font-medium lg:col-span-4">{habit}</p>
               <ul className="flex flex-wrap content-start gap-x-md lg:col-span-4 lg:-mt-2xs">
                 {seen.map((id) => (
                   <li key={id}>

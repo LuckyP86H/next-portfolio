@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit",
     "projects:check": "node scripts/check-projects.mjs",
     "projects:sync": "node scripts/sync-github.mjs",
+    "projects:add": "node scripts/add-project.mjs",
+    "postprojects:add": "node scripts/pictures.cjs",
+    "projects:pictures": "node scripts/pictures.cjs",
     "test": "playwright test --config=tests/playwright.config.ts",
     "test:ui": "playwright test --config=tests/playwright.config.ts --ui",
     "test:headed": "playwright test --config=tests/playwright.config.ts --headed"

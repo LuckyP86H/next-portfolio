@@ -61,7 +61,7 @@
 /* The box is exactly as tall as the digits, so they stand on the slab and not above it. */
 .seconds {
   bottom: var(--space-xs);
-  font: 700 var(--digits) / 0.7 var(--font-display);
+  font: 600 var(--digits) / 0.7 var(--font-mono);
   letter-spacing: -0.045em;
   transform: translateY(calc(var(--left) * var(--pitch) * -1));
   transform-origin: 0 100%;
@@ -195,7 +195,7 @@ button.row[aria-disabled='true'] {
 }
 
 .total {
-  font: 700 var(--text-section) / 1.08 var(--font-display);
+  font: 500 var(--text-section) / 1.08 var(--font-body);
   letter-spacing: -0.045em;
 }
 

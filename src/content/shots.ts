@@ -5,7 +5,7 @@ import { fly, type Shot } from '@lib/flight';
 type See = { projects: string[] } | { href: string; label: string };
 
 const inCategory = (name: string): See => ({
-  projects: projects.filter((p) => p.tags.includes(name)).map((p) => p.id),
+  projects: projects.filter((p) => p.category === name).map((p) => p.id),
 });
 
 /**
@@ -34,7 +34,7 @@ const SHOTS: {
     hit: { x: -6, y: 2.6, speed: 46, angle: 30 },
     court: 'high and deep, to buy time',
     off: 'an empty screen, with all the work still there.',
-    see: { href: '#experience', label: 'the day job' },
+    see: { href: '#experience', label: 'what I do on the clock' },
   },
   {
     id: 'drop',
@@ -57,7 +57,7 @@ const SHOTS: {
     role: 'Game maker',
     hit: { x: -4.4, y: 2.7, speed: 70, angle: -10 },
     court: 'steep and fast, to end it',
-    off: 'what a frozen game is asking for. In 2019 my quiz froze when time ran out. Now it carries on.',
+    off: 'what a frozen game is asking for. My first quiz froze when time ran out. Now it carries on.',
     see: inCategory('Games'),
   },
 ];

@@ -74,7 +74,7 @@ export default function HueBulb() {
           There is no bulb here, so the wall will have to do.
         </p>
       }
-      credit="With Phuoc Phan, Sarah Sakhi and Holland Gronau, in 2019. I set up the project and its first page. Teammates wrote the colour code."
+      credit="With Phuoc Phan, Sarah Sakhi and Holland Gronau. I set up the project and its first page. Teammates wrote the colour code."
     >
       <div className={css.body}>
         <div

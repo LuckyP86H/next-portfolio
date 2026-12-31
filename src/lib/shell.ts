@@ -51,7 +51,7 @@ export function read(line: string): Command | null {
     case 'dir':
       return { do: 'list' };
     case 'whoami':
-      return { do: 'say', text: 'Paul Xu, Toronto. None of the side projects comes from a job.' };
+      return { do: 'say', text: 'Paul Xu, on Eastern time. None of the side projects comes from a job.' };
     case 'email':
     case 'mail':
     case 'contact':

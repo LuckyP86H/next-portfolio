@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import ServeCourt from '@components/sections/ServeCourt';
 import CopyButton from '@components/ui/CopyButton';
 import EmailLink from '@components/ui/EmailLink';
+import LocalTime from '@components/ui/LocalTime';
 import Logo from '@components/ui/Logo';
 import { site } from '@content/site';
 import { useEmail } from '@lib/useEmail';
@@ -28,7 +29,9 @@ export default function ContactPanel() {
       <div className="wrap relative z-10 grid gap-x-lg gap-y-xl lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 id="contact-title">Your serve</h2>
-          <p className="mt-md text-lead">I’m in Toronto, on Eastern time.</p>
+          <p className="mt-md text-lead">
+            <LocalTime />
+          </p>
           <ul className="mt-sm flex flex-wrap gap-x-lg text-lead">
             <li>
               <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="link target">

@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { projects } from '../../src/content/projects';
+import { spell } from '../../src/lib/words';
 import { open, test } from './ready';
 
 const HOME = 'https://next-portfolio.paulxu155.workers.dev';
@@ -31,7 +32,9 @@ test('a page opens on its cover and its way out, explains itself once, and quote
     await expect(article.getByRole('link', { name: 'Code', exact: true }), id).toBeInViewport({ ratio: 1 });
     await expect(article.getByText(technologies.join(', '), { exact: true }), id).toBeVisible();
     const how = page.locator('section').filter({ has: page.getByRole('heading', { name: 'How it works' }) });
-    await expect(how.getByText(details), id).toBeVisible();
+    if (details) await expect(how.getByText(details), id).toBeVisible();
+    // A year says little about a project, so none is given.
+    await expect(article.getByText(/^(Years|Last push)$/), id).toHaveCount(0);
     if (image) await expect(how.getByRole('img').first(), id).toBeVisible();
     await expect(how.locator('pre'), id).toHaveCount(0);
   }
@@ -61,7 +64,7 @@ test('a project page leads to the code, the demo, the next project and the list'
   );
   await page.getByRole('link', { name: 'Next: illHUEminate' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'illHUEminate' })).toBeVisible();
-  await page.getByRole('link', { name: 'All twelve' }).click();
+  await page.getByRole('link', { name: `All ${spell(projects.length)}` }).click();
   await expect(page).toHaveURL(/\/#projects$/);
   await expect(page.locator('#projects')).toBeInViewport();
 });
@@ -86,6 +89,7 @@ test('one cover at a time is named for the trip to the next page', async ({ page
 test('Back returns to the place the project was opened from', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll to wait for
   await open(page);
+  await page.getByRole('tab', { name: 'fool Bookstore' }).click();
   const details = page.getByRole('link', { name: 'Details of Smart Bookstore' });
   await details.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);

@@ -1,12 +1,12 @@
 import { expect, type Page } from '@playwright/test';
-import { test } from './ready';
+import { test, trying } from './ready';
 
 const quiz = (page: Page) => page.getByRole('group', { name: 'Play Stack Quiz' });
 
 /** Opens the page with its clock in our hands, and starts the game. */
 async function start(page: Page) {
   await page.clock.install({ time: 0 });
-  await page.goto('/');
+  await page.goto(trying('trivia-game'));
   const game = quiz(page);
   const button = game.getByRole('button', { name: 'Start the clock' });
   // Until React has taken over, the button is there but does nothing.
@@ -57,7 +57,7 @@ test.describe('Stack Quiz', () => {
     await expect(next).toBeFocused();
     await expect(clock).toHaveText('Seconds left: 0');
     await expect(game.getByRole('status')).toContainText(
-      'The 2019 game froze here, with the 1 still showing. No answer, no points.'
+      'The first version froze here, with the 1 still showing. No answer, no points.'
     );
   });
 
@@ -100,7 +100,7 @@ test.describe('Stack Quiz', () => {
     test.use({ javaScriptEnabled: false });
 
     test('shows a question with its answers and marks the right one', async ({ page }) => {
-      await page.goto('/');
+      await page.goto(trying('trivia-game'));
       const answers = quiz(page).getByRole('listitem');
       await expect(answers).toHaveCount(4);
       await expect(answers.first()).toHaveText(

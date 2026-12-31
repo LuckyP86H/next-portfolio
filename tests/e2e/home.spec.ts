@@ -1,4 +1,6 @@
 import { expect, type Page } from '@playwright/test';
+import { events } from '../../src/content/experience';
+import { alsoPacked } from '../../src/content/skills';
 import { projects } from '../../src/content/projects';
 import { shots } from '../../src/content/shots';
 import { site } from '../../src/content/site';
@@ -27,7 +29,26 @@ test.describe('The page', () => {
     for (const { title } of projects) await expect(jobs).not.toContainText(title);
     await expect(jobs).toContainText('ZoomInfo');
     await expect(page.locator('#work')).not.toContainText(/ZoomInfo|Clari/);
-    await expect(page.locator('#work')).toContainText('none from a job');
+    await expect(page.locator('#work')).toContainText('None comes from a job');
+  });
+
+  test('hangs the net between them, and only tools cross it', async ({ page }) => {
+    await page.goto('/');
+    const [bag, net, jobs] = await Promise.all(
+      ['section-skills', 'net', 'section-experience'].map(async (id) => (await page.getByTestId(id).boundingBox())!)
+    );
+    expect(net.y).toBe(bag.y + bag.height);
+    expect(jobs.y).toBe(net.y + net.height);
+    await expect(page.getByTestId('net').getByRole('listitem')).toHaveText(alsoPacked);
+    for (const { name, href } of events) {
+      await expect(page.getByTestId('section-experience').getByRole('link', { name })).toHaveAttribute('href', href);
+    }
+  });
+
+  test('says what time it is for me', async ({ page }) => {
+    await page.clock.setFixedTime('2027-07-01T16:05:00Z');
+    await open(page);
+    await expect(page.getByTestId('section-contact')).toContainText('It’s 12:05 p.m. for me, on Eastern time.');
   });
 
   test('gives away no email address and no work details in its source', async ({ page }) => {
@@ -61,6 +82,7 @@ test.describe('The page', () => {
     for (const press of [
       page.getByRole('button', { name: 'Games', exact: true }),
       page.getByRole('group', { name: 'Language of the front page' }).getByText('English'),
+      page.getByRole('tab', { name: 'fool Bookstore' }),
       page.getByRole('button', { name: 'A longer title' }),
       page.getByRole('group', { name: 'Colour theme' }).getByTitle('Dark'),
     ]) {
@@ -92,7 +114,7 @@ test.describe('The opening', () => {
       ['smash', 'Game maker', 'Stack Quiz'],
       ['kill', 'Backend engineer', 'Learning Celery by breaking it'],
       ['drop', 'Podcast critic', 'what was wrong with it'],
-      ['clear', 'Software engineer', 'the day job'],
+      ['clear', 'Software engineer', 'what I do on the clock'],
       ['drive', 'AI builder', 'GifTastic'],
     ]) {
       await hero.getByRole('button', { name: shot }).click();
@@ -224,7 +246,7 @@ test.describe('Getting around', () => {
     const link = (name: string) => page.getByRole('banner').getByRole('link', { name, exact: true });
     // Nothing is marked over the opening.
     await expect(page.locator('nav a[aria-current]')).toHaveCount(0);
-    for (const name of ['Day job', 'Side projects', 'About', 'Contact']) {
+    for (const name of ['On the clock', 'Side projects', 'Kit bag', 'About', 'Contact']) {
       await link(name).click();
       await expect(link(name)).toHaveAttribute('aria-current', 'true');
     }
