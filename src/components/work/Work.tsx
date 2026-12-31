@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
 import Bookstore from '@components/work/Bookstore';
 import CrashLab from '@components/work/CrashLab';
 import HueBulb from '@components/work/HueBulb';
@@ -23,7 +23,20 @@ const EXHIBITS: Record<(typeof exhibits)[number]['id'], [ComponentType, ground?:
   'ill-hue-minate': [HueBulb],
 };
 
-const indexOf = (hash: string) => exhibits.findIndex(({ id }) => hash === `#${exhibitAnchor(id)}`);
+/** The tab that was asked for: by the address, or else by what this entry in the history remembers. */
+const asked = () => {
+  const anchor = window.location.hash.slice(1) || window.history.state?.tab;
+  return exhibits.findIndex(({ id }) => anchor === exhibitAnchor(id));
+};
+
+/**
+ * Remembers a tab for Back and for a reload, and takes the address off the entry. With one there,
+ * Safari can go to it on Back, and not to where the visitor was.
+ */
+const remember = (i: number) => {
+  const { history, location } = window;
+  history.replaceState({ ...history.state, tab: exhibitAnchor(exhibits[i].id) }, '', location.pathname + location.search);
+};
 
 /** Someone who comes for one of them sees that one at once, and not when React gets here. */
 const early =
@@ -31,22 +44,23 @@ const early =
   `document.querySelectorAll('[role="tab"]').forEach(function(e){e.setAttribute('aria-selected',e===t)});` +
   `document.querySelectorAll('[role="tabpanel"]').forEach(function(e){` +
   `e.toggleAttribute('data-off',e.getAttribute('aria-labelledby')!==t.id)})})` +
-  `(document.getElementById(location.hash.slice(1)))`;
+  `(document.getElementById(location.hash.slice(1)||(history.state||{}).tab))`;
 
 /**
  * One stage for every project that can be tried, so the page stays as long as it is however many
- * there are. Each tab carries the address of its project (#try-<id>), and whatever leads there picks
- * it. Without scripts there are no tabs, and they all stand under each other.
+ * there are. Each has an address (#try-<id>), and whatever leads there picks its tab. Without scripts
+ * there are no tabs, and they all stand under each other.
  */
 export default function Work() {
   const [shown, setShown] = useState(0);
   const tabs = useRef<HTMLDivElement>(null);
   useMark(tabs, '[aria-selected="true"]');
 
-  useEffect(() => {
+  // Before anything can be pressed, or the one that is there already would stay beside the one picked.
+  useLayoutEffect(() => {
     const follow = () => {
-      const asked = indexOf(window.location.hash);
-      if (asked >= 0) setShown(asked);
+      const i = asked();
+      if (i >= 0) setShown(i);
     };
     follow();
     window.addEventListener('hashchange', follow);
@@ -55,8 +69,7 @@ export default function Work() {
 
   const pick = (i: number) => {
     setShown(i);
-    // The address keeps up without an entry in the history, so Back still leaves the page.
-    window.history.replaceState(window.history.state, '', `#${exhibitAnchor(exhibits[i].id)}`);
+    remember(i);
   };
 
   const onKey = (event: KeyboardEvent) => {
@@ -80,7 +93,11 @@ export default function Work() {
           <span className="needs-js">Try {spell(exhibits.length)} of them here</span>
           <span className="no-js">{capital(spell(exhibits.length))} of them up close</span>
         </h2>
-        <div className={css.stage}>
+        <div
+          className={css.stage}
+          // A link in it leads away, and Back has to find the way here again.
+          onClick={({ target }) => (target as Element).closest('a') && remember(shown)}
+        >
           <div ref={tabs} role="tablist" aria-labelledby="try-title" className={`needs-js ${css.tabs}`} onKeyDown={onKey}>
             {exhibits.map(({ id, verb }, i) => {
               const { short, title } = projectById(id);

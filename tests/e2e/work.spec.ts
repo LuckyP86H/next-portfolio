@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { open, test, trying } from './ready';
+import { open, ready, test, trying } from './ready';
 
 test('the newsroom shows its front page in each language', async ({ page }) => {
   await open(page);
@@ -59,7 +59,7 @@ test('the bookstore holds back another book and lets the right one through', asy
   await expect(verdict).toContainText('Held back');
 });
 
-test('one project is on the stage at a time, and its tab is its address', async ({ page }) => {
+test('an address puts one project on the stage, and a reload keeps the one picked since', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, trying('walkwaitapp'));
   const tab = (name: string) => page.getByRole('tab', { name });
@@ -72,7 +72,12 @@ test('one project is on the stage at a time, and its tab is its address', async 
   await tab('ask WalkWait').focus();
   await page.keyboard.press('ArrowRight');
   await expect(tab('play Quiz')).toBeFocused();
-  await expect(page).toHaveURL(/#try-trivia-game$/);
+  await expect(page).toHaveURL(/\/$/);
+  await page.reload();
+  await ready(page);
+  await expect(tab('play Quiz')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'play Quiz' })).toBeVisible();
+  await tab('play Quiz').focus();
   await page.keyboard.press('End');
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tabpanel', { name: 'read News' })).toBeVisible();

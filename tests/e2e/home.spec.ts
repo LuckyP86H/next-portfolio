@@ -37,8 +37,9 @@ test.describe('The page', () => {
     const [bag, net, jobs] = await Promise.all(
       ['section-skills', 'net', 'section-experience'].map(async (id) => (await page.getByTestId(id).boundingBox())!)
     );
-    expect(net.y).toBe(bag.y + bag.height);
-    expect(jobs.y).toBe(net.y + net.height);
+    // Close to, because Firefox measures in fractions of a pixel.
+    expect(net.y).toBeCloseTo(bag.y + bag.height);
+    expect(jobs.y).toBeCloseTo(net.y + net.height);
     await expect(page.getByTestId('net').getByRole('listitem')).toHaveText(alsoPacked);
     for (const { name, href } of events) {
       await expect(page.getByTestId('section-experience').getByRole('link', { name })).toHaveAttribute('href', href);

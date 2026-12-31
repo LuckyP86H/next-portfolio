@@ -17,7 +17,7 @@ type Fiber = { return?: Fiber; stateNode: { current: { memoizedState: { isDehydr
  * clicking them does nothing. React works its way down the whole page first and then switches all
  * of it on at once, so the question goes to its root and not to any one button.
  */
-async function ready(page: Page) {
+export async function ready(page: Page) {
   const waiting = () =>
     page.evaluate(() => {
       const key = Object.keys(document.body).find((name) => name.startsWith('__reactFiber'));

@@ -42,6 +42,17 @@ test.describe('Before the scripts arrive', () => {
     });
   }
 
+  test('keys pressed while the scripts arrive leave one project on the stage', async ({ page }) => {
+    const arrive = await openEarly(page, trying('trivia-game'));
+    await page.getByRole('tab', { name: 'play Quiz' }).focus();
+    const arriving = arrive();
+    for (let i = 0; i < 40; i++) await page.keyboard.press('End');
+    await arriving;
+    await page.keyboard.press('End');
+    await expect(page.getByRole('tabpanel', { name: 'paint illHUE' })).toBeVisible();
+    await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  });
+
   test('nobody writes on the book in vain', async ({ page }) => {
     const arrive = await openEarly(page, trying('smart-bookstore'));
     const title = page.getByRole('textbox', { name: 'Title on the cover' });

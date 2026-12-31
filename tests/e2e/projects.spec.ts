@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { projects } from '../../src/content/projects';
 import { spell } from '../../src/lib/words';
-import { open, test } from './ready';
+import { open, test, trying } from './ready';
 
 const HOME = 'https://next-portfolio.paulxu155.workers.dev';
 
@@ -86,19 +86,23 @@ test('one cover at a time is named for the trip to the next page', async ({ page
   await expect.poll(named).toEqual(supported ? ['crystal-collector.webp'] : []);
 });
 
-test('Back returns to the place the project was opened from', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll to wait for
-  await open(page);
-  await page.getByRole('tab', { name: 'fool Bookstore' }).click();
-  const details = page.getByRole('link', { name: 'Details of Smart Bookstore' });
-  await details.scrollIntoViewIfNeeded();
-  const before = await page.evaluate(() => window.scrollY);
-  await details.click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Smart Bookstore' })).toBeVisible();
-  await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Paul Xu');
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
-});
+for (const way of ['its tab', 'its address']) {
+  test(`Back returns to the place a project was opened from, by ${way}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll to wait for
+    await open(page, way === 'its address' ? trying('smart-bookstore') : '/');
+    const tab = page.getByRole('tab', { name: 'fool Bookstore' });
+    if (way === 'its tab') await tab.click();
+    const details = page.getByRole('link', { name: 'Details of Smart Bookstore' });
+    await details.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    await details.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Smart Bookstore' })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Paul Xu');
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+  });
+}
 
 test('links to the old project windows still arrive', async ({ page }) => {
   await page.goto('/#project-weft');
