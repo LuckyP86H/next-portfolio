@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { useThump } from '@lib/motion';
 
-/** Copies `value` and says so, both on screen and to screen readers. */
-export default function CopyButton({ value, label }: { value: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+/** Copies `value` and says so in its own label, which keeps the width of the longer one. */
+export default function CopyButton({ value, label, done }: { value: string; label: string; done: string }) {
+  const [copied, setCopied] = useState<boolean | 'failed'>(false);
+  const said = useThump<HTMLSpanElement>(copied);
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    if (copied !== true) return;
+    const timer = setTimeout(() => setCopied(false), 2500);
     return () => clearTimeout(timer);
   }, [copied]);
 
@@ -18,18 +20,28 @@ export default function CopyButton({ value, label }: { value: string; label: str
       await navigator.clipboard.writeText(value);
       setCopied(true);
     } catch {
-      // Clipboard blocked: the value is on the page as text, so it can still be selected.
+      // Clipboard blocked: show the value instead, so it can be selected by hand.
+      setCopied('failed');
     }
   };
 
+  if (copied === 'failed') return <output className="self-center font-semibold">{value}</output>;
+
   return (
     <>
-      <button type="button" onClick={copy} aria-label={label} className="btn">
-        {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-        {copied ? 'Copied' : 'Copy'}
+      <button type="button" onClick={copy} disabled={!value} className="btn grid bg-court">
+        <span className={`[grid-area:1/1] ${copied ? 'invisible' : ''}`}>{label}</span>
+        <span
+          ref={said}
+          aria-hidden
+          className={`flex items-center gap-2xs [grid-area:1/1] ${copied ? '' : 'invisible'}`}
+        >
+          <Check className="h-5 w-5" strokeWidth={3} />
+          {done}
+        </span>
       </button>
       <span role="status" className="sr-only">
-        {copied ? 'Copied to clipboard' : ''}
+        {copied ? done : ''}
       </span>
     </>
   );

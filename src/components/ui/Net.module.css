@@ -1,0 +1,74 @@
+/* The net hangs across the page between the two halves of it. Its mesh is measured from the left edge
+   of the text, and what is woven into it fills whole squares: --squares is how many. */
+.net {
+  --square: 24px;
+  border-top: var(--rule-hair) solid var(--color-court);
+  background: var(--color-court);
+  color: var(--color-court-ink);
+}
+
+.tape {
+  padding-block: var(--space-sm);
+  background: var(--color-tape);
+  color: var(--color-court);
+}
+
+.tape p {
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.mesh {
+  --cord: color-mix(in oklab, var(--color-court-ink) 24%, transparent);
+  --edge: calc(max(0px, (100% + var(--square) - var(--container) - 2 * var(--gutter)) / 2) + var(--gutter));
+  padding-block: calc(2 * var(--square) + 1px) calc(4 * var(--square));
+  background-image:
+    linear-gradient(var(--cord) 1px, transparent 1px), linear-gradient(90deg, var(--cord) 1px, transparent 1px);
+  background-position: var(--edge) 0;
+  background-size: var(--square) var(--square);
+}
+
+.crossing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--square);
+  font: 500 var(--text-sm) / 1 var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+.crossing ul {
+  display: contents;
+}
+
+.crossing :is(p, li) {
+  display: grid;
+  width: calc(var(--squares) * var(--square) - 1px);
+  height: calc(var(--square) - 1px);
+  margin-right: 1px;
+  place-items: center;
+  background: var(--color-court-ink);
+  color: var(--color-court);
+}
+
+.crossing p {
+  justify-items: start;
+  background: var(--color-court);
+  color: inherit;
+}
+
+/* On paper the words are enough. */
+@media print {
+  .mesh {
+    padding-block: var(--space-xs);
+    background: none;
+  }
+
+  .crossing :is(p, li) {
+    width: auto;
+    height: auto;
+    background: none;
+    color: inherit;
+  }
+}

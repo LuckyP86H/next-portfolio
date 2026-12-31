@@ -1,11 +1,7 @@
-import EmailLink from '@components/ui/EmailLink';
-import { site } from '@content/site';
+import Logo from '@components/ui/Logo';
+import { basePath, site } from '@content/site';
 
-const LINKS = [
-  { label: 'GitHub', href: site.github },
-  { label: 'LinkedIn', href: site.linkedin },
-  { label: 'X', href: site.twitter, name: 'X (Twitter)' },
-];
+const handle = site.twitter.split('/').pop();
 
 /**
  * Server component on purpose: the year is baked in at build time, so there is nothing to
@@ -13,27 +9,34 @@ const LINKS = [
  */
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-rule-2">
-      <div className="wrap flex flex-wrap items-center justify-between gap-md py-lg">
-        <p className="text-sm text-muted">
+    <footer className="on-court mt-auto border-t-[length:var(--rule-court)] border-court-ink !bg-court-2 print:hidden">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-lg py-sm">
+        <p>
           &copy; {new Date().getFullYear()} {site.name}
         </p>
-        <ul className="flex flex-wrap items-center gap-lg">
-          {LINKS.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                aria-label={link.name}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link target min-w-[44px] justify-center text-sm"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
+        <ul className="flex flex-wrap gap-x-lg">
           <li>
-            <EmailLink className="link target min-w-[44px] justify-center text-sm">Email</EmailLink>
+            <a href={site.source} target="_blank" rel="noopener noreferrer" className="link target">
+              Code for this site
+            </a>
+          </li>
+          <li>
+            {/* For terminals: curl <address>/paul.txt */}
+            <a href={`${basePath}/paul.txt`} className="link target">
+              Plain text
+            </a>
+          </li>
+          <li>
+            <a
+              href={site.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link target"
+              aria-label={`${handle} on X`}
+            >
+              <Logo of="X" />
+              {handle}
+            </a>
           </li>
         </ul>
       </div>

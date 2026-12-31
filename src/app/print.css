@@ -1,0 +1,140 @@
+/* On paper the page is a document: black text on white, and nothing that only works on a screen. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  /* Every colour comes from a token, so turning the tokens turns the dark fields too. */
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --color-paper: #fff;
+    --color-paper-2: #fff;
+    --color-sheet: #fff;
+    --color-ink: #000;
+    --color-ink-2: #000;
+    --color-muted: #444;
+    --color-rule: #bbb;
+    --color-rule-2: #555;
+    --color-court: #fff;
+    --color-court-2: #fff;
+    --color-court-ink: #000;
+    --color-court-muted: #444;
+    --color-tape: #fff;
+    --color-accent: #000;
+    --color-accent-2: #000;
+    --color-accent-ink: #fff;
+    --color-band: #fff;
+    --color-band-ink: #000;
+    --color-band-muted: #444;
+    --color-block: #000;
+    --color-error: #000;
+    --gutter: 0px;
+    --section-gap: 24px;
+  }
+
+  html,
+  body {
+    overflow: visible;
+  }
+
+  body > header,
+  body > a[href='#main'],
+  .segmented,
+  .needs-js,
+  [data-testid='court'],
+  #top h1 i,
+  #contact .no-js,
+  #contact svg {
+    display: none !important;
+  }
+
+  /* Paper runs no scripts either, so it gets what stands in for them. */
+  .no-js {
+    display: revert !important;
+  }
+
+  /* The opening is laid out to fill a screen around its court. Without the court it is a heading,
+     and the five shots under it. */
+  #top,
+  #top > div,
+  #top > div > div,
+  #top > div:first-child > div > div:not([data-testid='court']) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    container-type: normal !important;
+  }
+
+  #top dl > div {
+    margin-top: var(--space-md);
+  }
+
+  #top h1 {
+    font-size: 2.5rem !important;
+  }
+
+  #top p {
+    font-size: var(--text-md) !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  /* In a grid a heading does not stay with what follows it. */
+  #about > div {
+    display: block;
+  }
+
+  #about > div > * + * {
+    margin-top: var(--space-md);
+  }
+
+  article,
+  figure,
+  li,
+  dl > div,
+  .entry,
+  [data-testid='section-skills'],
+  #contact {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Lines of code cannot be scrolled. */
+  pre {
+    overflow: visible !important;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .btn,
+  .target {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    white-space: normal;
+  }
+
+  /* Paper cannot be clicked, so a link says where it goes. Mail links are left alone: the address
+     is not to be printed after them. */
+  :where(main) a:where([href^='http'])::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}

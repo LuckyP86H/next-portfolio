@@ -1,0 +1,8 @@
+/* A line around it, because half of the screenshots are white and half are black. */
+.picture {
+  width: 100%;
+  height: auto;
+  border: var(--rule-bar) solid currentColor;
+  border-radius: var(--radius);
+  filter: var(--filter-picture);
+}

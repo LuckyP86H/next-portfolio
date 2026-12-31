@@ -1,0 +1,533 @@
+/* The scale is 30 minutes wide, and everything on it is placed in minutes: --m is one minute on
+   this screen. */
+.app {
+  /* The 2019 app's own three colours, from its pageStyle.css. */
+  --walk: rgb(27 99 58);
+  --wait: #aa0114;
+  --cab: #ffea00;
+  --cab-ink: #212121;
+
+  display: grid;
+  gap: var(--space-lg);
+}
+
+/* The same three, under the lights of the other themes. */
+:global([data-theme='dark']) .app {
+  --cab: var(--color-accent);
+}
+
+:global([data-theme='eye']) .app {
+  --walk: oklch(42% 0.08 138);
+  --wait: oklch(43% 0.14 30);
+  --cab: var(--color-accent);
+}
+
+.chart {
+  --bar: 56px;
+  --between: 26px;
+  --under: 14px;
+
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  /* The two rules split the scale at 20 of its 30 minutes. */
+  grid-template-columns: 3.75rem minmax(0, 2fr) minmax(0, 1fr);
+  padding-right: var(--space-xs);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.near {
+  grid-column: 2;
+}
+
+.far {
+  grid-column: 3;
+}
+
+.zone {
+  grid-row: 1 / 3;
+}
+
+.zone.on {
+  background: var(--color-sheet);
+}
+
+/* Three lines tall on a phone whichever rules are showing. */
+.rule {
+  z-index: 1;
+  min-height: calc(3 * 1.35em + var(--space-lg));
+  grid-row: 1;
+  padding: var(--space-xs) var(--space-xs) var(--space-md);
+  color: var(--color-muted);
+}
+
+.rule b,
+.names b {
+  display: block;
+  font-weight: 700;
+}
+
+.rule.on {
+  color: var(--color-ink);
+}
+
+.names {
+  display: grid;
+  align-content: start;
+  align-items: center;
+  grid-column: 1;
+  grid-row: 2;
+  grid-template-rows: var(--bar) var(--bar);
+  row-gap: var(--between);
+  font-variant-numeric: tabular-nums;
+}
+
+.bars {
+  --m: calc(100cqw / 30);
+
+  container-type: inline-size;
+  position: relative;
+  grid-column: 2 / 4;
+  grid-row: 2;
+  height: calc(2 * var(--bar) + var(--between) + var(--under) + 32px);
+}
+
+/* Neighbours share one border, centred on the minute where they meet. */
+.piece {
+  position: absolute;
+  top: 0;
+  left: calc(var(--from) * var(--m) - 1px);
+  width: calc(var(--for) * var(--m) + 2px);
+  height: var(--bar);
+}
+
+.bus {
+  position: absolute;
+  top: calc(var(--bar) + var(--between));
+  right: 0;
+  left: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+/* The bus time decides nothing now, so it steps back. */
+.idle {
+  opacity: 0.35;
+}
+
+.foot,
+.waiting,
+.riding,
+.padding {
+  overflow: hidden;
+  border: var(--rule-bar) solid var(--color-ink);
+}
+
+.foot {
+  background: var(--walk);
+}
+
+.waiting {
+  background: color-mix(in oklab, var(--wait) 18%, var(--color-sheet));
+}
+
+.riding,
+.padding {
+  background: var(--wait);
+}
+
+.stripes {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stripe {
+  fill: var(--color-court-ink);
+  stroke: none;
+}
+
+/* A new draw grows out of the ride, so asking again shows even when it lands on the same minute. */
+.drawn {
+  transform-origin: left;
+  animation: draw 240ms var(--ease-out);
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* How far the padding could have gone for this trip. */
+.possible {
+  border: var(--rule-bar) dashed var(--color-rule-2);
+  border-left: 0;
+}
+
+/* Where walking arrives. The bus has to end short of it. */
+.finish {
+  position: absolute;
+  top: var(--bar);
+  left: calc(var(--at) * var(--m) - 3px);
+  width: 6px;
+  height: calc(var(--between) + var(--bar) + var(--under));
+  border: solid var(--color-sheet);
+  border-width: 0 2px;
+  background: var(--color-ink);
+}
+
+.ruler {
+  position: absolute;
+  top: calc(2 * var(--bar) + var(--between) + var(--under));
+  left: 0;
+  width: 100%;
+  height: 32px;
+  overflow: visible;
+  stroke: var(--color-rule-2);
+}
+
+.ruler .on {
+  stroke: var(--color-ink);
+  stroke-width: var(--rule-court);
+}
+
+.ruler text {
+  fill: currentColor;
+  stroke: none;
+  text-anchor: middle;
+}
+
+.ruler .limit {
+  font-weight: 700;
+}
+
+.end {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 44px;
+  pointer-events: none;
+}
+
+.footEnd {
+  top: calc(var(--bar) / 2 - 22px);
+}
+
+/* The two ends on the bus take half the height each, so they never cover one another. */
+.waitEnd {
+  top: calc(var(--bar) * 1.5 + var(--between) - 44px);
+}
+
+.rideEnd {
+  top: calc(var(--bar) * 1.5 + var(--between));
+}
+
+/* Half a thumb wider on each side than the minutes it covers, so the thumb is centred on them. */
+.end input {
+  position: absolute;
+  top: 0;
+  left: calc(var(--first) * var(--m) - 22px);
+  width: calc(var(--span) * var(--m) + 44px);
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  outline: none;
+  pointer-events: none;
+  touch-action: pan-y;
+}
+
+.end input::-webkit-slider-runnable-track {
+  height: 44px;
+  background: none;
+}
+
+.end input::-moz-range-track {
+  height: 44px;
+  background: none;
+}
+
+.end input::-webkit-slider-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+
+.end input::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+
+.grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--at) * var(--m) - 8px);
+  width: 16px;
+  border: 2px solid var(--color-sheet);
+  border-radius: 8px;
+  background: var(--color-ink);
+}
+
+.footEnd .grip {
+  top: -12px;
+  bottom: -12px;
+}
+
+.end input:hover + .grip,
+.end input:active + .grip {
+  transform: scaleX(1.35);
+}
+
+.end input:focus-visible + .grip {
+  border-color: var(--color-ink);
+  background: var(--color-accent);
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.hint {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(20 * var(--m) + var(--space-xs));
+  display: flex;
+  height: var(--bar);
+  align-items: center;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-xs);
+  grid-column: 1 / -1;
+  margin-right: calc(-1 * var(--space-xs));
+  padding-top: var(--space-xs);
+}
+
+.notes ul {
+  display: flex;
+  gap: var(--space-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.notes li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.notes i {
+  width: 16px;
+  height: 14px;
+}
+
+/* Two lines, broken between the sentences where there is room for the first. */
+.notes p {
+  min-height: 2.7em;
+  text-wrap: wrap;
+}
+
+.odds {
+  display: inline-block;
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.toggles button {
+  min-height: 48px;
+  padding-inline: var(--space-xs);
+  border: var(--rule-bar) solid var(--color-rule-2);
+  border-radius: var(--radius);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.toggles button:hover {
+  background: var(--color-sheet);
+}
+
+.toggles button:active {
+  transform: translateY(1px);
+}
+
+.toggles button[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.answer {
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  color: var(--color-court-ink);
+}
+
+.walk {
+  background: var(--walk);
+}
+
+.wait {
+  background: var(--wait);
+}
+
+.cab {
+  background: var(--cab);
+  color: var(--cab-ink);
+}
+
+/* Four letters fill the field, up to a point. */
+.word {
+  font-size: min(44cqi, 11rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  transform-origin: 0 100%;
+}
+
+/* Room for the longest of the three sentences, so the field never changes height. */
+.sentence {
+  display: flex;
+  min-height: 7em;
+  align-items: end;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ask {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: var(--space-md);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+@container (min-width: 21rem) {
+  .notes ul {
+    gap: var(--space-md);
+  }
+
+  .toggles {
+    gap: var(--space-sm);
+  }
+
+  .toggles button {
+    padding-inline: var(--space-sm);
+  }
+
+  .answer {
+    padding: var(--space-md) var(--space-lg) var(--space-lg);
+  }
+}
+
+@container (min-width: 28rem) {
+  .rule {
+    min-height: 0;
+  }
+}
+
+@container (min-width: 45rem) {
+  .app {
+    align-items: start;
+    column-gap: var(--space-xl);
+    grid-template-areas: 'chart answer' 'toggles ask';
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+
+  .chart {
+    grid-area: chart;
+    padding-right: 0;
+  }
+
+  .notes {
+    margin-right: 0;
+  }
+
+  .toggles {
+    grid-area: toggles;
+  }
+
+  .answer {
+    grid-area: answer;
+    align-self: stretch;
+  }
+
+  .ask {
+    grid-area: ask;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .rule {
+    color: var(--color-ink);
+  }
+
+  .idle {
+    opacity: 0.6;
+  }
+}
+
+/* The system's own colours: solid, striped and empty still tell the pieces apart. */
+@media (forced-colors: active) {
+  .foot,
+  .riding,
+  .finish,
+  .grip {
+    border-color: CanvasText;
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .finish,
+  .grip {
+    border-color: Canvas;
+  }
+
+  .end input:focus-visible + .grip {
+    background: Highlight;
+    outline-color: Highlight;
+  }
+
+  .stripe,
+  .ruler text {
+    fill: CanvasText;
+  }
+
+  .ruler,
+  .ruler .on {
+    stroke: CanvasText;
+  }
+
+  .answer {
+    border: var(--rule-court) solid CanvasText;
+  }
+
+  .toggles button[aria-pressed='true'] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
