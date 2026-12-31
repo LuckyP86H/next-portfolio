@@ -64,16 +64,16 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
     verified: '2026-12-29',
   },
   {
-    id: 'celery-call-pipeline',
-    title: 'Celery Call Pipeline',
-    description: 'A call-intelligence pipeline, tested by killing its Celery workers mid-task.',
+    id: 'learning-celery',
+    title: 'Learning Celery by breaking it',
+    description: 'A side project: kill Celery’s worker processes mid-task and see what survives.',
     details:
-      'A realistic pipeline: an API takes in a call, Celery workers analyze its chunks in parallel, and a final task merges the results. It was built to study what survives when workers die. Each chunk is claimed with a heartbeat lease, so a redelivered task never repeats finished work. Two reliability profiles, "hardened" and Celery\'s defaults, let you watch the same chaos tests pass and fail. Everything runs locally on Docker Compose.',
+      'I built this to learn how Celery behaves when things go wrong, in a repository named after what rhymes with salary. A pretend job is split into chunks that workers process side by side before a last task merges them. The processing is faked with timers and random numbers, because the plumbing is the point. A script kills a worker mid-chunk, once with hardened settings and once with Celery’s defaults, and it all runs on one computer with Docker Compose.',
     technologies: ['Python', 'Celery', 'RabbitMQ', 'Redis', 'PostgreSQL', 'FastAPI', 'Docker Compose'],
     tags: ['Backend & Systems'],
     githubUrl: 'https://github.com/LuckyP86H/learn-what-rhyme-with-salary',
     language: 'python',
-    image: '/assets/images/celery_call_pipeline.jpg',
+    image: '/assets/images/covers/learning-celery.webp',
     snippet: `RELIABILITY_PROFILES = {
     "hardened": {
         "task_acks_late": True,
@@ -87,7 +87,7 @@ await io.publishEdition({ editionDate }); // does nothing if this date is alread
         "worker_prefetch_multiplier": 4,
     },
 }`,
-    verified: '2026-11-05',
+    verified: '2026-12-29',
   },
   {
     id: 'smart-bookstore',

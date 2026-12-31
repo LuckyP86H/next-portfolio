@@ -15,11 +15,18 @@ export function useSelectedProject() {
   const returnTo = useRef<string | null>(null);
 
   useEffect(() => {
-    const sync = () => setHash(window.location.hash);
+    const sync = () => {
+      // The Celery project had another name until the end of 2026. Links from then still open it.
+      if (window.location.hash.startsWith('#project-celery-')) {
+        window.history.replaceState(null, '', projectHash('learning-celery'));
+      }
+      setHash(window.location.hash);
+    };
     const onHashChange = () => {
       setFromUrl(false);
       sync();
     };
+    sync();
     // A shared #project-<id> link lands at the top of the page (no element has that id, so
     // the browser does not scroll). Put the project index behind the dialog, so closing it
     // leaves the visitor at the projects the URL then points to (#projects), not the opening.
@@ -30,7 +37,6 @@ export function useSelectedProject() {
       document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' });
     }
     setFromUrl(isProjectLink);
-    sync();
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);

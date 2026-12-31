@@ -12,7 +12,7 @@ export interface Source {
 
 /** The "kill a worker" figure: one killed chunk, under two Celery reliability profiles. */
 export const killTest = {
-  projectId: 'celery-call-pipeline',
+  projectId: 'learning-celery',
   title: 'Kill a worker mid-chunk',
   chunks: 8,
   doneAtKill: 4,
@@ -28,7 +28,7 @@ export const killTest = {
           label: 'Killed chunk',
           text: 'RabbitMQ re-queues it. Another worker takes over once the 10 s lease expires.',
         },
-        { label: 'Call', text: 'Completes by itself. The merge fires once.' },
+        { label: 'Job', text: 'Completes by itself. The merge fires once.' },
       ],
     },
     {
@@ -39,7 +39,7 @@ export const killTest = {
       steps: [
         { label: 'Acknowledged', text: 'the moment the task starts' },
         { label: 'Killed chunk', text: 'Dropped. RabbitMQ has nothing left to re-queue.' },
-        { label: 'Call', text: 'Stalls until a periodic sweep re-dispatches the chunk, about 85 s.' },
+        { label: 'Job', text: 'Stalls until a periodic sweep re-dispatches the chunk, about 85 s.' },
       ],
     },
   ],
@@ -62,7 +62,7 @@ export interface CaseStudy {
   checks?: { signal: string; outcomes: string }[];
   rule?: string;
   example?: string;
-  runs?: { profile: string; kill: string; chunk: string; call: string }[];
+  runs?: { profile: string; kill: string; chunk: string; job: string }[];
   notes?: { label: string; text: string }[];
   /** Results worth setting large. */
   figures?: { value: string; label: string }[];
@@ -104,47 +104,47 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
   },
-  'celery-call-pipeline': {
-    projectId: 'celery-call-pipeline',
+  'learning-celery': {
+    projectId: 'learning-celery',
     headline: 'When a worker dies',
-    summary: 'Eight chunks, one worker evicted mid-task, two reliability profiles.',
+    summary: 'A side project. Eight chunks, one worker evicted mid-task, two reliability profiles.',
     source: killTest.source,
     runs: [
       {
         profile: 'Hardened',
         kill: 'sigkill',
         chunk: 'Re-queued, then taken over after the 10 s lease expired',
-        call: 'Completed by itself',
+        job: 'Completed by itself',
       },
       {
         profile: 'Hardened',
         kill: 'term-kill',
         chunk: 'Cut off, re-queued, taken over',
-        call: 'Completed by itself',
+        job: 'Completed by itself',
       },
       {
         profile: 'Hardened',
         kill: 'child',
         chunk: 'Re-queued by reject_on_worker_lost; same container finished it',
-        call: 'Completed by itself',
+        job: 'Completed by itself',
       },
       {
         profile: 'Hardened',
         kill: 'sigterm',
         chunk: 'Finished before the warm shutdown',
-        call: 'Completed; nothing was lost',
+        job: 'Completed; nothing was lost',
       },
       {
         profile: 'Defaults',
         kill: 'sigkill',
         chunk: 'Dropped: it was acknowledged at start',
-        call: 'Stuck until the periodic sweep, about 85 s',
+        job: 'Stuck until the periodic sweep, about 85 s',
       },
       {
         profile: 'Defaults',
         kill: 'child',
         chunk: 'Task failed with WorkerLostError',
-        call: 'Failed loudly through the chord error callback',
+        job: 'Failed loudly through the chord error callback',
       },
     ],
     notes: [

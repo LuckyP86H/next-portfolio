@@ -63,7 +63,7 @@ function Study({ study }: { study: CaseStudy }) {
                   {run.profile} <code className="font-mono text-sm font-normal">{run.kill}</code>
                 </span>
                 <span>{run.chunk}</span>
-                <span className="text-muted">{run.call}</span>
+                <span className="text-muted">{run.job}</span>
               </li>
             ))}
           </ul>

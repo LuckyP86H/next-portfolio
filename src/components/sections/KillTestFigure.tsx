@@ -34,7 +34,7 @@ export default function KillTestFigure() {
         </fieldset>
       </div>
 
-      <ol aria-label="Chunks of one call" className="mt-lg grid grid-cols-4 gap-2xs sm:grid-cols-8">
+      <ol aria-label="Chunks of one job" className="mt-lg grid grid-cols-4 gap-2xs sm:grid-cols-8">
         {Array.from({ length: chunks }, (_, i) => (
           <li key={i} className="min-w-0 text-center text-sm">
             <span className="block font-mono tabular-nums text-muted">{i + 1}</span>

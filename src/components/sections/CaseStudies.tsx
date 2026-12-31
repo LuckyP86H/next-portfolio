@@ -80,7 +80,7 @@ function Newsroom() {
 
 /** The pipeline: kill a worker yourself. */
 function Pipeline() {
-  const { project, study } = lead('celery-call-pipeline');
+  const { project, study } = lead('learning-celery');
 
   return (
     <section className="section" aria-labelledby="case-pipeline-title">
