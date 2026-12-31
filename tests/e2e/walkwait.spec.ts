@@ -9,18 +9,18 @@ const walkWait = (page: Page) =>
   page
     .getByTestId('section-work')
     .getByRole('article')
-    .filter({ has: page.getByRole('heading', { name: 'WalkWaitApp' }) });
+    .filter({ has: page.getByRole('heading', { name: 'Walk or Wait' }) });
 
 /** Before React has taken over the page, a button is visible but pressing it does nothing. */
 async function open(page: Page) {
-  await page.goto(trying('walkwaitapp'));
+  await page.goto(trying('walk-or-wait'));
   const ask = walkWait(page).getByRole('button', { name: 'Ask again' });
   await expect
     .poll(() => ask.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps'))))
     .toBe(true);
 }
 
-test.describe('WalkWaitApp', () => {
+test.describe('Walk or Wait', () => {
   test('asking again can change the answer for the same trip', async ({ page }) => {
     await open(page);
     const app = walkWait(page);
@@ -68,11 +68,11 @@ test.describe('WalkWaitApp', () => {
   });
 });
 
-test.describe('WalkWaitApp without script', () => {
+test.describe('Walk or Wait without script', () => {
   test.use({ javaScriptEnabled: false });
 
   test('still shows a trip and its answer', async ({ page }) => {
-    await page.goto(trying('walkwaitapp'));
+    await page.goto(trying('walk-or-wait'));
     const app = walkWait(page);
     await expect(app.getByText(WALK)).toBeVisible();
     await expect(app).toContainText('5 of 9 draws say walk.');

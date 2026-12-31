@@ -51,3 +51,9 @@ test('without an answer from GitHub, the page stays as it was built', async ({ p
   await asked;
   await expect(demo(page)).toHaveAttribute('href', demoOf(projectById('smart-bookstore'))!);
 });
+
+test('GitHub is asked for forks too, which its search leaves out otherwise', async ({ page }) => {
+  const asked = page.waitForRequest('https://api.github.com/**');
+  await page.goto('/projects/walk-or-wait');
+  expect((await asked).url()).toMatch(/repo:LuckyP86H\/walk-or-wait.*\+fork:true/);
+});

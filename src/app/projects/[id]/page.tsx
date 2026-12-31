@@ -28,7 +28,7 @@ const EXHIBITS: Record<string, { Exhibit: ComponentType; field: string }> = {
   'learning-celery': { Exhibit: dynamic(() => import('@components/work/CrashLab')), field: 'on-band' },
   'smart-bookstore': { Exhibit: dynamic(() => import('@components/work/Bookstore')), field: '' },
   'trivia-game': { Exhibit: dynamic(() => import('@components/work/StackQuiz')), field: '' },
-  walkwaitapp: { Exhibit: dynamic(() => import('@components/work/WalkWait')), field: 'bg-paper-2' },
+  'walk-or-wait': { Exhibit: dynamic(() => import('@components/work/WalkWait')), field: 'bg-paper-2' },
   'ill-hue-minate': { Exhibit: dynamic(() => import('@components/work/HueBulb')), field: 'bg-paper-2' },
 };
 
@@ -57,6 +57,7 @@ export default async function ProjectPage({ params }: Props) {
   const next = projects[(projects.indexOf(project) + 1) % projects.length];
   const Pages = PICTURES[project.id];
   const picture = Pages ? <Pages /> : project.image && <Picture image={project.image} />;
+  const { planned } = project;
   const { Exhibit, field } = EXHIBITS[project.id] ?? {};
 
   return (
@@ -107,6 +108,25 @@ export default async function ProjectPage({ params }: Props) {
           <h2 className="text-exhibit">How it works</h2>
           {project.details && <p className="max-w-[68ch] text-lead">{project.details}</p>}
           {picture && <div className={css.picture}>{picture}</div>}
+        </section>
+      )}
+
+      {planned && (
+        <section className={`wrap section ${css.how} ${project.details || picture ? '!pt-0' : ''}`}>
+          <h2 className="text-exhibit">Planned, not built yet</h2>
+          <div>
+            <p className="max-w-[68ch] text-lead">{planned.about}</p>
+            {planned.parts && (
+              <dl className={`${css.facts} mt-lg`}>
+                {Object.entries(planned.parts).map(([part, names]) => (
+                  <div key={part}>
+                    <dt>{part}</dt>
+                    <dd>{names.join(', ')}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
         </section>
       )}
 

@@ -10,9 +10,9 @@ import { basePath } from '@content/site';
 
 /**
  * Projects used to open on this page, at #project-<id>. Links to those go on to the project's page.
- * The Celery project had another id then, which began with its name.
+ * Two had another id then: the Celery project, whose id began with its name, and Walk or Wait.
  */
-const moved = `var m=/^#project-([a-z-]+)$/.exec(location.hash);if(m)location.replace('${basePath}/projects/'+(/^celery-/.test(m[1])?'learning-celery':m[1]))`;
+const moved = `var m=/^#project-([a-z-]+)$/.exec(location.hash);if(m)location.replace('${basePath}/projects/'+(/^celery-/.test(m[1])?'learning-celery':m[1]==='walkwaitapp'?'walk-or-wait':m[1]))`;
 
 /** Side projects first. Jobs are on the other side of the net. */
 export default function HomePage() {

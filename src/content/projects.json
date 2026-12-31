@@ -191,14 +191,14 @@
     "verified": "2026-12-31"
   },
   {
-    "id": "walkwaitapp",
-    "repo": "walk-wait/WalkWaitApp",
-    "title": "WalkWaitApp",
-    "short": "WalkWait",
+    "id": "walk-or-wait",
+    "repo": "LuckyP86H/walk-or-wait",
+    "title": "Walk or Wait",
+    "short": "Walk/Wait",
     "category": "Backend & Systems",
     "description": "Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.",
     "wont": "pretend the bus is coming. With none due at your stop, you walk, or take a cab if it is far.",
-    "details": "A team app that compared Google’s walking time with a live prediction for the next bus, plus some random padding. Under 20 minutes on foot, the faster option won. At 20 or more it said wait, or cab if the buses were bunched up or none was due at your stop. I worked on the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision itself.",
+    "details": "The code so far is the team app I forked. It compared Google’s walking time with a live prediction for the next bus, plus some random padding. Under 20 minutes on foot, the faster option won. At 20 or more it said wait, or cab if the buses were bunched up or none was due at your stop. I worked on the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision itself.",
     "technologies": [
       "React",
       "Node.js",
@@ -213,10 +213,33 @@
       "Holland Gronau"
     ],
     "image": {
-      "src": "/assets/images/walkwaitapp.webp",
+      "src": "/assets/images/walk-or-wait.webp",
       "alt": "Three phone screens: one says walk, one says wait, one says cab."
     },
-    "verified": "2026-12-29"
+    "verified": "2026-12-31",
+    "planned": {
+      "about": "I want it to help you choose between walking, waiting for transit and driving, beyond the TTC, with live data, a simpler screen and a newer stack. Further out, a better model could replace the random padding.",
+      "parts": {
+        "Transit": [
+          "TTC",
+          "GO Transit",
+          "VIVA"
+        ],
+        "Data": [
+          "Google Maps",
+          "GO Transit Open Data",
+          "TTC BusTime"
+        ],
+        "Stack": [
+          "TypeScript",
+          "Bun",
+          "Vercel",
+          "Google Gemini",
+          "Jev",
+          "LangSmith"
+        ]
+      }
+    }
   },
   {
     "id": "trivia-game",

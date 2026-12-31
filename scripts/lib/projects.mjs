@@ -19,6 +19,10 @@ const FIELDS = {
   description: { must: true, ok: text(140), is: 'one sentence, up to 140 characters' },
   wont: { ok: text(140), is: 'the end of "It won’t …", up to 140 characters' },
   details: { ok: text(700), is: 'one paragraph, up to 700 characters' },
+  planned: {
+    ok: (v) => text(400)(v?.about) && Object.entries(v.parts ?? {}).every(([part, names]) => text(12)(part) && texts(names)),
+    is: 'an "about" of up to 400 characters, and "parts" if you like: lists of names under short headings',
+  },
   technologies: { must: true, ok: texts, is: 'a list of names' },
   team: { ok: texts, is: 'a list of names' },
   liveUrl: { ok: (v) => /^https:\/\/\S+$/.test(v), is: 'an https address' },
@@ -66,10 +70,10 @@ export const missingPictures = (projects) =>
       .filter((path) => !existsSync(file(path)))
   );
 
-/** Repositories by a search, in one request. Everything asked for is public, so a token only raises the rate limit. */
+/** Repositories by a search, in one request. The search leaves forks out unless it is told. Everything asked for is public, so a token only raises the rate limit. */
 export async function search(query) {
   const ask = (headers) =>
-    fetch(`https://api.github.com/search/repositories?q=${query}&per_page=100`, {
+    fetch(`https://api.github.com/search/repositories?q=${query}+fork:true&per_page=100`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-sync', ...headers },
       signal: AbortSignal.timeout(10_000),
     });

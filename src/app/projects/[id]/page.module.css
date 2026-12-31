@@ -52,6 +52,10 @@ article:has([data-picked]) .cover {
   color: var(--color-court-muted);
 }
 
+.how .facts dt {
+  color: var(--color-muted);
+}
+
 .facts dd {
   font-family: var(--font-mono);
 }

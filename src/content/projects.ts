@@ -25,6 +25,8 @@ export interface Project {
   wont?: string;
   /** One paragraph on how it works. */
   details?: string;
+  /** What comes next. The page says that none of it is built yet, so what is built moves out of here. */
+  planned?: { about: string; parts?: Record<string, string[]> };
   technologies: string[];
   /** Everyone else who built it, as the repository credits them. */
   team?: string[];
@@ -36,7 +38,7 @@ export interface Project {
   verified?: string;
 }
 
-export const projects: Project[] = data;
+export const projects = data as Project[];
 
 export const codeOf = ({ repo }: Project) => `https://github.com/${repo}`;
 

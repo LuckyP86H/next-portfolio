@@ -41,13 +41,15 @@ field is optional, and later edits to it arrive here the same way.
   "description": "One sentence on what it does.",
   "wont": "finish this sentence: a limit the project keeps.",
   "details": "One paragraph on how it works.",
+  "planned": { "about": "What comes next.", "parts": { "Stack": ["Bun", "Hono"] } },
   "technologies": ["TypeScript", "Hono", "D1"]
 }
 ```
 
 What is missing is taken from GitHub: the repository's name and description, and the tools in its
-`package.json`, `pyproject.toml` or `requirements.txt`. A project without `wont` or `details` has a
-shorter page.
+`package.json`, `pyproject.toml` or `requirements.txt`. A project without `wont`, `details`
+or `planned` has a shorter page. What is `planned` is shown as not built yet, and does not count in the
+kit bag.
 
 | Part of a project      | Where it comes from                                                         |
 | ---------------------- | --------------------------------------------------------------------------- |

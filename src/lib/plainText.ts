@@ -67,6 +67,7 @@ export function plainText() {
           `  ${p.title}`,
           wrap(p.description, '    '),
           ...(p.wont ? [wrap(`It won’t ${p.wont}`, '    ')] : []),
+          ...(p.planned ? [wrap(`Planned, not built yet: ${p.planned.about}`, '    ')] : []),
           ...(demoOf(p) ? [`    Live demo  ${demoOf(p)}`] : []),
           `    Details    ${home}/projects/${p.id}`,
         ].join('\n')

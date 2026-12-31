@@ -96,11 +96,11 @@ const stripes = (
 );
 
 /**
- * WalkWaitApp's decision as something to push around: the time on foot, the time by bus and the
+ * Walk or Wait's decision as something to push around: the time on foot, the time by bus and the
  * padding the app added at random, on one scale of minutes beside the answer it gave.
  */
 export default function WalkWait() {
-  const project = projectById('walkwaitapp');
+  const project = projectById('walk-or-wait');
   const team = project.team ?? [];
   const [trip, setTrip] = useState(START);
   /** Every draw for this trip. The last one is on show. */
@@ -167,6 +167,10 @@ export default function WalkWait() {
           </OnTheHomePage>
           The bus feed it read is gone, so its decision runs here, on minutes you set. It padded the bus time
           by a random 1 to 25%, so asking twice can change the answer.
+          <OnTheHomePage>
+            {' '}
+            I forked it to add GO Transit, VIVA and driving. None of that is built yet.
+          </OnTheHomePage>
         </p>
       }
       credit={`With ${team.slice(0, -1).join(', ')} and ${team[team.length - 1]}. I did the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision.`}

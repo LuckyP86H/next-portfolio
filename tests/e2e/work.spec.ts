@@ -61,15 +61,15 @@ test('the bookstore holds back another book and lets the right one through', asy
 
 test('an address puts one project on the stage, and a reload keeps the one picked since', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open(page, trying('walkwaitapp'));
+  await open(page, trying('walk-or-wait'));
   const tab = (name: string) => page.getByRole('tab', { name });
-  await expect(tab('ask WalkWait')).toHaveAttribute('aria-selected', 'true');
-  await expect(tab('ask WalkWait')).toBeInViewport({ ratio: 1 });
+  await expect(tab('ask Walk/Wait')).toHaveAttribute('aria-selected', 'true');
+  await expect(tab('ask Walk/Wait')).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('tabpanel')).toHaveCount(1);
-  await expect(page.getByRole('tabpanel', { name: 'ask WalkWait' })).toBeVisible();
+  await expect(page.getByRole('tabpanel', { name: 'ask Walk/Wait' })).toBeVisible();
 
   // The arrows go around, and focus goes with them.
-  await tab('ask WalkWait').focus();
+  await tab('ask Walk/Wait').focus();
   await page.keyboard.press('ArrowRight');
   await expect(tab('play Quiz')).toBeFocused();
   await expect(page).toHaveURL(/\/$/);

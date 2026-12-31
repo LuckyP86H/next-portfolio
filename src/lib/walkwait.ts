@@ -1,5 +1,5 @@
 /**
- * The decision of WalkWaitApp, as it stands in controllers/appController.js of the 2019 repository,
+ * The decision of Walk or Wait, as it stands in controllers/appController.js of the repository,
  * and the three sentences it answered with. All times are whole minutes.
  */
 

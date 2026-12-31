@@ -6,7 +6,7 @@ export const exhibits = [
   { id: 'news-fit-to-scrape', verb: 'read' },
   { id: 'learning-celery', verb: 'crash' },
   { id: 'smart-bookstore', verb: 'fool' },
-  { id: 'walkwaitapp', verb: 'ask' },
+  { id: 'walk-or-wait', verb: 'ask' },
   { id: 'trivia-game', verb: 'play' },
   { id: 'ill-hue-minate', verb: 'paint' },
 ] as const;

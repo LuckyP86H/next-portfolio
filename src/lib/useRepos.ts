@@ -11,8 +11,9 @@ const listeners = new Set<() => void>();
 async function ask() {
   asked = true;
   try {
+    // The search leaves forks out unless it is told.
     const query = Object.keys(BAKED).map((name) => `repo:${name}`).join('+');
-    const answer = await fetch(`https://api.github.com/search/repositories?q=${query}&per_page=100`, {
+    const answer = await fetch(`https://api.github.com/search/repositories?q=${query}+fork:true&per_page=100`, {
       signal: AbortSignal.timeout(10_000),
       referrerPolicy: 'no-referrer',
     });

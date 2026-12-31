@@ -111,9 +111,23 @@ test('links to the old project windows still arrive', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Paul Xu, home page' })).toBeVisible();
 });
 
-test('the old link to a renamed project arrives at its new page', async ({ page }) => {
+test('the old links to renamed projects arrive at their new pages', async ({ page }) => {
   await page.goto('/#project-celery-call-pipeline');
   await expect(page).toHaveURL(/\/projects\/learning-celery$/);
+  await page.goto('/#project-walkwaitapp');
+  await expect(page).toHaveURL(/\/projects\/walk-or-wait$/);
+});
+
+test('plans are shown as plans, apart from what a project is built with', async ({ page }) => {
+  await page.goto('/projects/walk-or-wait');
+  const planned = page.locator('section', { has: page.getByRole('heading', { name: 'Planned, not built yet' }) });
+  await expect(planned).toContainText('GO Transit');
+  await expect(planned).toContainText('TypeScript');
+  await expect(page.locator('dl').first()).not.toContainText('TypeScript');
+  await expect(page.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/LuckyP86H/walk-or-wait'
+  );
 });
 
 for (const width of [320, 360, 768]) {

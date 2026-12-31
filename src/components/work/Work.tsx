@@ -18,7 +18,7 @@ const EXHIBITS: Record<(typeof exhibits)[number]['id'], [ComponentType, ground?:
   'news-fit-to-scrape': [Newsroom],
   'learning-celery': [CrashLab, 'on-band'],
   'smart-bookstore': [Bookstore],
-  walkwaitapp: [WalkWait],
+  'walk-or-wait': [WalkWait],
   'trivia-game': [StackQuiz],
   'ill-hue-minate': [HueBulb],
 };

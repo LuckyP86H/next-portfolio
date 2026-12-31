@@ -8,7 +8,7 @@
  * What an entry says comes from the first of these that has it:
  *
  *   1. portfolio.json at the root of the repository. Any of: title, short, category, description, wont,
- *      details, technologies, team. It is written with the project, so it is right from the start.
+ *      details, planned, technologies, team. It is written with the project, so it is right from the start.
  *   2. The entry that is here already. Running this again only brings in what portfolio.json changed.
  *   3. GitHub: the repository's name, description and topics, and the tools in its manifest.
  *
@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { faults, file, fileIn, load, save, search } from './lib/projects.mjs';
 
 const OWNER = 'LuckyP86H';
-const FROM_REPO = ['title', 'short', 'category', 'description', 'wont', 'details', 'technologies', 'team'];
+const FROM_REPO = ['title', 'short', 'category', 'description', 'wont', 'details', 'planned', 'technologies', 'team'];
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--summary');
@@ -62,7 +62,7 @@ const titleOf = (name) => name.replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toU
 const sentence = (words) => words.trim().replace(/^./, (c) => c.toUpperCase()).replace(/[^.!?]$/, '$&.');
 const pick = (from, fields) => Object.fromEntries(fields.filter((key) => from[key] !== undefined).map((key) => [key, from[key]]));
 
-const repos = await search(args.length ? args.map((name) => `repo:${name}`).join('+') : `user:${OWNER}+topic:portfolio+fork:true`);
+const repos = await search(args.length ? args.map((name) => `repo:${name}`).join('+') : `user:${OWNER}+topic:portfolio`);
 let failed = false;
 for (const name of args) {
   if (!repos.some((repo) => repo.full_name.toLowerCase() === name.toLowerCase())) {
