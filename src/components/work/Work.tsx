@@ -23,28 +23,43 @@ const EXHIBITS: Record<(typeof exhibits)[number]['id'], [ComponentType, ground?:
   'ill-hue-minate': [HueBulb],
 };
 
-/** The tab that was asked for: by the address, or else by what this entry in the history remembers. */
+/** The tab last used in this visit, for Back and for a reload. Storage can be switched off. */
+const KEPT = 'tried';
+const kept = () => {
+  try {
+    return sessionStorage.getItem(KEPT);
+  } catch {
+    return null;
+  }
+};
+
+/** The tab to show: the one in the address, or else the one last used. */
 const asked = () => {
-  const anchor = window.location.hash.slice(1) || window.history.state?.tab;
-  return exhibits.findIndex(({ id }) => anchor === exhibitAnchor(id));
+  const at = (anchor: string | null) => exhibits.findIndex(({ id }) => anchor === exhibitAnchor(id));
+  const i = at(window.location.hash.slice(1));
+  return i < 0 ? at(kept()) : i;
 };
 
 /**
- * Remembers a tab for Back and for a reload, and takes the address off the entry. With one there,
- * Safari can go to it on Back, and not to where the visitor was.
+ * Keeps a tab, and takes the address off the entry in the history. With one there, Safari can go to
+ * it on Back, and not to where the visitor was.
  */
-const remember = (i: number) => {
+const keep = (i: number) => {
+  try {
+    sessionStorage.setItem(KEPT, exhibitAnchor(exhibits[i].id));
+  } catch {}
   const { history, location } = window;
-  history.replaceState({ ...history.state, tab: exhibitAnchor(exhibits[i].id) }, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
 };
 
-/** Someone who comes for one of them sees that one at once, and not when React gets here. */
+/** The same choice as asked() makes, for the moment the page is there and React is not. */
 const early =
-  `(function(t){if(!t||t.getAttribute('role')!=='tab')return;` +
+  `(function(k){try{k=sessionStorage.getItem('${KEPT}')}catch(e){}` +
+  `var t=[location.hash.slice(1),k].map(function(id){return document.getElementById(id)})` +
+  `.filter(function(e){return e&&e.getAttribute('role')==='tab'})[0];if(!t)return;` +
   `document.querySelectorAll('[role="tab"]').forEach(function(e){e.setAttribute('aria-selected',e===t)});` +
   `document.querySelectorAll('[role="tabpanel"]').forEach(function(e){` +
-  `e.toggleAttribute('data-off',e.getAttribute('aria-labelledby')!==t.id)})})` +
-  `(document.getElementById(location.hash.slice(1)||(history.state||{}).tab))`;
+  `e.toggleAttribute('data-off',e.getAttribute('aria-labelledby')!==t.id)})})()`;
 
 /**
  * One stage for every project that can be tried, so the page stays as long as it is however many
@@ -69,7 +84,7 @@ export default function Work() {
 
   const pick = (i: number) => {
     setShown(i);
-    remember(i);
+    keep(i);
   };
 
   const onKey = (event: KeyboardEvent) => {
@@ -96,7 +111,7 @@ export default function Work() {
         <div
           className={css.stage}
           // A link in it leads away, and Back has to find the way here again.
-          onClick={({ target }) => (target as Element).closest('a') && remember(shown)}
+          onClick={({ target }) => (target as Element).closest('a') && keep(shown)}
         >
           <div ref={tabs} role="tablist" aria-labelledby="try-title" className={`needs-js ${css.tabs}`} onKeyDown={onKey}>
             {exhibits.map(({ id, verb }, i) => {
