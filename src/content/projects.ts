@@ -374,7 +374,7 @@ export function publicView(state: RoomState): PublicRoom {
     short: 'WalkWait',
     description: 'Stand at a Toronto bus stop and it tells you to walk, wait or call a cab.',
     details:
-      'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random 1 to 25% and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. Over 20 minutes it said wait, or cab if the buses were bunched up or none was due at your stop. The README sketches an integral over the waiting time; the code never got that far. I worked on the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision itself.',
+      'A team app from 2019, built with React, Express and MySQL. It compared Google’s walking time with a live prediction for the next bus, padded by a random 1 to 25% and a minute or two at rush hour. Under 20 minutes on foot, the faster option won. At 20 or more it said wait, or cab if the buses were bunched up or none was due at your stop. The README sketches an integral over the waiting time; the code never got that far. I worked on the import of routes and stops, the favourites and the navigation bar. Teammates wrote the decision itself.',
     wont: 'pretend the bus is coming. With none due at your stop, you walk, or take a cab if it is far.',
     years: [2019, 2019],
     team: ['Sharon Chien', 'Quang Chieu Nguyen', 'Holland Gronau'],
@@ -405,7 +405,7 @@ const travelMode = getTravelMode(walkTimeCondition, busTimeCondition, busBunchCo
     short: 'Quiz',
     description: 'Twenty seconds a question on backend and data tools. What you miss comes back.',
     details:
-      'Five questions, twenty seconds each. The bank holds 46 on nine topics, from Python and queues to statistics and LLMs. The rules are a pure TypeScript engine with no Vue in it, so running out of time is an ordinary state change that a test can check without a browser. The date picks the daily five, so everyone gets the same ones without a server. Questions you miss come back later, spaced further apart each time you get them right. The leaderboard shares the engine’s scoring rules and turns away scores that do not fit the number of right answers.',
+      'The full game asks five questions a day, twenty seconds each, and ten at a time for practice. Its bank holds 46 on nine topics, from Python and queues to statistics and LLMs. The rules are a pure TypeScript engine with no Vue in it, so running out of time is an ordinary state change that a test can check without a browser. The date picks the daily five, so everyone gets the same ones without a server. Questions you miss come back later, spaced further apart each time you get them right. The leaderboard shares the engine’s scoring rules and turns away scores that do not fit the number of right answers.',
     wont: 'freeze when time runs out. The 2019 one did.',
     years: [2019, 2026],
     technologies: ['Vue 3', 'TypeScript', 'Pinia', 'Hono', 'Cloudflare Workers', 'D1'],
