@@ -2,6 +2,8 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 import { projectById, projectPath } from '@content/projects';
+import { demoOf } from '@lib/github';
+import { useRepos } from '@lib/useRepos';
 
 /** True on a project's own page, which already shows its name and its links. */
 const OwnPage = createContext(false);
@@ -23,11 +25,13 @@ export function ExhibitHeading({ children }: { children: ReactNode }) {
 
 /** The project's page, its code and its live demo, in the same words under every exhibit. */
 function Links({ id }: { id: string }) {
-  const { title, githubUrl, liveUrl } = projectById(id);
+  const project = projectById(id);
+  const { title, githubUrl } = project;
+  const demo = demoOf(project, useRepos());
   const links = [
     { text: 'Details', href: projectPath(id), label: `Details of ${title}` },
     { text: 'Code', href: githubUrl, label: `Code of ${title}`, out: true },
-    ...(liveUrl ? [{ text: 'Live demo', href: liveUrl, label: `Live demo of ${title}`, out: true }] : []),
+    ...(demo ? [{ text: 'Live demo', href: demo, label: `Live demo of ${title}`, out: true }] : []),
   ];
   return (
     <ul className="mt-md flex flex-wrap gap-x-lg lg:col-span-4 lg:mt-sm print:hidden">

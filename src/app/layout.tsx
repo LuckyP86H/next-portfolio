@@ -7,19 +7,19 @@ import Footer from '@components/layout/Footer';
 import { home, site, siteUrl } from '@content/site';
 import { THEMES, themeInitScript } from '@lib/theme';
 
-// One typeface in two files: the heavy, casual mono for headings, and an even text face that turns
-// mono for code through its MONO axis (see the base styles in globals.css).
-const display = localFont({
-  src: '../fonts/recursive-display.woff2',
-  weight: '900',
-  variable: '--font-recursive-display',
+// The mono sets the headings, the commands and the data, and the sans sets everything else.
+const mono = localFont({
+  src: '../fonts/jetbrains-mono.woff2',
+  weight: '100 800',
+  variable: '--font-jetbrains-mono',
   display: 'swap',
+  adjustFontFallback: false,
 });
 
-const text = localFont({
-  src: '../fonts/recursive-text.woff2',
-  weight: '400 700',
-  variable: '--font-recursive-text',
+const sans = localFont({
+  src: '../fonts/ibm-plex-sans.woff2',
+  weight: '100 700',
+  variable: '--font-plex-sans',
   display: 'swap',
 });
 
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The theme script sets data-theme before React loads, hence the suppressed warning.
     <html
       lang="en"
-      className={`${display.variable} ${text.variable}`}
+      className={`${mono.variable} ${sans.variable}`}
       suppressHydrationWarning
     >
       <head>

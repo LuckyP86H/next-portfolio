@@ -2,7 +2,7 @@
 export default function Net() {
   return (
     <div className="on-court print:hidden">
-      <p className="border-t-bar border-court bg-court-ink py-xs font-semibold text-court">
+      <p className="border-t-bar border-court bg-tape py-xs font-semibold text-court">
         <span className="wrap block">Side projects end at the net. The day job is on the other side.</span>
       </p>
       <svg aria-hidden className="block h-24 w-full" focusable="false">

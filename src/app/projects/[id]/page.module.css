@@ -25,52 +25,44 @@ article:has([data-picked]) .cover {
   view-transition-name: none;
 }
 
-.see {
+.links {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md) var(--space-lg);
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
 }
 
-.see p {
+/* What there is to know at a glance, set like the head of a data sheet. */
+.facts {
+  display: grid;
+  align-content: start;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-md);
+  padding-block: var(--space-xs);
+  border-top: var(--rule-hair) solid color-mix(in oklab, currentColor 28%, transparent);
+}
+
+.facts dt {
   color: var(--color-court-muted);
 }
 
-.block {
+.facts dd {
+  font-family: var(--font-mono);
+}
+
+.how {
   display: grid;
-  gap: var(--space-xs) var(--space-xl);
+  gap: var(--space-md) var(--space-lg);
 }
 
-/* Prose keeps to a readable line. Code and lists of runs may use the whole column. */
-.block > div > :is(p, ol, dl) {
-  max-width: 68ch;
-}
-
-.block + .block {
-  margin-top: var(--space-xl);
-  padding-top: var(--space-xl);
-  border-top: var(--rule-hair) solid var(--color-rule);
-}
-
-.block h2 {
-  font-size: var(--text-title);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.runs li {
-  display: grid;
-  gap: var(--space-2xs) var(--space-md);
-  padding-block: var(--space-xs);
-}
-
-.runs li + li {
-  border-top: var(--rule-hair) solid var(--color-rule);
-}
-
-.runs li:first-child {
-  padding-top: 0;
+.picture {
+  margin-top: var(--space-lg);
 }
 
 .next {
@@ -92,8 +84,7 @@ article:has([data-picked]) .cover {
 }
 
 .next span {
-  font: 900 var(--text-exhibit) / 1.12 var(--font-display);
-  font-variation-settings: 'CASL' 1;
+  font: 700 var(--text-exhibit) / 1.12 var(--font-display);
   letter-spacing: -0.045em;
   text-wrap: balance;
   text-decoration: underline;
@@ -109,24 +100,9 @@ article:has([data-picked]) .cover {
   outline: var(--rule-court) solid var(--color-accent);
 }
 
-@media (min-width: 40rem) {
-  .runs li {
-    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-/* In a grid a heading does not stay on the same sheet as what follows it. */
 @media print {
   .cover {
     display: none;
-  }
-
-  .block {
-    display: block;
-  }
-
-  .block > * + * {
-    margin-top: var(--space-sm);
   }
 }
 
@@ -134,14 +110,14 @@ article:has([data-picked]) .cover {
    columns and eight, where the front page and the exhibits have twelve. */
 @media (min-width: 60rem) {
   .summary,
-  .block {
+  .how {
     grid-template-columns: calc((100% - 2 * var(--space-lg)) / 3) minmax(0, 1fr);
     column-gap: var(--space-lg);
   }
 
   .summary {
     grid-template-rows: auto auto 1fr;
-    padding-block: var(--space-2xl) var(--space-3xl);
+    padding-block: var(--space-2xl);
   }
 
   .summary h1 {
@@ -149,14 +125,14 @@ article:has([data-picked]) .cover {
     margin-bottom: var(--space-md);
   }
 
-  /* The words may run on beside the years and the buttons. */
+  /* The words may run on beside the facts. */
   .lead {
     grid-row: 2 / 4;
   }
 
-  .see {
+  .facts,
+  .picture {
     grid-column: 2;
-    align-self: start;
   }
 
   .next {

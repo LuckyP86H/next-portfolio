@@ -4,7 +4,7 @@ import type { Project } from '@content/projects';
 export default function Wont({ project, className = '' }: { project: Project; className?: string }) {
   return (
     <p className={className}>
-      <b className="font-display font-black tracking-tight [font-variation-settings:'CASL'_1]">It won’t</b>{' '}
+      <b className="font-display text-[0.94em] font-bold tracking-tight">It won’t</b>{' '}
       {project.wont}
     </p>
   );

@@ -2,7 +2,7 @@ import { conferences, experience } from '@content/experience';
 import { site } from '@content/site';
 
 const ROW =
-  'grid gap-x-lg gap-y-xs border-t border-rule py-lg lg:grid-cols-12 lg:items-baseline [&_h3]:[font-variation-settings:"CASL"_0]';
+  'grid gap-x-lg gap-y-xs border-t border-rule py-lg lg:grid-cols-12 lg:items-baseline';
 
 /** Jobs, on the other side of the net from the side projects. Nothing here links across. */
 export default function ExperiencePanel() {

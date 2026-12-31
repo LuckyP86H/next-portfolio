@@ -134,7 +134,7 @@ export default function Bookstore() {
             <div role="status" className={css.verdict}>
               <p
                 ref={verdict}
-                className={`w-fit origin-bottom-left font-display text-exhibit ${linked ? '' : 'text-error'}`}
+                className={`w-fit origin-bottom-left font-display text-exhibit font-bold ${linked ? '' : 'text-error'}`}
               >
                 {linked ? 'Linked' : 'Held back'}
               </p>

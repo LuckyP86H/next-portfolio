@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { projects } from '../../src/content/projects';
 import { shots } from '../../src/content/shots';
+import { test } from './ready';
 
 const PUBLIC = 'https://next-portfolio.paulxu155.workers.dev/';
 

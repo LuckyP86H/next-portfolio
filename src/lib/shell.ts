@@ -1,6 +1,6 @@
 import { projects } from '@content/projects';
 import { shots } from '@content/shots';
-import { THEMES, type Theme } from '@lib/theme';
+import { THEMES, type Choice } from '@lib/theme';
 
 /** What a typed line asks the page to do. */
 export type Command =
@@ -8,7 +8,7 @@ export type Command =
   | { do: 'say'; text: string }
   | { do: 'list' }
   | { do: 'open'; id: string }
-  | { do: 'theme'; theme: Theme }
+  | { do: 'theme'; theme: Choice }
   | { do: 'email' }
   | { do: 'curl' };
 
@@ -66,10 +66,11 @@ export function read(line: string): Command | null {
       return { do: 'say', text: 'Not on this court. The umpire has root.' };
     case 'theme': {
       const name = plain(argument);
+      if (name && 'system'.startsWith(name)) return { do: 'theme', theme: 'system' };
       const theme = name ? THEMES.find((t) => plain(t.label).startsWith(name)) : undefined;
       return theme
         ? { do: 'theme', theme: theme.value }
-        : { do: 'say', text: 'theme light, theme dark or theme eye' };
+        : { do: 'say', text: 'theme light, theme dark, theme eye or theme system' };
     }
     case 'open':
     case 'cd':

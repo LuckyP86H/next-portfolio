@@ -1,4 +1,12 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
+
+/** Every page asks GitHub about the projects. Here GitHub has nothing to add to what the site was built with. */
+export const test = base.extend({
+  context: async ({ context }, use) => {
+    await context.route('https://api.github.com/**', (route) => route.fulfill({ json: { items: [] } }));
+    await use(context);
+  },
+});
 
 /** As much of React's own bookkeeping as is read here. */
 type Fiber = { return?: Fiber; stateNode: { current: { memoizedState: { isDehydrated: boolean } } } };

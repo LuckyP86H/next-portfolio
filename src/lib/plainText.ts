@@ -5,6 +5,7 @@ import { shots } from '@content/shots';
 import { home, site } from '@content/site';
 import { alsoPacked, kitBag } from '@content/skills';
 import { COURT, strobe, type Flight } from '@lib/flight';
+import { demoOf } from '@lib/github';
 
 /** Columns, and columns to the metre. A character is twice as tall as it is wide. */
 const WIDTH = 72;
@@ -66,7 +67,7 @@ export function plainText() {
           `  ${p.title}, ${yearsOf(p)}`,
           wrap(p.description, '    '),
           wrap(`It won’t ${p.wont}`, '    '),
-          ...(p.liveUrl ? [`    Live demo  ${p.liveUrl}`] : []),
+          ...(demoOf(p) ? [`    Live demo  ${demoOf(p)}`] : []),
           `    Details    ${home}/projects/${p.id}`,
         ].join('\n')
       )

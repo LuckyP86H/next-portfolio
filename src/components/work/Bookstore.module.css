@@ -48,8 +48,7 @@
   overflow: hidden;
   font-family: var(--font-display);
   font-size: max(1rem, min(var(--size), 100cqw / var(--longest)));
-  font-variation-settings: 'CASL' 1;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.14;
 }

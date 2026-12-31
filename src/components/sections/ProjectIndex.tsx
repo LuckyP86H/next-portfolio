@@ -5,7 +5,9 @@ import Cover from '@components/ui/Cover';
 import Wont from '@components/ui/Wont';
 import { exhibitAnchor, exhibits } from '@content/exhibits';
 import { projectCategories, projectPath, projects, yearsOf } from '@content/projects';
+import { demoOf } from '@lib/github';
 import { useGlide, useMark } from '@lib/motion';
+import { useRepos } from '@lib/useRepos';
 import { capital, spell } from '@lib/words';
 import css from './ProjectIndex.module.css';
 
@@ -27,6 +29,7 @@ export default function ProjectIndex() {
   const buttons = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const matching = inCategory(filter);
+  const repos = useRepos();
 
   useMark(buttons, '[aria-pressed="true"]');
   const hold = useGlide(list);
@@ -74,6 +77,7 @@ export default function ProjectIndex() {
         <ul ref={list} className={css.list}>
           {matching.map((project) => {
             const verb = verbs.get(project.id);
+            const demo = demoOf(project, repos);
             return (
               <li key={project.id} data-picked={project.id === picked || undefined} className={css.entry}>
                 {/* In a box of its own: Firefox sizes a subgrid row by a loaded cover's own
@@ -108,9 +112,9 @@ export default function ProjectIndex() {
                         <span>{capital(verb)} it</span>
                       </a>
                     )}
-                    {project.liveUrl && (
+                    {demo && (
                       <a
-                        href={project.liveUrl}
+                        href={demo}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="link target"

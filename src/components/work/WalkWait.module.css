@@ -11,6 +11,17 @@
   gap: var(--space-lg);
 }
 
+/* The same three, under the lights of the other themes. */
+:global([data-theme='dark']) .app {
+  --cab: var(--color-accent);
+}
+
+:global([data-theme='eye']) .app {
+  --walk: oklch(42% 0.08 138);
+  --wait: oklch(43% 0.14 30);
+  --cab: var(--color-accent);
+}
+
 .chart {
   --bar: 56px;
   --between: 26px;
@@ -390,8 +401,7 @@
 .word {
   font-family: var(--font-display);
   font-size: min(44cqi, 11rem);
-  font-variation-settings: 'CASL' 1;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1;
   transform-origin: 0 100%;

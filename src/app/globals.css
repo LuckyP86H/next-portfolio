@@ -24,13 +24,13 @@
     caret-color: var(--color-ink);
   }
 
-  /* The text face turns mono through its MONO axis, so code needs no second file. */
   code,
   pre,
   kbd,
   .font-mono {
     font-family: var(--font-mono);
-    font-variation-settings: 'MONO' 1;
+    /* It would draw != and -> as one sign each. */
+    font-variant-ligatures: none;
   }
 
   h1,
@@ -40,8 +40,7 @@
     overflow-wrap: break-word;
     text-wrap: balance;
     font-family: var(--font-display);
-    font-variation-settings: 'CASL' 1;
-    font-weight: 900;
+    font-weight: 700;
     letter-spacing: -0.045em;
     line-height: 1.08;
   }
@@ -54,7 +53,7 @@
     font-size: var(--text-section);
   }
 
-  /* The heavy face closes up at small sizes, so the smaller the heading, the looser it is set. */
+  /* A mono face looks loose when it is large, so the smaller the heading, the less it is closed up. */
   h3 {
     font-size: var(--text-title);
     letter-spacing: -0.02em;
@@ -255,6 +254,14 @@
   .segmented label:has(input:focus-visible) {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
+  }
+
+  /* On the narrowest phones the name, four themes and the menu share 320px. */
+  @media (max-width: 24rem) {
+    header .segmented input + span {
+      min-width: 36px;
+      padding-inline: 0;
+    }
   }
 
   /* Where the reader is. The line slides along the header as the sections go by (lib/motion.ts). */

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { open } from './ready';
+import { expect, type Page } from '@playwright/test';
+import { open, test } from './ready';
 
 const court = async (page: Page) => {
   await open(page);

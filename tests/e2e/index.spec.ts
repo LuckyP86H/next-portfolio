@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { exhibitAnchor, exhibits } from '../../src/content/exhibits';
 import { projectById, projectPath, projects } from '../../src/content/projects';
-import { open } from './ready';
+import { demoOf } from '../../src/lib/github';
+import { open, test } from './ready';
 
 const section = (page: Page) => page.getByTestId('section-projects');
 const lines = (page: Page) => section(page).getByRole('listitem');
@@ -15,14 +16,16 @@ const FILTERS = { AI: 'AI & Agents', Games: 'Games', Backend: 'Backend & Systems
 test('lists every project in order, with its page, its limit and its links', async ({ page }) => {
   await open(page);
   await expect(titles(page)).toHaveText(projects.map(({ title }) => title));
-  for (const [i, { id, title, description, wont, githubUrl, liveUrl }] of projects.entries()) {
+  for (const [i, project] of projects.entries()) {
+    const { id, title, description, wont, githubUrl } = project;
     const line = lines(page).nth(i);
     await expect(line.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', projectPath(id));
     await expect(line).toContainText(description);
     await expect(line).toContainText(`It won’t ${wont}`);
     await expect(line.getByRole('link', { name: `Code of ${title}` })).toHaveAttribute('href', githubUrl);
     const demo = line.getByRole('link', { name: `Live demo of ${title}` });
-    if (liveUrl) await expect(demo).toHaveAttribute('href', liveUrl);
+    const live = demoOf(project);
+    if (live) await expect(demo).toHaveAttribute('href', live);
     else await expect(demo).toHaveCount(0);
   }
 });

@@ -16,22 +16,22 @@
   --color-court-2: oklch(35.5% 0.075 163);
   --color-court-ink: oklch(99% 0.004 160);
   --color-court-muted: oklch(87% 0.03 163);
+  --color-tape: oklch(99% 0.004 160);
   --color-accent: oklch(90% 0.16 98);
   --color-accent-2: oklch(85% 0.16 95);
   --color-accent-ink: oklch(24% 0.03 170);
   --color-band: oklch(27% 0.04 168);
   --color-band-ink: oklch(97% 0.006 160);
   --color-band-muted: oklch(82% 0.02 163);
-  --color-code: oklch(43% 0.09 155);
   --color-block: oklch(41% 0.085 163);
   --color-focus: oklch(41% 0.085 163);
   --color-error: oklch(49% 0.19 27);
 
-  /* Recursive, by Arrow Type: one typeface that is both a mono and a sans. The files in
-     src/fonts are cut down to the letters and styles used here, and loaded in layout.tsx. */
-  --font-display: var(--font-recursive-display), ui-monospace, monospace;
-  --font-body: var(--font-recursive-text), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-recursive-text), ui-monospace, monospace;
+  /* JetBrains Mono, the face of a code editor, for headings, commands and data. IBM Plex Sans, drawn
+     for an engineering company, for everything that is read. Both are in src/fonts. */
+  --font-display: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-body: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   --text-sm: 0.875rem;
   --text-md: 1.0625rem;
@@ -56,7 +56,7 @@
   --gutter: 48px;
   --section-gap: 104px;
 
-  --radius: 6px;
+  --radius: 4px;
   --rule-hair: 1px;
   --rule-bar: 2px;
   /* A court line is 40 mm wide, which is 4px at the scale of the opening on a laptop. */
@@ -85,13 +85,13 @@
   --color-court-2: oklch(28% 0.052 164);
   --color-court-ink: oklch(96% 0.008 160);
   --color-court-muted: oklch(82% 0.03 163);
+  --color-tape: oklch(80% 0.02 163);
   --color-accent: oklch(88% 0.15 98);
   --color-accent-2: oklch(93% 0.13 99);
   --color-accent-ink: oklch(22% 0.022 168);
   --color-band: oklch(17.5% 0.018 168);
   --color-band-ink: oklch(95% 0.008 160);
   --color-band-muted: oklch(77% 0.02 162);
-  --color-code: oklch(84% 0.11 150);
   --color-block: oklch(66% 0.09 163);
   --color-focus: oklch(88% 0.15 98);
   --color-error: oklch(78% 0.115 27);
@@ -114,19 +114,19 @@
   --color-court-2: oklch(37.5% 0.053 125);
   --color-court-ink: oklch(95% 0.032 86);
   --color-court-muted: oklch(86% 0.045 90);
+  --color-tape: oklch(95% 0.032 86);
   --color-accent: oklch(84% 0.12 86);
   --color-accent-2: oklch(79% 0.12 82);
   --color-accent-ink: oklch(27% 0.035 55);
   --color-band: oklch(31% 0.03 55);
   --color-band-ink: oklch(92% 0.038 82);
   --color-band-muted: oklch(80% 0.045 75);
-  --color-code: oklch(41% 0.085 115);
   --color-block: oklch(42% 0.058 125);
   --color-focus: oklch(42% 0.058 125);
   --color-error: oklch(45% 0.15 30);
 
   --filter-cover: sepia(0.45) saturate(1.1);
-  --filter-picture: sepia(0.3) saturate(1.05);
+  --filter-picture: sepia(0.35) brightness(0.92);
 }
 
 @media (max-width: 60rem) {

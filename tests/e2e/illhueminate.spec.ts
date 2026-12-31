@@ -1,5 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { openEarly } from './ready';
+import { expect, type Page } from '@playwright/test';
+import { openEarly, test } from './ready';
 
 const exhibit = (page: Page) => page.getByRole('article').filter({ hasText: 'illHUEminate' });
 const swatch = (page: Page, name: string) => exhibit(page).getByRole('radio', { name, exact: true });

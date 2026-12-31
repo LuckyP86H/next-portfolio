@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './ready';
 
 const WALK = 'Based on our math, your feet are the best option.';
 const WAIT =

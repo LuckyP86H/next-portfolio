@@ -65,7 +65,6 @@
 
 .sheet .total {
   font: 600 var(--text-md) / 1 var(--font-mono);
-  font-variation-settings: 'MONO' 1;
   text-align: right;
 }
 

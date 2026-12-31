@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { site } from '../../src/content/site';
-import { openEarly } from './ready';
+import { openEarly, test } from './ready';
 
 // On a slow connection the page can be read and used well before its scripts are there.
 test.describe('Before the scripts arrive', () => {

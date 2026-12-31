@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { codeUrl, projects, promiseOf } from '../../src/content/projects';
-import { open } from './ready';
+import { expect } from '@playwright/test';
+import { projects } from '../../src/content/projects';
+import { open, test } from './ready';
 
 const HOME = 'https://next-portfolio.paulxu155.workers.dev';
 
@@ -22,28 +22,18 @@ test('every project has a page, a description of its own and a picture for shari
   expect(titles.size).toBe(projects.length);
 });
 
-test('a promise is followed by the lines of code that keep it', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  for (const project of projects) {
-    await page.goto(`/projects/${project.id}`);
-    await expect(page.getByRole('heading', { name: `Why it won’t ${promiseOf(project)}` })).toBeVisible();
-    const code = page.getByRole('region', { name: `Code from ${project.code.file}` });
-    expect(await code.textContent(), project.id).toBe(project.code.text);
-    await expect(page.getByRole('link', { name: project.code.file })).toHaveAttribute('href', codeUrl(project));
-  }
-});
-
-test('a page opens on its cover, and shows further down what the project really looks like', async ({ page }) => {
+test('a page opens on its cover and its way out, explains itself once, and quotes no code', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  for (const { id, excerpt } of projects) {
+  for (const { id, details, technologies, image } of projects) {
     await page.goto(`/projects/${id}`);
-    const cover = page.locator('article').locator(`img[src$="/covers/${id}.webp"]`);
-    await expect(cover, id).toBeInViewport({ ratio: 1 });
-    const block = page.locator('section').filter({
-      has: page.getByRole('heading', { name: excerpt ? 'In its own words' : 'What it looks like' }),
-    });
-    if (excerpt) await expect(block.getByText(excerpt.text), id).toBeVisible();
-    else await expect(block.getByRole('img').first(), id).toBeVisible();
+    const article = page.locator('article').first();
+    await expect(article.locator(`img[src$="/covers/${id}.webp"]`), id).toBeInViewport({ ratio: 1 });
+    await expect(article.getByRole('link', { name: 'Code', exact: true }), id).toBeInViewport({ ratio: 1 });
+    await expect(article.getByText(technologies.join(', '), { exact: true }), id).toBeVisible();
+    const how = page.locator('section').filter({ has: page.getByRole('heading', { name: 'How it works' }) });
+    await expect(how.getByText(details), id).toBeVisible();
+    if (image) await expect(how.getByRole('img').first(), id).toBeVisible();
+    await expect(how.locator('pre'), id).toHaveCount(0);
   }
 });
 
@@ -118,6 +108,18 @@ test('the old link to a renamed project arrives at its new page', async ({ page 
   await expect(page).toHaveURL(/\/projects\/learning-celery$/);
 });
 
+for (const width of [320, 360, 768]) {
+  test(`the header has room for everything at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const bar = page.getByRole('banner');
+    const name = (await bar.getByRole('link', { name: /Paul Xu/ }).boundingBox())!;
+    const themes = (await bar.getByRole('group', { name: 'Colour theme' }).boundingBox())!;
+    expect(name.x + name.width).toBeLessThanOrEqual(themes.x);
+    expect(themes.x + themes.width).toBeLessThanOrEqual(width);
+  });
+}
+
 for (const width of [320, 390, 768]) {
   test(`project pages do not stick out sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -136,7 +138,6 @@ test.describe('Without JavaScript', () => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Details of Learning Celery by breaking it' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learning Celery by breaking it');
-    await expect(page.getByText('Six runs, four ways to stop a worker')).toBeVisible();
     await expect(page.getByText('Worker A dies. The queue forgot chunk 5')).toBeVisible();
   });
 });

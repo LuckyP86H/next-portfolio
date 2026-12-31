@@ -1,15 +1,14 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType } from 'react';
 import Button from '@components/ui/Button';
-import CodeBlock from '@components/ui/CodeBlock';
 import Cover from '@components/ui/Cover';
 import NextProject from '@components/ui/NextProject';
 import Picture from '@components/ui/Picture';
+import { LastPush, ProjectLinks } from '@components/ui/ProjectLinks';
 import Wont from '@components/ui/Wont';
 import { OnItsOwnPage } from '@components/work/Exhibit';
-import { caseStudies, type CaseStudy } from '@content/case-studies';
-import { projectById, projects, promiseOf, yearsOf } from '@content/projects';
+import { projectById, projects, yearsOf } from '@content/projects';
 import { basePath, home, site, siteUrl } from '@content/site';
 import { spell } from '@lib/words';
 import css from './page.module.css';
@@ -52,71 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const inWords = (names: string[]) =>
   names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className={css.block}>
-      <h2>{title}</h2>
-      <div className="min-w-0 space-y-sm">{children}</div>
-    </section>
-  );
-}
-
-/** The documented detail a lead project has beyond its summary. */
-function Study({ study }: { study: CaseStudy }) {
-  return (
-    <>
-      {study.steps && (
-        <Block title={study.steps.title}>
-          <ol className="list-decimal space-y-2xs pl-lg">
-            {study.steps.items.map((step) => (
-              <li key={step.name}>
-                <strong className="font-semibold">{step.name}.</strong> {step.text}
-              </li>
-            ))}
-          </ol>
-        </Block>
-      )}
-
-      {study.runs && (
-        <Block title={study.runs.title}>
-          {/* A list, not a table: four columns do not fit a phone. */}
-          <ul className={css.runs}>
-            {study.runs.items.map((run) => (
-              <li key={`${run.setup}-${run.how}`}>
-                <span className="font-semibold">
-                  {run.setup}, <code className="text-sm">{run.how}</code>
-                </span>
-                <span>{run.task}</span>
-                <span className="text-muted">{run.job}</span>
-              </li>
-            ))}
-          </ul>
-        </Block>
-      )}
-
-      <Block title="Worth knowing">
-        <dl className="space-y-sm">
-          {study.notes.map((note) => (
-            <div key={note.label}>
-              <dt className="font-semibold">{note.label}</dt>
-              <dd>{note.text}</dd>
-            </div>
-          ))}
-        </dl>
-        <p>
-          <a href={study.source.href} target="_blank" rel="noopener noreferrer" className="link target">
-            {study.source.label}
-          </a>
-        </p>
-      </Block>
-    </>
-  );
-}
-
-/** A project's own page: what it is, something to try where there is something, and how it works. */
+/** A project's own page: what it is, something to try where there is something, and how it works. No more. */
 export default async function ProjectPage({ params }: Props) {
   const project = projectById((await params).id);
-  const study = caseStudies[project.id];
   const next = projects[(projects.indexOf(project) + 1) % projects.length];
   const Pages = PICTURES[project.id];
   const { Exhibit, field } = EXHIBITS[project.id] ?? {};
@@ -129,20 +66,33 @@ export default async function ProjectPage({ params }: Props) {
           <div className={css.lead}>
             <p>{project.description}</p>
             <Wont project={project} />
-          </div>
-          <Cover id={project.id} loading="eager" className={css.cover} />
-          <div className={css.see}>
-            <p>
-              {yearsOf(project)}
-              {project.team && `. With ${inWords(project.team)}.`}
-            </p>
-            <div className="flex flex-wrap gap-sm">
-              {project.liveUrl && <Button href={project.liveUrl}>Live demo</Button>}
-              <Button href={project.githubUrl} variant={project.liveUrl ? 'quiet' : 'primary'}>
-                Code
-              </Button>
+            <div className={css.links}>
+              <ProjectLinks id={project.id} />
             </div>
           </div>
+          <Cover id={project.id} loading="eager" className={css.cover} />
+          <dl className={css.facts}>
+            <div>
+              <dt>Built with</dt>
+              <dd>{project.technologies.join(', ')}</dd>
+            </div>
+            <div>
+              <dt>Years</dt>
+              <dd>{yearsOf(project)}</dd>
+            </div>
+            <div>
+              <dt>Last push</dt>
+              <dd>
+                <LastPush id={project.id} />
+              </dd>
+            </div>
+            {project.team && (
+              <div>
+                <dt>With</dt>
+                <dd>{inWords(project.team)}</dd>
+              </div>
+            )}
+          </dl>
         </div>
       </div>
 
@@ -157,21 +107,11 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       )}
 
-      <div className="wrap section">
-        <Block title={project.excerpt ? 'In its own words' : 'What it looks like'}>
-          {Pages ? <Pages /> : <Picture project={project} />}
-        </Block>
-        <Block title="How it works">
-          <p>{project.details}</p>
-        </Block>
-        {study && <Study study={study} />}
-        <Block title="Built with">
-          <p>{project.technologies.join(', ')}</p>
-        </Block>
-        <Block title={`Why it won’t ${promiseOf(project)}`}>
-          <CodeBlock project={project} />
-        </Block>
-      </div>
+      <section className={`wrap section ${css.how}`}>
+        <h2 className="text-exhibit">How it works</h2>
+        <p className="max-w-[68ch] text-lead">{project.details}</p>
+        {project.image && <div className={css.picture}>{Pages ? <Pages /> : <Picture image={project.image} />}</div>}
+      </section>
 
       <nav aria-label="More side projects" className="bg-paper-2 print:hidden">
         <div className={`wrap ${css.next}`}>

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { open } from './ready';
+import { expect } from '@playwright/test';
+import { open, test } from './ready';
 
 test('the newsroom shows its front page in each language', async ({ page }) => {
   await open(page);

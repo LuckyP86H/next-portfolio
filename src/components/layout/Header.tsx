@@ -92,16 +92,16 @@ export default function Header() {
   return (
     <header ref={bar} className="on-court sticky top-0 z-50">
       <nav aria-label="Primary">
-        <div className="wrap flex h-16 items-center gap-md">
+        <div className="wrap flex h-16 items-center gap-xs sm:gap-md">
           <a
             href={`${home}#top`}
-            className="target mr-auto whitespace-nowrap font-display text-lead font-extrabold tracking-tight"
+            className="target mr-auto whitespace-nowrap font-display text-lead font-bold tracking-tight"
             aria-label={`${site.name}, ${front ? 'back to top' : 'home page'}`}
           >
             {site.name}
           </a>
 
-          <ul ref={places} className="hidden items-center gap-xl md:flex">
+          <ul ref={places} className="hidden items-center gap-lg md:flex lg:gap-xl">
             {LINKS.map((link) => (
               <li key={link.id}>
                 <a
@@ -115,7 +115,7 @@ export default function Header() {
             ))}
           </ul>
 
-          <span className="needs-js md:ml-lg">
+          <span className="needs-js md:ml-md">
             <ThemeSwitch />
           </span>
 

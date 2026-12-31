@@ -132,7 +132,6 @@
 
 .logs :is(h3, h4) {
   font: 700 var(--text-md) / 1.3 var(--font-body);
-  font-variation-settings: normal;
   letter-spacing: 0;
 }
 

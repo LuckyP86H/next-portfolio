@@ -44,10 +44,10 @@ const marks = strobe(shots.find((s) => s.id === 'smash').flight)
 const view = { left: -500, width: 1111, floor: 33 };
 
 const page = (body) => `<!doctype html><meta charset="utf-8"><style>
-@font-face { font-family: display; font-weight: 900; src: url(data:font/woff2;base64,${font('recursive-display')}); }
-@font-face { font-family: text; font-weight: 400 700; src: url(data:font/woff2;base64,${font('recursive-text')}); }
+@font-face { font-family: display; font-weight: 100 800; src: url(data:font/woff2;base64,${font('jetbrains-mono')}); }
+@font-face { font-family: text; font-weight: 100 700; src: url(data:font/woff2;base64,${font('ibm-plex-sans')}); }
 body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: ${court}; color: ${ink}; font: 500 34px/1.35 text; }
-h1, b { font-family: display; font-weight: 900; font-variation-settings: 'CASL' 1; letter-spacing: -0.045em; }
+h1, b { font-family: display; font-weight: 700; letter-spacing: -0.045em; }
 </style>${body}`;
 
 const front = page(`<style>

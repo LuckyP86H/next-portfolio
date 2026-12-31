@@ -6,19 +6,3 @@
   border-radius: var(--radius);
   filter: var(--filter-picture);
 }
-
-.excerpt {
-  container-type: inline-size;
-  padding: var(--space-lg);
-  border-radius: var(--radius);
-  background: var(--color-band);
-  color: var(--color-band-ink);
-}
-
-/* 26 columns wide at any size, like a picture that is scaled. A letter is 0.6em wide. */
-.excerpt pre {
-  font-size: calc(100cqi / 26.2 / 0.6);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}

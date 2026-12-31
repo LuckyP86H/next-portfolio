@@ -1,8 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { projects } from '../../src/content/projects';
 import { shots } from '../../src/content/shots';
 import { site } from '../../src/content/site';
-import { open } from './ready';
+import { open, test } from './ready';
 
 const SECTIONS = ['hero', 'projects', 'work', 'skills', 'experience', 'about', 'contact'].map(
   (name) => `section-${name}`
@@ -135,7 +135,7 @@ test.describe('The opening', () => {
     await type('curl');
     await expect(answer.getByRole('button', { name: 'Copy the command' })).toBeVisible();
     await type('theme ?');
-    await expect(answer).toHaveText('theme light, theme dark or theme eye');
+    await expect(answer).toHaveText('theme light, theme dark, theme eye or theme system');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await type('theme dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -171,6 +171,7 @@ test.describe('Themes', () => {
     await expect(html).toHaveAttribute('data-theme', 'light');
 
     const themes = page.getByRole('group', { name: 'Colour theme' });
+    await expect(themes.getByRole('radio', { name: 'System' })).toBeChecked();
     await themes.getByTitle('Eye care').click();
     await expect(html).toHaveAttribute('data-theme', 'eye');
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -178,10 +179,17 @@ test.describe('Themes', () => {
     await expect(html).toHaveAttribute('data-theme', 'eye');
     await expect(themes.getByRole('radio', { name: 'Eye care' })).toBeChecked();
 
-    // Arrow keys move between the three, as in any radio group.
+    // Arrow keys move between them, as in any radio group.
     await themes.getByRole('radio', { name: 'Eye care' }).focus();
     await page.keyboard.press('ArrowLeft');
     await expect(html).toHaveAttribute('data-theme', 'dark');
+
+    // There is a way back to following the system, and it lasts too.
+    await themes.getByTitle('System').click();
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await open(page);
+    await expect(themes.getByRole('radio', { name: 'System' })).toBeChecked();
   });
 
   test('catch up on a page that Back brings back as it was left', async ({ page }) => {

@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './ready';
 
 const quiz = (page: Page) => page.getByRole('group', { name: 'Play Stack Quiz' });
 

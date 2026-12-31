@@ -9,6 +9,8 @@ export const THEMES = [
 // (meta theme-color) is ignored by some browsers when it is written in oklch().
 
 export type Theme = (typeof THEMES)[number]['value'];
+/** Following the system is a choice too: it is how every visitor starts, and there is a way back to it. */
+export type Choice = Theme | 'system';
 
 const KEY = 'theme';
 export const THEME_EVENT = 'themechange';
@@ -28,19 +30,25 @@ if(v.indexOf(t)<0){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'
 document.documentElement.dataset.theme=t})()`;
 
 /** The choice made on this page. It counts where storage is blocked and nothing can be saved. */
-let picked: Theme | undefined;
+let picked: Choice = 'system';
 
-/** The same order as in the script above. */
-function wanted(): Theme {
+/** What the visitor asked for, in the same order as in the script above. */
+export function chosen(): Choice {
   const asked = new URLSearchParams(window.location.search).get('theme');
   if (isTheme(asked)) return asked;
   try {
     const saved = localStorage.getItem(KEY);
-    if (isTheme(saved)) return saved;
+    return isTheme(saved) ? saved : 'system';
   } catch {
     // Storage blocked: go by this page alone.
+    return picked;
   }
-  return picked ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+
+/** The theme that makes on this screen. */
+function wanted(choice = chosen()): Theme {
+  if (choice !== 'system') return choice;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 /**
@@ -53,10 +61,11 @@ function fadeOver(change: () => void) {
   document.startViewTransition(change).ready.catch(() => {});
 }
 
-export function applyTheme(theme: Theme) {
-  picked = theme;
+export function applyTheme(choice: Choice) {
+  picked = choice;
   try {
-    localStorage.setItem(KEY, theme);
+    if (choice === 'system') localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, choice);
   } catch {
     // Storage blocked: the choice still holds until the page is closed.
   }
@@ -67,7 +76,7 @@ export function applyTheme(theme: Theme) {
     window.history.replaceState(null, '', url);
   }
   fadeOver(() => {
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = wanted(choice);
     window.dispatchEvent(new Event(THEME_EVENT));
   });
 }
@@ -81,7 +90,7 @@ export function followTheme() {
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
   const update = () => {
     const theme = wanted();
-    if (theme === document.documentElement.dataset.theme) return;
+    // Another tab may have changed the choice without changing what it looks like here.
     document.documentElement.dataset.theme = theme;
     window.dispatchEvent(new Event(THEME_EVENT));
   };
