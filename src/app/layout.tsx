@@ -26,9 +26,9 @@ const sans = localFont({
   display: 'swap',
 });
 
-const title = `${site.name}, software engineer in Toronto`;
+const title = `${site.name}, ${site.role} in Toronto`;
 const description =
-  `${site.name} is a software engineer in Toronto. ${capital(spell(projects.length))} side projects, ` +
+  `${site.name} is an ${site.role} in Toronto. ${capital(spell(projects.length))} side projects, ` +
   `${spell(exhibits.length)} of them to try on the page, and a badminton court.`;
 
 /** Shown when the site is shared. Absolute, because link previews are fetched from outside. */
@@ -36,7 +36,7 @@ const shareImage = {
   url: `${siteUrl}/assets/images/share_preview.png`,
   width: 1200,
   height: 630,
-  alt: `${site.name}, software engineer. A drawing of a smash: the shuttlecock, as if in strobe, clearing a badminton net.`,
+  alt: `${site.name}, ${site.role}. A drawing of a smash: the shuttlecock, as if in strobe, clearing a badminton net.`,
 };
 
 /** Without this, Enter at the prompt would reload the page while its scripts are still on the way. */

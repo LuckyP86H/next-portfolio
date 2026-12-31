@@ -72,17 +72,30 @@ export const missingPictures = (projects) =>
 
 /** Repositories by a search, in one request. The search leaves forks out unless it is told. Everything asked for is public, so a token only raises the rate limit. */
 export async function search(query) {
-  const ask = (headers) =>
-    fetch(`https://api.github.com/search/repositories?q=${query}+fork:true&per_page=100`, {
+  return (await ask(`search/repositories?q=${query}+fork:true&per_page=100`)).items;
+}
+
+/** The day of the last commit on a repository's default branch, or undefined if GitHub does not say. */
+export async function lastCommit(repo) {
+  try {
+    return (await ask(`repos/${repo}/commits?per_page=1`))[0].commit.committer.date.slice(0, 10);
+  } catch {
+    return undefined;
+  }
+}
+
+async function ask(path) {
+  const get = (headers) =>
+    fetch(`https://api.github.com/${path}`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-sync', ...headers },
       signal: AbortSignal.timeout(10_000),
     });
   const token = process.env.GITHUB_TOKEN;
-  let res = await ask(token && { Authorization: `Bearer ${token}` });
+  let res = await get(token && { Authorization: `Bearer ${token}` });
   // A token that has expired is no reason to give up.
-  if (token && [401, 403].includes(res.status)) res = await ask();
+  if (token && [401, 403].includes(res.status)) res = await get();
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return (await res.json()).items;
+  return res.json();
 }
 
 /** A file from the default branch of a public repository, or null if it has none. */

@@ -12,8 +12,8 @@
     "opens": true
   },
   "LuckyP86H/bamazon": {
-    "website": null,
-    "opens": false
+    "website": "https://bamazon.paulxu155.workers.dev/",
+    "opens": true
   },
   "LuckyP86H/Gif-Tastic-Dynamic": {
     "website": "https://gif-tastic-dynamic.paulxu155.workers.dev/",
@@ -24,8 +24,8 @@
     "opens": false
   },
   "LuckyP86H/clicky-game": {
-    "website": "https://lovely-lassen-volcanic-14264.herokuapp.com/",
-    "opens": false
+    "website": "https://clicky-game.paulxu155.workers.dev/",
+    "opens": true
   },
   "LuckyP86H/Crystal-Collector": {
     "website": "https://crystal-collector.paulxu155.workers.dev/",

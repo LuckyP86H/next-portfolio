@@ -4,7 +4,8 @@
  */
 export const site = {
   name: 'Paul Xu',
-  role: 'Software engineer',
+  /** As it reads in the middle of a sentence, after "an". */
+  role: 'AI and backend engineer',
   timeZone: 'America/Toronto',
   // Two parts, joined in the browser (lib/useEmail.ts), so the published HTML has no address.
   emailUser: 'paulxu155',

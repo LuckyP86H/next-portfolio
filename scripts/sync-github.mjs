@@ -39,11 +39,11 @@ async function opens(website, was) {
 
 try {
   const found = await search(projects.map(({ repo }) => `repo:${repo}`).join('+'));
-  const answers = new Map(found.map((repo) => [repo.full_name, repo]));
+  const answers = new Map(found.map((repo) => [repo.full_name.toLowerCase(), repo]));
 
   const after = await Promise.all(
     projects.map(async ({ repo: name }) => {
-      const repo = answers.get(name);
+      const repo = answers.get(name.toLowerCase());
       if (!repo) {
         console.warn(`!  ${name}: not found, so it is left as it was`);
         return [name, before[name]];

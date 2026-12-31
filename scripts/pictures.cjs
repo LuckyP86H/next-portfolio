@@ -38,6 +38,7 @@ const { cm, COURT, mark, strobe } = require('@lib/flight');
 const { exhibits } = require('@content/exhibits');
 const { projects } = require('@content/projects');
 const { shots } = require('@content/shots');
+const { site } = require('@content/site');
 const { THEMES } = require('@lib/theme');
 const { capital, spell } = require('@lib/words');
 const { cover } = require('./lib/cover.cjs');
@@ -69,7 +70,7 @@ p { position: absolute; left: 64px; top: 190px; margin: 0; font: 500 44px/1.3 te
 svg { position: absolute; left: 0; bottom: 0; }
 </style>
 <h1>Paul Xu</h1>
-<p>Software engineer.<br>${capital(spell(projects.length))} side projects, ${spell(exhibits.length)} to try on the page.</p>
+<p>${site.role}.<br>${capital(spell(projects.length))} side projects, ${spell(exhibits.length)} to try on the page.</p>
 <svg width="1200" height="360" viewBox="${view.left} ${view.floor - view.width * 0.3} ${view.width} ${view.width * 0.3}" overflow="visible">
   <path d="M${view.left} 3H${view.left + view.width}" stroke="${ink}" stroke-width="6"/>
   <path d="M0 0V${-cm(COURT.net)}" stroke="${ink}" stroke-width="4"/>

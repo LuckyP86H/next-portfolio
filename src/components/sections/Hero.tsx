@@ -230,9 +230,9 @@ export default function Hero() {
               </span>
             </h1>
             <p className={css.intro}>
-              I’m a{' '}
+              I’m an{' '}
               <a href="#experience" className="link">
-                software engineer
+                {site.role}
               </a>{' '}
               and I play badminton. Drive, clear, drop, kill and smash mean something in both.
             </p>

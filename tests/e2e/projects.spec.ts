@@ -118,6 +118,15 @@ test('the old links to renamed projects arrive at their new pages', async ({ pag
   await expect(page).toHaveURL(/\/projects\/walk-or-wait$/);
 });
 
+test('a hash that only looks like an old link goes nowhere', async ({ page }) => {
+  for (const hash of ['#project-celery-anything-else', '#project-nothing']) {
+    await page.goto('about:blank'); // or it would only be a change of hash
+    await open(page, `/${hash}`);
+    await expect(page).toHaveURL(new RegExp(`/${hash}$`));
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Paul Xu');
+  }
+});
+
 test('plans are shown as plans, apart from what a project is built with', async ({ page }) => {
   await page.goto('/projects/walk-or-wait');
   const planned = page.locator('section', { has: page.getByRole('heading', { name: 'Planned, not built yet' }) });

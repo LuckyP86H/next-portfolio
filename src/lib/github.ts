@@ -18,7 +18,9 @@ export const BAKED: Repos = baked;
  */
 export function merge(items: { full_name: string; homepage: string | null }[]): Repos {
   const now = { ...BAKED };
-  for (const { full_name: name, homepage } of items) {
+  for (const { full_name, homepage } of items) {
+    // Under the name it has here: GitHub does not mind capitals, and an entry may be written by hand.
+    const name = Object.keys(BAKED).find((key) => key.toLowerCase() === full_name.toLowerCase()) ?? full_name;
     const website = homepage?.startsWith('https://') ? homepage : null;
     const known = BAKED[name]?.website === website;
     now[name] = { website, opens: known ? BAKED[name].opens : website !== null };

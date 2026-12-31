@@ -7,7 +7,7 @@ const PUBLIC = 'https://next-portfolio.paulxu155.workers.dev/';
 
 test('a search engine or link preview is told who and where, with no email address', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Paul Xu, software engineer in Toronto');
+  await expect(page).toHaveTitle('Paul Xu, AI and backend engineer in Toronto');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', PUBLIC);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', PUBLIC);
   const person = await page.locator('script[type="application/ld+json"]').textContent();
@@ -40,7 +40,7 @@ test('a wrong address says so and leads home', async ({ page }) => {
   await expect(page).toHaveTitle('Page not found, Paul Xu');
   await expect(page.getByRole('heading', { name: 'That one landed out.' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to the home page' }).click();
-  await expect(page).toHaveTitle('Paul Xu, software engineer in Toronto');
+  await expect(page).toHaveTitle('Paul Xu, AI and backend engineer in Toronto');
 });
 
 test('on paper the page drops its controls', async ({ page }) => {
@@ -62,7 +62,7 @@ test('a terminal gets the whole site as plain text', async ({ page, request }) =
   expect(response.headers()['content-type']).toContain('text/plain');
   const text = await response.text();
   for (const { title } of projects) expect(text).toContain(title);
-  expect(text).toContain('software engineer');
+  expect(text).toContain('AI and backend engineer');
   // Nothing wider than a small terminal, apart from addresses, and still no email address.
   const wide = text.split('\n').filter((line) => line.length > 72 && !line.includes('https://'));
   expect(wide).toEqual([]);

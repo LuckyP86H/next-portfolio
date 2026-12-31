@@ -46,7 +46,7 @@ const list = (rows: [string, string][]) => {
 /** The whole site for a terminal: curl <address>/paul.txt */
 export function plainText() {
   const parts = [
-    `${site.name}, ${site.role.toLowerCase()}`,
+    `${site.name}, ${site.role}`,
     court([
       { flight: flightOf('clear'), mark: '.' },
       { flight: flightOf('smash'), mark: '*' },
