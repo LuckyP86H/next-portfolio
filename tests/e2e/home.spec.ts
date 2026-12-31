@@ -126,8 +126,8 @@ test.describe('The opening', () => {
     await type('dorp');
     await expect(answer).toContainText('dorp: no such shot or command');
     // Part of a title is enough after `open`, but not on its own.
-    await type('quiz');
-    await expect(answer).toContainText('quiz: no such shot or command');
+    await type('stack');
+    await expect(answer).toContainText('stack: no such shot or command');
     await type('open');
     await expect(answer).toHaveText('Open which one? ls lists them.');
     await type('open it');
@@ -141,6 +141,10 @@ test.describe('The opening', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await type('open letter guess');
     await expect(page).toHaveURL(/\/projects\/letter-guess$/);
+    // The names at the top of the kit bag need no `open`.
+    await open(page);
+    await type('quiz');
+    await expect(page).toHaveURL(/\/projects\/trivia-game$/);
   });
 
   test('keeps its buttons in place on a phone', async ({ page }) => {
