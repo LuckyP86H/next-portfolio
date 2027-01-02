@@ -36,8 +36,8 @@
     "opens": true
   },
   "LuckyP86H/walk-or-wait": {
-    "website": "https://walkorwait.herokuapp.com/",
-    "opens": false
+    "website": "https://walk-or-wait.paulxu155.workers.dev/",
+    "opens": true
   },
   "LuckyP86H/Trivia-Game": {
     "website": "https://trivia-game.paulxu155.workers.dev/",

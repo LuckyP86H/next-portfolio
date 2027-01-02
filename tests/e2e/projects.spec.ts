@@ -131,8 +131,9 @@ test('plans are shown as plans, apart from what a project is built with', async 
   await page.goto('/projects/walk-or-wait');
   const planned = page.locator('section', { has: page.getByRole('heading', { name: 'Planned, not built yet' }) });
   await expect(planned).toContainText('GO Transit');
-  await expect(planned).toContainText('TypeScript');
-  await expect(page.locator('dl').first()).not.toContainText('TypeScript');
+  await expect(planned).toContainText('Google Gemini');
+  await expect(page.locator('dl').first()).toContainText('TypeScript');
+  await expect(page.locator('dl').first()).not.toContainText('Google Gemini');
   await expect(page).toHaveTitle(/a side project by Paul Xu$/); // and no others
   await expect(page.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute(
     'href',
