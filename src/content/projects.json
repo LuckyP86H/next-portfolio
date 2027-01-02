@@ -196,42 +196,40 @@
     "title": "Walk or Wait",
     "short": "Walk/Wait",
     "category": "Backend & Systems",
-    "description": "Is it faster to walk or wait for the bus? I’m turning that question into a trip planner for walking, transit and driving.",
-    "wont": "pretend the bus is coming. With none due at your stop, you walk, or take a cab if it is far.",
-    "details": "I’m building this one on my own now. It starts from an app I made with three others, and that first version is what you can try here. It compared Google’s walking time with a live prediction for the next bus, plus some random padding. Under 20 minutes on foot, the faster option won. At 20 or more it said wait, or cab if the buses were bunched up or none was due. I worked on the import of routes and stops, the favourites and the navigation bar.",
+    "description": "Compare walking, public transit and driving across the GTA, with live TTC and YRT feeds and honest time ranges.",
+    "wont": "claim certainty when live data is missing or times overlap. Uncertain trips show a range and call it close.",
+    "details": "Rebuilt on my own in 100% TypeScript from a 2019 group app — that first random-padding version is what you can try here. The new mobile-first app runs on Cloudflare Workers and Hono with React 19, Tailwind v4 and Zod, replacing the old Express, MySQL and random heuristic with a deterministic scorer that outputs uncertainty ranges and calibrated confidence. It combines Google Maps Routes v2 and Places Essentials with keyless live TTC service alerts, TTC subway trips (Lines 1, 2, 4 and 6 behind a 90-second anti-flap guard) and YRT/VIVA binary GTFS-RT alerts, plus Light/Dark themes, recent trips, a zero-JS PWA, workerd and Playwright E2E gates, and Workers Preview CI.",
     "technologies": [
-      "React",
-      "Node.js",
-      "Express",
-      "MySQL",
-      "Passport.js",
-      "Google Distance Matrix API"
+      "TypeScript",
+      "Cloudflare Workers",
+      "Hono",
+      "React 19",
+      "Vite",
+      "Tailwind CSS",
+      "Zod",
+      "Google Maps Routes API",
+      "TTC & YRT GTFS-RT",
+      "Playwright"
     ],
     "image": {
       "src": "/assets/images/walk-or-wait.webp",
       "alt": "Three phone screens: one says walk, one says wait, one says cab."
     },
-    "verified": "2026-12-31",
+    "verified": "2027-01-01",
     "planned": {
-      "about": "One answer for the trip in front of you: walk, wait for transit or drive. It should cover the TTC, GO Transit and VIVA with live data, on a screen simple enough to read at the stop. Further out, a better model could replace the random padding.",
+      "about": "Phase 2 expands direct agency telemetry and optional judgment layers: Metrolinx GO Transit Open Data, TTC surface bus and streetcar GTFS-RT via a scheduled Cron Worker and KV, optional live weather and trip cost inputs, and benchmarking Gemini or Jev against deterministic rules on golden commute evals.",
       "parts": {
         "Transit": [
-          "TTC",
-          "GO Transit",
-          "VIVA"
-        ],
-        "Data": [
-          "Google Maps",
           "GO Transit Open Data",
-          "TTC BusTime"
+          "TTC Surface GTFS-RT"
         ],
-        "Stack": [
-          "TypeScript",
-          "Bun",
-          "Vercel",
+        "Signals": [
+          "Live Weather",
+          "Trip Cost Inputs"
+        ],
+        "Eval": [
           "Google Gemini",
-          "Jev",
-          "LangSmith"
+          "Jev"
         ]
       }
     }
